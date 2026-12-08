@@ -22,5 +22,8 @@ echo "Building Debug APK..."
 ./gradlew assembleDebug
 
 APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
-echo "APK built successfully at: $APK_PATH"
-ls -lh "$APK_PATH"
+mkdir -p apk
+cp "$APK_PATH" "apk/BornoKey-debug.apk"
+
+echo "APK built and copied to: apk/BornoKey-debug.apk"
+ls -lh "$APK_PATH" "apk/BornoKey-debug.apk"

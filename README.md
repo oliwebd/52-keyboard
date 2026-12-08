@@ -9,17 +9,21 @@ BornoKey is an Android Jetpack Compose Input Method (`InputMethodService`) and c
 
 ---
 
-## Push Source to GitHub & Get the APK
+## Prebuilt APK Included in Repo
 
-### Option 1: Directly in AI Studio
-- **Push to GitHub**: Open the AI Studio **Settings / Export** menu and select **Push to GitHub**.
-- **Download APK / AAB**: Open the AI Studio **Settings / Export** menu and choose **Generate APK/AAB** (or **Export as ZIP** for the full source code).
+Because `app/build/` is excluded by `.gitignore`, a fresh installable APK is tracked at:
 
-### Option 2: Build APK from Source Locally
+- `apk/BornoKey-debug.apk`
+
+When you push this project to GitHub via AI Studio's **Settings → Push to GitHub**, `apk/BornoKey-debug.apk` is included directly in the repository so you can download and install it on your Android device without a PC.
+
+---
+
+## Build APK from Source
+
 ```bash
 chmod +x build_apk.sh
 ./build_apk.sh
 ```
 
-This runs the unit tests, restores `debug.keystore` from `debug.keystore.base64`, and outputs the installable APK to:
-`app/build/outputs/apk/debug/app-debug.apk`
+This runs unit tests, restores `debug.keystore` from `debug.keystore.base64`, builds `app/build/outputs/apk/debug/app-debug.apk`, and updates `apk/BornoKey-debug.apk`.
