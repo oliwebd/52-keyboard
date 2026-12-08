@@ -73,19 +73,19 @@ object KeyboardPalettes {
     )
 
     val Dark = KeyboardPalette(
-        boardBackground = Color(0xFF1B1C1F),
-        stripBackground = Color(0xFF212327),
-        keySurface = Color(0xFF2D3036),
-        keyShadowLip = Color(0xFF121316),
-        actionKeySurface = Color(0xFF3E424A),
-        accentKeySurface = Color(0xFF8AB4F8),
+        boardBackground = Color(0xFF1B1C1E),
+        stripBackground = Color(0xFF1B1C1E),
+        keySurface = Color(0xFF313236),
+        keyShadowLip = Color(0xFF1B1C1E),
+        actionKeySurface = Color(0xFF28292E),
+        accentKeySurface = Color(0xFFA8C7FA),
         onAccentKey = Color(0xFF062E6F),
-        keyText = Color(0xFFE8EAED),
+        keyText = Color(0xFFE3E3E3),
         hintText = Color(0xFF9AA0A6),
-        pillBackground = Color(0xFF2C2F36),
+        pillBackground = Color(0xFF2B2D32),
         pillActiveBackground = Color(0xFF283E63),
         pillActiveText = Color(0xFFA8C7FA),
-        divider = Color(0xFF33363D),
+        divider = Color(0xFF2E3035),
         popupBackground = Color(0xFF3C4048),
         popupText = Color(0xFFFFFFFF),
     )
@@ -115,6 +115,10 @@ object KeyboardLayouts {
     )
 
     val qwertyRow1 = listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p")
+    val qwertyRow1DigitHints = mapOf(
+        "q" to "1", "w" to "2", "e" to "3", "r" to "4", "t" to "5",
+        "y" to "6", "u" to "7", "i" to "8", "o" to "9", "p" to "0",
+    )
     val qwertyRow2 = listOf("a", "s", "d", "f", "g", "h", "j", "k", "l")
     val qwertyRow3 = listOf("z", "x", "c", "v", "b", "n", "m")
 

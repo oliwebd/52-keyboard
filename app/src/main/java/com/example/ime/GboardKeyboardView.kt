@@ -108,7 +108,7 @@ fun GboardKeyboardView(
         modifier = modifier
             .fillMaxWidth()
             .background(palette.boardBackground)
-            .padding(bottom = 6.dp)
+            .padding(bottom = 8.dp)
             .testTag("gboard_keyboard_root"),
     ) {
         // Top Gboard-style Suggestion + Quick Toolbar Strip
@@ -145,14 +145,7 @@ fun GboardKeyboardView(
             },
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(palette.divider),
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         when (state.activeLayer) {
             KeyboardLayer.EMOJI -> {
@@ -289,7 +282,7 @@ private fun KeyboardTopStrip(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(42.dp)
             .background(palette.stripBackground)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -519,14 +512,14 @@ private fun LettersKeyboardGrid(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         // Optional Number Row
         if (state.settings.showNumberRow) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.5.dp),
             ) {
                 KeyboardLayouts.numberRowKeys.forEach { digit ->
                     val hint = if (isBangla) KeyboardLayouts.banglaDigitHints[digit] else null
@@ -547,18 +540,20 @@ private fun LettersKeyboardGrid(
         // Row 1: Q W E R T Y U I O P
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.5.dp),
         ) {
             KeyboardLayouts.qwertyRow1.forEach { raw ->
                 val label = if (isShifted) raw.uppercase() else raw
-                val hint = if (showHints) {
-                    (if (isShifted) KeyboardLayouts.banglaShiftedKeyHints[raw] else null)
+                val hint = when {
+                    showHints -> (if (isShifted) KeyboardLayouts.banglaShiftedKeyHints[raw] else null)
                         ?: KeyboardLayouts.banglaKeyHints[raw]
-                } else null
+                    !state.settings.showNumberRow -> KeyboardLayouts.qwertyRow1DigitHints[raw]
+                    else -> null
+                }
                 LetterKey(
                     label = label,
                     subHint = hint,
-                    popupText = if (hint != null) "$label · $hint" else label,
+                    popupText = if (hint != null && showHints) "$label · $hint" else label,
                     palette = palette,
                     showPopup = showPopup,
                     modifier = Modifier
@@ -573,8 +568,8 @@ private fun LettersKeyboardGrid(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(horizontal = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.5.dp),
         ) {
             KeyboardLayouts.qwertyRow2.forEach { raw ->
                 val label = if (isShifted) raw.uppercase() else raw
@@ -599,13 +594,14 @@ private fun LettersKeyboardGrid(
         // Row 3: Shift | Z X C V B N M | Backspace
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.5.dp),
         ) {
             ActionKey(
                 icon = if (state.shiftState == ShiftState.CAPS_LOCK) Icons.Filled.KeyboardCapslock else Icons.Filled.North,
                 contentDesc = "Shift",
                 palette = palette,
                 isHighlighted = state.shiftState != ShiftState.OFF,
+                cornerRadius = 18.dp,
                 modifier = Modifier
                     .weight(1.45f)
                     .testTag("key_shift"),
@@ -635,6 +631,7 @@ private fun LettersKeyboardGrid(
                 icon = Icons.AutoMirrored.Filled.Backspace,
                 contentDesc = "Backspace",
                 palette = palette,
+                cornerRadius = 18.dp,
                 modifier = Modifier
                     .weight(1.45f)
                     .testTag("key_backspace"),
@@ -781,14 +778,15 @@ private fun BottomSpaceRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ActionTextKey(
             label = leftModeLabel,
             palette = palette,
+            cornerRadius = 23.dp,
             modifier = Modifier
-                .weight(1.35f)
+                .weight(1.4f)
                 .testTag("key_symbols"),
             onClick = onLeftModeClick,
         )
@@ -800,6 +798,8 @@ private fun BottomSpaceRow(
             palette = palette,
             showPopup = false,
             isActionTone = true,
+            cornerRadius = 23.dp,
+            height = 46.dp,
             modifier = Modifier.weight(0.85f),
             onClick = onComma,
         )
@@ -808,6 +808,8 @@ private fun BottomSpaceRow(
             icon = Icons.Filled.Language,
             contentDesc = "Switch language",
             palette = palette,
+            cornerRadius = 23.dp,
+            height = 46.dp,
             modifier = Modifier
                 .weight(0.95f)
                 .testTag("key_globe"),
@@ -817,13 +819,9 @@ private fun BottomSpaceRow(
         // Spacebar
         Box(
             modifier = Modifier
-                .weight(4.3f)
+                .weight(4.25f)
                 .height(46.dp)
-                .shadow(0.5.dp, RoundedCornerShape(7.dp))
-                .clip(RoundedCornerShape(7.dp))
-                .background(palette.keyShadowLip)
-                .padding(bottom = 1.5.dp)
-                .clip(RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(palette.keySurface)
                 .combinedClickable(
                     onClick = onSpace,
@@ -832,25 +830,14 @@ private fun BottomSpaceRow(
                 .testTag("key_space"),
             contentAlignment = Alignment.Center,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.SpaceBar,
-                    contentDescription = null,
-                    tint = palette.hintText.copy(alpha = 0.6f),
-                    modifier = Modifier.size(14.dp),
-                )
-                Text(
-                    text = if (isBangla) "বাংলা · Phonetic" else "English",
-                    fontFamily = HindSiliguriFamily,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = palette.hintText,
-                    maxLines = 1,
-                )
-            }
+            Text(
+                text = if (isBangla) "বাংলা · Phonetic" else "English",
+                fontFamily = HindSiliguriFamily,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = palette.hintText,
+                maxLines = 1,
+            )
         }
 
         LetterKey(
@@ -860,6 +847,8 @@ private fun BottomSpaceRow(
             palette = palette,
             showPopup = false,
             isActionTone = true,
+            cornerRadius = 23.dp,
+            height = 46.dp,
             modifier = Modifier
                 .weight(0.85f)
                 .testTag("key_period"),
@@ -1089,7 +1078,8 @@ private fun LetterKey(
     palette: KeyboardPalette,
     showPopup: Boolean,
     modifier: Modifier = Modifier,
-    height: Dp = 46.dp,
+    height: Dp = 47.dp,
+    cornerRadius: Dp = 7.dp,
     isActionTone: Boolean = false,
     onClick: () -> Unit,
 ) {
@@ -1131,10 +1121,7 @@ private fun LetterKey(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(6.dp))
-                .background(palette.keyShadowLip)
-                .padding(bottom = if (isPressed) 0.dp else 1.5.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(cornerRadius))
                 .background(if (isPressed) palette.pillActiveBackground else surfaceColor)
                 .clickable(
                     interactionSource = interactionSource,
@@ -1145,7 +1132,7 @@ private fun LetterKey(
             Text(
                 text = label,
                 fontFamily = HindSiliguriFamily,
-                fontSize = 20.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Normal,
                 color = palette.keyText,
                 modifier = Modifier.align(Alignment.Center),
@@ -1154,12 +1141,12 @@ private fun LetterKey(
                 Text(
                     text = subHint,
                     fontFamily = HindSiliguriFamily,
-                    fontSize = 8.5.sp,
+                    fontSize = 9.sp,
                     fontWeight = FontWeight.Medium,
                     color = palette.hintText,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = 2.dp, end = 3.dp),
+                        .padding(top = 2.5.dp, end = 4.dp),
                 )
             }
         }
@@ -1173,6 +1160,8 @@ private fun ActionKey(
     contentDesc: String,
     palette: KeyboardPalette,
     modifier: Modifier = Modifier,
+    height: Dp = 47.dp,
+    cornerRadius: Dp = 7.dp,
     isHighlighted: Boolean = false,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
@@ -1182,11 +1171,8 @@ private fun ActionKey(
 
     Box(
         modifier = modifier
-            .height(46.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(palette.keyShadowLip)
-            .padding(bottom = 1.5.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .height(height)
+            .clip(RoundedCornerShape(cornerRadius))
             .background(bg)
             .combinedClickable(
                 onClick = onClick,
@@ -1199,7 +1185,7 @@ private fun ActionKey(
             imageVector = icon,
             contentDescription = contentDesc,
             tint = tint,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(21.dp),
         )
     }
 }
@@ -1209,15 +1195,14 @@ private fun ActionTextKey(
     label: String,
     palette: KeyboardPalette,
     modifier: Modifier = Modifier,
+    height: Dp = 46.dp,
+    cornerRadius: Dp = 7.dp,
     onClick: () -> Unit,
 ) {
     Box(
         modifier = modifier
-            .height(46.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(palette.keyShadowLip)
-            .padding(bottom = 1.5.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .height(height)
+            .clip(RoundedCornerShape(cornerRadius))
             .background(palette.actionKeySurface)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,

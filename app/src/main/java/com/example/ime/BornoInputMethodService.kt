@@ -6,10 +6,16 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
@@ -152,25 +158,33 @@ class BornoInputMethodService :
 
             setContent {
                 val state by controller.state.collectAsState()
+                val palette = KeyboardPalettes.resolve(state.settings.themeMode, isSystemInDarkTheme())
                 BornoKeyTheme(themeMode = state.settings.themeMode) {
-                    GboardKeyboardView(
-                        state = state,
-                        controller = controller,
-                        target = inputTarget,
-                        onToggleThemeQuick = {
-                            val nextTheme = when (state.settings.themeMode) {
-                                ThemeMode.LIGHT -> ThemeMode.DARK
-                                ThemeMode.DARK -> ThemeMode.AMOLED
-                                ThemeMode.AMOLED -> ThemeMode.LIGHT
-                                ThemeMode.SYSTEM -> ThemeMode.DARK
-                            }
-                            serviceScope.launch(Dispatchers.IO) {
-                                app.preferencesRepository.setThemeMode(nextTheme)
-                            }
-                        },
-                        onOpenSettings = { inputTarget.openSettings() },
-                        modifier = Modifier.navigationBarsPadding(),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(palette.boardBackground)
+                            .navigationBarsPadding()
+                            .padding(bottom = 12.dp),
+                    ) {
+                        GboardKeyboardView(
+                            state = state,
+                            controller = controller,
+                            target = inputTarget,
+                            onToggleThemeQuick = {
+                                val nextTheme = when (state.settings.themeMode) {
+                                    ThemeMode.LIGHT -> ThemeMode.DARK
+                                    ThemeMode.DARK -> ThemeMode.AMOLED
+                                    ThemeMode.AMOLED -> ThemeMode.LIGHT
+                                    ThemeMode.SYSTEM -> ThemeMode.DARK
+                                }
+                                serviceScope.launch(Dispatchers.IO) {
+                                    app.preferencesRepository.setThemeMode(nextTheme)
+                                }
+                            },
+                            onOpenSettings = { inputTarget.openSettings() },
+                        )
+                    }
                 }
             }
         }
