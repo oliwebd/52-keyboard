@@ -1,0 +1,27 @@
+package com.example
+
+import android.app.Application
+import com.example.data.db.BornoDatabase
+import com.example.data.prefs.KeyboardPreferencesRepository
+import com.example.data.repository.PhraseRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+class BornoKeyApplication : Application() {
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    val database: BornoDatabase by lazy { BornoDatabase.getInstance(this) }
+    val phraseRepository: PhraseRepository by lazy { PhraseRepository(database.customPhraseDao()) }
+    val preferencesRepository: KeyboardPreferencesRepository by lazy {
+        KeyboardPreferencesRepository(this)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        appScope.launch {
+            phraseRepository.ensureSeeded()
+        }
+    }
+}

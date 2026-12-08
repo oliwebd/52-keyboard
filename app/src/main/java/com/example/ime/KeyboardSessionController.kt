@@ -1,0 +1,396 @@
+package com.example.ime
+
+import com.example.data.db.CustomPhraseEntity
+import com.example.data.prefs.KeyboardLanguage
+import com.example.data.prefs.KeyboardSettings
+import com.example.engine.BornoSuggestionEngine
+import com.example.engine.EngineOutput
+import com.example.engine.SuggestionCandidate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+/**
+ * Abstraction bridging either Android InputConnection (system IME) or an in-app text editor.
+ */
+interface KeyboardInputTarget {
+    fun setComposingText(text: String)
+    fun commitText(text: String)
+    fun finishComposingText()
+    fun deleteSurroundingText(beforeLength: Int, afterLength: Int)
+    fun getTextBeforeCursor(maxChars: Int): String
+    fun sendEnter()
+    fun switchSystemKeyboard() {}
+    fun openSettings() {}
+}
+
+/**
+ * Shared stateful controller powering both the real system IME and the in-app Playground keyboard.
+ */
+class KeyboardSessionController(
+    private val engine: BornoSuggestionEngine = BornoSuggestionEngine(),
+    private val onIncrementPhraseUsage: (Int) -> Unit = {},
+    private val onPersistLanguage: (KeyboardLanguage) -> Unit = {},
+    private val onObserveCommittedPhrase: (rawShortcut: String, expansion: String, language: KeyboardLanguage) -> Unit = { _, _, _ -> },
+) {
+    private val _state = MutableStateFlow(KeyboardUiState())
+    val state: StateFlow<KeyboardUiState> = _state.asStateFlow()
+
+    private var recentRawTokens: List<String> = emptyList()
+    private var lastSpaceMs: Long = 0L
+    private var lastOutput: EngineOutput = EngineOutput("", emptyList(), null)
+
+    fun updateSettings(settings: KeyboardSettings) {
+        _state.update { it.copy(settings = settings) }
+        recomputeSuggestions()
+    }
+
+    fun updateCustomPhrases(phrases: List<CustomPhraseEntity>) {
+        _state.update { it.copy(customPhrases = phrases) }
+        recomputeSuggestions()
+    }
+
+    fun resetComposing() {
+        _state.update {
+            it.copy(
+                composingToken = "",
+                composingPreview = "",
+            )
+        }
+        recomputeSuggestions()
+    }
+
+    fun clearSessionHistory() {
+        recentRawTokens = emptyList()
+        _state.update {
+            it.copy(
+                composingToken = "",
+                composingPreview = "",
+                recentCommittedWords = emptyList(),
+            )
+        }
+        recomputeSuggestions()
+    }
+
+    fun onKeyPress(key: String, target: KeyboardInputTarget) {
+        val current = _state.value
+        val activeLang = current.settings.activeLanguage
+
+        // Symbol or digit when in symbol/number row
+        if (current.activeLayer == KeyboardLayer.SYMBOLS_1 || current.activeLayer == KeyboardLayer.SYMBOLS_2 || key.length == 1 && key[0].isDigit()) {
+            commitCurrentComposingIfAny(target)
+            val charToCommit = if (activeLang == KeyboardLanguage.BANGLA_PHONETIC && key.length == 1 && key[0].isDigit()) {
+                KeyboardLayouts.banglaDigitHints[key] ?: key
+            } else {
+                key
+            }
+            target.commitText(charToCommit)
+            recomputeSuggestions()
+            return
+        }
+
+        // Punctuation keys (. / । / ,)
+        if (key == "." || key == "।" || key == ",") {
+            commitCurrentComposingIfAny(target)
+            val out = if (key == "." && activeLang == KeyboardLanguage.BANGLA_PHONETIC) "।" else key
+            target.commitText(out)
+            recomputeSuggestions()
+            return
+        }
+
+        // Letter key
+        val effectiveKey = when (current.shiftState) {
+            ShiftState.OFF -> key.lowercase()
+            ShiftState.SHIFTED, ShiftState.CAPS_LOCK -> key.uppercase()
+        }
+
+        val newToken = current.composingToken + effectiveKey
+        val nextShift = if (current.shiftState == ShiftState.SHIFTED) ShiftState.OFF else current.shiftState
+
+        val output = evaluateEngine(
+            token = newToken,
+            recentCommitted = current.recentCommittedWords,
+            settings = current.settings,
+            phrases = current.customPhrases,
+        )
+        lastOutput = output
+
+        val displayComposing = if (activeLang == KeyboardLanguage.BANGLA_PHONETIC) {
+            output.composingBanglaPreview.ifEmpty { newToken }
+        } else {
+            newToken
+        }
+
+        target.setComposingText(displayComposing)
+
+        _state.update {
+            it.copy(
+                composingToken = newToken,
+                composingPreview = displayComposing,
+                suggestions = output.candidates,
+                shiftState = nextShift,
+            )
+        }
+    }
+
+    fun onSpace(target: KeyboardInputTarget) {
+        val current = _state.value
+        val now = System.currentTimeMillis()
+
+        if (current.composingToken.isNotEmpty()) {
+            val topCustomSingle = current.suggestions.firstOrNull {
+                it.isCustomPhrase && it.replaceRecentWordCount == 0 && it.isPrimaryAutoCorrect
+            }
+            val commitWord = when {
+                topCustomSingle != null -> {
+                    topCustomSingle.customPhraseId?.let(onIncrementPhraseUsage)
+                    topCustomSingle.text
+                }
+                lastOutput.autoCommitTextOnSpace != null -> lastOutput.autoCommitTextOnSpace!!
+                current.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC ->
+                    current.composingPreview.ifEmpty { current.composingToken }
+                else -> current.composingToken
+            }
+
+            target.commitText("$commitWord ")
+            recordCommitted(word = commitWord, raw = current.composingToken)
+            lastSpaceMs = now
+            recomputeSuggestions()
+            return
+        }
+
+        // Double-space shortcut -> '। ' in Bangla or '. ' in English
+        if (current.settings.doubleSpaceDari && now - lastSpaceMs < 420L) {
+            val before = target.getTextBeforeCursor(3)
+            if (before.endsWith(" ") && before.length >= 2 && !before[before.length - 2].isWhitespace()) {
+                val punct = if (current.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC) "।" else "."
+                if (!before[before.length - 2].let { it == '।' || it == '.' || it == '?' || it == '!' }) {
+                    target.deleteSurroundingText(1, 0)
+                    target.commitText("$punct ")
+                    lastSpaceMs = 0L
+                    return
+                }
+            }
+        }
+
+        target.commitText(" ")
+        lastSpaceMs = now
+        recomputeSuggestions()
+    }
+
+    fun onSuggestionSelected(candidate: SuggestionCandidate, target: KeyboardInputTarget) {
+        val current = _state.value
+
+        if (candidate.replaceRecentWordCount > 0) {
+            // Clear active composing first so surrounding text measurement is exact
+            if (current.composingToken.isNotEmpty()) {
+                target.setComposingText("")
+                target.finishComposingText()
+            }
+            val before = target.getTextBeforeCursor(140)
+            val charsToDelete = countCharsForLastWords(before, candidate.replaceRecentWordCount)
+            if (charsToDelete > 0) {
+                target.deleteSurroundingText(charsToDelete, 0)
+            }
+        }
+
+        val addSpace = !candidate.text.endsWith("।") &&
+            !candidate.text.endsWith("?") &&
+            !candidate.text.endsWith("!") &&
+            !candidate.text.endsWith(".")
+        val textToCommit = if (addSpace) "${candidate.text} " else "${candidate.text} "
+
+        target.commitText(textToCommit)
+        candidate.customPhraseId?.let(onIncrementPhraseUsage)
+
+        val raw = current.composingToken.ifEmpty { candidate.text }
+        recordCommitted(word = candidate.text, raw = raw)
+        recomputeSuggestions()
+    }
+
+    fun onQuickInsertText(text: String, target: KeyboardInputTarget, phraseId: Int? = null) {
+        commitCurrentComposingIfAny(target)
+        target.commitText("$text ")
+        phraseId?.let(onIncrementPhraseUsage)
+        recordCommitted(word = text, raw = text)
+        recomputeSuggestions()
+    }
+
+    fun onBackspace(target: KeyboardInputTarget) {
+        val current = _state.value
+        if (current.composingToken.isNotEmpty()) {
+            val reduced = current.composingToken.dropLast(1)
+            if (reduced.isEmpty()) {
+                target.setComposingText("")
+                target.finishComposingText()
+                _state.update {
+                    it.copy(composingToken = "", composingPreview = "")
+                }
+                recomputeSuggestions()
+            } else {
+                val output = evaluateEngine(
+                    token = reduced,
+                    recentCommitted = current.recentCommittedWords,
+                    settings = current.settings,
+                    phrases = current.customPhrases,
+                )
+                lastOutput = output
+                val preview = if (current.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC) {
+                    output.composingBanglaPreview.ifEmpty { reduced }
+                } else {
+                    reduced
+                }
+                target.setComposingText(preview)
+                _state.update {
+                    it.copy(
+                        composingToken = reduced,
+                        composingPreview = preview,
+                        suggestions = output.candidates,
+                    )
+                }
+            }
+        } else {
+            target.deleteSurroundingText(1, 0)
+        }
+    }
+
+    fun onBackspaceWord(target: KeyboardInputTarget) {
+        val current = _state.value
+        if (current.composingToken.isNotEmpty()) {
+            target.setComposingText("")
+            target.finishComposingText()
+            _state.update { it.copy(composingToken = "", composingPreview = "") }
+            recomputeSuggestions()
+            return
+        }
+        val before = target.getTextBeforeCursor(60)
+        if (before.isEmpty()) return
+        val deleteLen = countCharsForLastWords(before, 1).coerceAtLeast(1)
+        target.deleteSurroundingText(deleteLen, 0)
+    }
+
+    fun onEnter(target: KeyboardInputTarget) {
+        commitCurrentComposingIfAny(target)
+        val current = _state.value
+        if (current.recentCommittedWords.size >= 2) {
+            val phraseWords = current.recentCommittedWords.takeLast(3)
+            val rawTokens = recentRawTokens.takeLast(phraseWords.size)
+            onObserveCommittedPhrase(
+                rawTokens.joinToString(" "),
+                phraseWords.joinToString(" "),
+                current.settings.activeLanguage,
+            )
+        }
+        target.sendEnter()
+        recomputeSuggestions()
+    }
+
+    fun onShiftToggle() {
+        _state.update { state ->
+            val next = when (state.shiftState) {
+                ShiftState.OFF -> ShiftState.SHIFTED
+                ShiftState.SHIFTED -> ShiftState.CAPS_LOCK
+                ShiftState.CAPS_LOCK -> ShiftState.OFF
+            }
+            state.copy(shiftState = next)
+        }
+    }
+
+    fun onLanguageToggle(target: KeyboardInputTarget? = null) {
+        if (target != null) {
+            commitCurrentComposingIfAny(target)
+        }
+        val nextLang = if (_state.value.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC) {
+            KeyboardLanguage.ENGLISH
+        } else {
+            KeyboardLanguage.BANGLA_PHONETIC
+        }
+        _state.update {
+            it.copy(
+                settings = it.settings.copy(activeLanguage = nextLang),
+                shiftState = ShiftState.OFF,
+            )
+        }
+        onPersistLanguage(nextLang)
+        recomputeSuggestions()
+    }
+
+    fun setLayer(layer: KeyboardLayer) {
+        _state.update { it.copy(activeLayer = layer) }
+    }
+
+    private fun commitCurrentComposingIfAny(target: KeyboardInputTarget) {
+        val current = _state.value
+        if (current.composingToken.isEmpty()) return
+        val text = if (current.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC) {
+            lastOutput.autoCommitTextOnSpace ?: current.composingPreview.ifEmpty { current.composingToken }
+        } else {
+            current.composingToken
+        }
+        target.commitText(text)
+        recordCommitted(word = text, raw = current.composingToken)
+    }
+
+    private fun recordCommitted(word: String, raw: String) {
+        val cleanWord = word.trim()
+        val updatedWords = (_state.value.recentCommittedWords + cleanWord).takeLast(6)
+        recentRawTokens = (recentRawTokens + raw.trim().lowercase()).takeLast(6)
+        _state.update {
+            it.copy(
+                composingToken = "",
+                composingPreview = "",
+                recentCommittedWords = updatedWords,
+            )
+        }
+    }
+
+    private fun recomputeSuggestions() {
+        val current = _state.value
+        val output = evaluateEngine(
+            token = current.composingToken,
+            recentCommitted = current.recentCommittedWords,
+            settings = current.settings,
+            phrases = current.customPhrases,
+        )
+        lastOutput = output
+        _state.update { it.copy(suggestions = output.candidates) }
+    }
+
+    private fun evaluateEngine(
+        token: String,
+        recentCommitted: List<String>,
+        settings: KeyboardSettings,
+        phrases: List<CustomPhraseEntity>,
+    ): EngineOutput = engine.computeSuggestions(
+        composingToken = token,
+        recentCommittedWords = recentCommitted,
+        recentRawTokens = recentRawTokens,
+        language = settings.activeLanguage,
+        customPhrases = phrases,
+        banglaAutoCorrect = settings.banglaAutoCorrect,
+        englishAutoCorrect = settings.englishAutoCorrect,
+    )
+
+    private fun countCharsForLastWords(beforeCursor: String, wordCount: Int): Int {
+        if (beforeCursor.isEmpty() || wordCount <= 0) return 0
+        var idx = beforeCursor.length - 1
+        var wordsSeen = 0
+        // Skip trailing whitespace
+        while (idx >= 0 && beforeCursor[idx].isWhitespace()) {
+            idx--
+        }
+        while (idx >= 0 && wordsSeen < wordCount) {
+            while (idx >= 0 && !beforeCursor[idx].isWhitespace()) {
+                idx--
+            }
+            wordsSeen++
+            if (wordsSeen < wordCount) {
+                while (idx >= 0 && beforeCursor[idx].isWhitespace()) {
+                    idx--
+                }
+            }
+        }
+        return beforeCursor.length - 1 - idx
+    }
+}

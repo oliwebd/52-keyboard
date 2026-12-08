@@ -1,0 +1,199 @@
+package com.example.ime
+
+import android.content.Intent
+import android.inputmethodservice.InputMethodService
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.example.BornoKeyApplication
+import com.example.MainActivity
+import com.example.data.prefs.ThemeMode
+import com.example.ui.theme.BornoKeyTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/**
+ * System Android InputMethodService exposing BornoKey across all apps on the device.
+ */
+class BornoInputMethodService :
+    InputMethodService(),
+    LifecycleOwner,
+    ViewModelStoreOwner,
+    SavedStateRegistryOwner {
+
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val store = ViewModelStore()
+    private val savedStateRegistryController = SavedStateRegistryController.create(this)
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val viewModelStore: ViewModelStore get() = store
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
+
+    private lateinit var controller: KeyboardSessionController
+
+    private val inputTarget = object : KeyboardInputTarget {
+        override fun setComposingText(text: String) {
+            currentInputConnection?.setComposingText(text, 1)
+        }
+
+        override fun commitText(text: String) {
+            currentInputConnection?.commitText(text, 1)
+        }
+
+        override fun finishComposingText() {
+            currentInputConnection?.finishComposingText()
+        }
+
+        override fun deleteSurroundingText(beforeLength: Int, afterLength: Int) {
+            currentInputConnection?.deleteSurroundingText(beforeLength, afterLength)
+        }
+
+        override fun getTextBeforeCursor(maxChars: Int): String {
+            return currentInputConnection?.getTextBeforeCursor(maxChars, 0)?.toString().orEmpty()
+        }
+
+        override fun sendEnter() {
+            val ic = currentInputConnection ?: return
+            val action = currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)
+                ?: EditorInfo.IME_ACTION_NONE
+            if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+                ic.performEditorAction(action)
+            } else {
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+            }
+        }
+
+        override fun switchSystemKeyboard() {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.showInputMethodPicker()
+        }
+
+        override fun openSettings() {
+            val intent = Intent(this@BornoInputMethodService, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        savedStateRegistryController.performRestore(null)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+
+        val app = application as BornoKeyApplication
+        controller = KeyboardSessionController(
+            onIncrementPhraseUsage = { phraseId ->
+                serviceScope.launch(Dispatchers.IO) {
+                    app.phraseRepository.recordUsage(phraseId)
+                }
+            },
+            onPersistLanguage = { lang ->
+                serviceScope.launch(Dispatchers.IO) {
+                    app.preferencesRepository.setActiveLanguage(lang)
+                }
+            },
+            onObserveCommittedPhrase = { rawShortcut, expansion, lang ->
+                val cat = if (lang == com.example.data.prefs.KeyboardLanguage.BANGLA_PHONETIC) "Bangla" else "English"
+                serviceScope.launch(Dispatchers.IO) {
+                    app.phraseRepository.observeCommittedPhrase(rawShortcut, expansion, cat)
+                }
+            },
+        )
+
+        serviceScope.launch {
+            app.preferencesRepository.settingsFlow.collect { settings ->
+                controller.updateSettings(settings)
+            }
+        }
+        serviceScope.launch {
+            app.phraseRepository.allPhrases.collect { phrases ->
+                controller.updateCustomPhrases(phrases)
+            }
+        }
+    }
+
+    override fun onCreateInputView(): View {
+        val decorView = window?.window?.decorView
+        decorView?.setViewTreeLifecycleOwner(this)
+        decorView?.setViewTreeViewModelStoreOwner(this)
+        decorView?.setViewTreeSavedStateRegistryOwner(this)
+
+        val app = application as BornoKeyApplication
+
+        return ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setViewTreeLifecycleOwner(this@BornoInputMethodService)
+            setViewTreeViewModelStoreOwner(this@BornoInputMethodService)
+            setViewTreeSavedStateRegistryOwner(this@BornoInputMethodService)
+
+            setContent {
+                val state by controller.state.collectAsState()
+                BornoKeyTheme(themeMode = state.settings.themeMode) {
+                    GboardKeyboardView(
+                        state = state,
+                        controller = controller,
+                        target = inputTarget,
+                        onToggleThemeQuick = {
+                            val nextTheme = when (state.settings.themeMode) {
+                                ThemeMode.LIGHT -> ThemeMode.DARK
+                                ThemeMode.DARK -> ThemeMode.AMOLED
+                                ThemeMode.AMOLED -> ThemeMode.LIGHT
+                                ThemeMode.SYSTEM -> ThemeMode.DARK
+                            }
+                            serviceScope.launch(Dispatchers.IO) {
+                                app.preferencesRepository.setThemeMode(nextTheme)
+                            }
+                        },
+                        onOpenSettings = { inputTarget.openSettings() },
+                        modifier = Modifier.navigationBarsPadding(),
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        controller.resetComposing()
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        super.onFinishInputView(finishingInput)
+        controller.resetComposing()
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+    }
+
+    override fun onDestroy() {
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        store.clear()
+        serviceScope.cancel()
+        super.onDestroy()
+    }
+}

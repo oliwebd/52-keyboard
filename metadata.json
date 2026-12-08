@@ -1,0 +1,6 @@
+{
+  "name": "BornoKey",
+  "description": "Gboard-style Bangla phonetic and English keyboard with fast auto-correct, dark mode, and custom quick phrases.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

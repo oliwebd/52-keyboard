@@ -1,0 +1,60 @@
+<resources>
+    <string name="app_name">BornoKey</string>
+    <string name="ime_service_label">BornoKey (Bangla &amp; English)</string>
+    <string name="subtype_bangla_phonetic">Bangla (Phonetic)</string>
+    <string name="subtype_english">English (QWERTY)</string>
+
+    <string name="nav_playground">Playground</string>
+    <string name="nav_dictionary">Dictionary</string>
+    <string name="nav_guide">Phonetic</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="setup_title_enable">Enable BornoKey Keyboard</string>
+    <string name="setup_desc_enable">Turn on BornoKey in Android Input Settings to type Bangla &amp; English in any app.</string>
+    <string name="setup_action_enable">Open Settings</string>
+    <string name="setup_title_select">Select BornoKey as Active</string>
+    <string name="setup_desc_select">Choose BornoKey from the system input method picker.</string>
+    <string name="setup_action_select">Switch Keyboard</string>
+    <string name="setup_ready_title">System Keyboard Active</string>
+    <string name="setup_ready_desc">BornoKey is ready across WhatsApp, Messages, and every app on your device.</string>
+
+    <string name="playground_hint">Type here: e.g. ki obsta, ki khbr, Ami vlo aci</string>
+    <string name="playground_clear">Clear</string>
+    <string name="playground_send">Send</string>
+    <string name="playground_try_samples">Tap a shortcut to test instant conversion</string>
+
+    <string name="dictionary_title">Custom Dictionary</string>
+    <string name="dictionary_subtitle">Add fast shortcuts &amp; quick phrases for one-tap typing</string>
+    <string name="dictionary_search_hint">Search shortcuts or phrases…</string>
+    <string name="dictionary_add">Add Phrase</string>
+    <string name="dictionary_edit">Edit Phrase</string>
+    <string name="dictionary_shortcut_label">Shortcut (English keys)</string>
+    <string name="dictionary_shortcut_hint">e.g. vlo, ki obsta, slm</string>
+    <string name="dictionary_expansion_label">Output Phrase (Bangla or English)</string>
+    <string name="dictionary_expansion_hint">e.g. আমি ভালো আছি।</string>
+    <string name="dictionary_category_label">Category</string>
+    <string name="dictionary_save">Save Phrase</string>
+    <string name="dictionary_cancel">Cancel</string>
+    <string name="dictionary_delete">Delete</string>
+    <string name="dictionary_empty">No custom phrases yet. Tap + to create your first shortcut.</string>
+
+    <string name="guide_title">Bangla Phonetic Guide</string>
+    <string name="guide_subtitle">Type English letters naturally — get instant Bangla with smart shorthand</string>
+
+    <string name="settings_title">Keyboard Settings</string>
+    <string name="settings_theme_section">Appearance &amp; Theme</string>
+    <string name="settings_typing_section">Speedy Typing &amp; Auto-Correct</string>
+    <string name="settings_layout_section">Keyboard Layout &amp; Feedback</string>
+
+    <string name="cd_toggle_theme">Toggle dark mode</string>
+    <string name="cd_switch_language">Switch language</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_shift">Shift</string>
+    <string name="cd_enter">Enter</string>
+    <string name="cd_emoji">Emoji &amp; reactions</string>
+    <string name="cd_phrases">Quick phrases</string>
+    <string name="cd_settings">Keyboard settings</string>
+    <string name="cd_globe">Change keyboard</string>
+    <string name="cd_delete_phrase">Delete phrase</string>
+    <string name="cd_edit_phrase">Edit phrase</string>
+</resources>
