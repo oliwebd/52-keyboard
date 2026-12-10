@@ -36,7 +36,11 @@ class KeyboardSessionController(
     private val onObserveCommittedPhrase: (rawShortcut: String, expansion: String, language: KeyboardLanguage) -> Unit = { _, _, _ -> },
     private val onToggleClipboardPinCallback: (Long) -> Unit = {},
     private val onDeleteClipboardEntryCallback: (Long) -> Unit = {},
+    private val onBatchDeleteClipboardCallback: (Set<Long>) -> Unit = {},
+    private val onBatchPinClipboardCallback: (Set<Long>) -> Unit = {},
     private val onClearClipboardCallback: () -> Unit = {},
+    private val onSetClipboardEnabledCallback: (Boolean) -> Unit = {},
+    private val onRefreshClipboardCallback: () -> Unit = {},
 ) {
     private val _state = MutableStateFlow(KeyboardUiState())
     val state: StateFlow<KeyboardUiState> = _state.asStateFlow()
@@ -261,8 +265,29 @@ class KeyboardSessionController(
         onDeleteClipboardEntryCallback(id)
     }
 
+    fun onBatchDeleteClipboard(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        onBatchDeleteClipboardCallback(ids)
+    }
+
+    fun onBatchPinClipboard(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        onBatchPinClipboardCallback(ids)
+    }
+
     fun onClearClipboard() {
         onClearClipboardCallback()
+    }
+
+    fun onSetClipboardEnabled(enabled: Boolean) {
+        _state.update {
+            it.copy(settings = it.settings.copy(clipboardEnabled = enabled))
+        }
+        onSetClipboardEnabledCallback(enabled)
+    }
+
+    fun refreshClipboardNow() {
+        onRefreshClipboardCallback()
     }
 
     fun onBackspace(target: KeyboardInputTarget) {

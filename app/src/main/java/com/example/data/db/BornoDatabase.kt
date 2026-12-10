@@ -8,12 +8,17 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [CustomPhraseEntity::class, PhraseObservationEntity::class],
-    version = 2,
+    entities = [
+        CustomPhraseEntity::class,
+        PhraseObservationEntity::class,
+        ClipboardClipEntity::class,
+    ],
+    version = 3,
     exportSchema = false,
 )
 abstract class BornoDatabase : RoomDatabase() {
     abstract fun customPhraseDao(): CustomPhraseDao
+    abstract fun clipboardClipDao(): ClipboardClipDao
 
     companion object {
         @Volatile
@@ -39,6 +44,22 @@ abstract class BornoDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS clipboard_clips (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        text TEXT NOT NULL,
+                        isPinned INTEGER NOT NULL DEFAULT 0,
+                        isSensitive INTEGER NOT NULL DEFAULT 0,
+                        timestampMs INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): BornoDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -46,7 +67,7 @@ abstract class BornoDatabase : RoomDatabase() {
                     BornoDatabase::class.java,
                     "bornokey_db",
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

@@ -82,8 +82,20 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         onDeleteClipboardEntryCallback = { id ->
             clipboardRepo.removeEntry(id)
         },
+        onBatchDeleteClipboardCallback = { ids ->
+            clipboardRepo.removeEntries(ids)
+        },
+        onBatchPinClipboardCallback = { ids ->
+            clipboardRepo.pinEntries(ids)
+        },
         onClearClipboardCallback = {
             clipboardRepo.clearUnpinned()
+        },
+        onSetClipboardEnabledCallback = { enabled ->
+            setClipboardEnabled(enabled)
+        },
+        onRefreshClipboardCallback = {
+            clipboardRepo.refreshFromSystemClipboard()
         },
     )
 
@@ -136,6 +148,7 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         refreshClipboard()
         viewModelScope.launch {
             settings.collect { s ->
+                clipboardRepo.isEnabled = s.clipboardEnabled
                 playgroundController.updateSettings(s)
             }
         }
@@ -288,6 +301,16 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setDoubleSpaceDari(enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) { prefsRepo.setDoubleSpaceDari(enabled) }
+    }
+
+    fun setClipboardEnabled(enabled: Boolean) {
+        clipboardRepo.isEnabled = enabled
+        if (!enabled) {
+            clipboardRepo.clearUnpinned()
+        } else {
+            clipboardRepo.refreshFromSystemClipboard()
+        }
+        viewModelScope.launch(Dispatchers.IO) { prefsRepo.setClipboardEnabled(enabled) }
     }
 
     fun addPhrase(shortcut: String, expansion: String, category: String) {

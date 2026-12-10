@@ -35,6 +35,7 @@ data class KeyboardSettings(
     val hapticFeedback: Boolean = true,
     val soundFeedback: Boolean = false,
     val doubleSpaceDari: Boolean = true,
+    val clipboardEnabled: Boolean = true,
 )
 
 class KeyboardPreferencesRepository(private val context: Context) {
@@ -49,6 +50,7 @@ class KeyboardPreferencesRepository(private val context: Context) {
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
         val SOUND_FEEDBACK = booleanPreferencesKey("sound_feedback")
         val DOUBLE_SPACE_DARI = booleanPreferencesKey("double_space_dari")
+        val CLIPBOARD_ENABLED = booleanPreferencesKey("clipboard_enabled")
     }
 
     val settingsFlow: Flow<KeyboardSettings> = context.dataStore.data.map { prefs ->
@@ -67,6 +69,7 @@ class KeyboardPreferencesRepository(private val context: Context) {
             hapticFeedback = prefs[Keys.HAPTIC_FEEDBACK] ?: true,
             soundFeedback = prefs[Keys.SOUND_FEEDBACK] ?: false,
             doubleSpaceDari = prefs[Keys.DOUBLE_SPACE_DARI] ?: true,
+            clipboardEnabled = prefs[Keys.CLIPBOARD_ENABLED] ?: true,
         )
     }
 
@@ -108,5 +111,9 @@ class KeyboardPreferencesRepository(private val context: Context) {
 
     suspend fun setDoubleSpaceDari(enabled: Boolean) {
         context.dataStore.edit { it[Keys.DOUBLE_SPACE_DARI] = enabled }
+    }
+
+    suspend fun setClipboardEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.CLIPBOARD_ENABLED] = enabled }
     }
 }

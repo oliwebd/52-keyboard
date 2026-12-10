@@ -39,13 +39,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.KeyboardCapslock
 import androidx.compose.material.icons.filled.Language
@@ -53,6 +56,7 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.North
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -143,6 +147,7 @@ fun GboardKeyboardView(
                 val next = if (state.activeLayer == KeyboardLayer.CLIPBOARD) {
                     KeyboardLayer.LETTERS
                 } else {
+                    controller.refreshClipboardNow()
                     KeyboardLayer.CLIPBOARD
                 }
                 controller.setLayer(next)
@@ -177,7 +182,12 @@ fun GboardKeyboardView(
             KeyboardLayer.CLIPBOARD -> {
                 ClipboardPanel(
                     entries = state.clipboardEntries,
+                    clipboardEnabled = state.settings.clipboardEnabled,
                     palette = palette,
+                    onToggleEnabled = { enabled ->
+                        triggerTouchDownHaptic()
+                        controller.onSetClipboardEnabled(enabled)
+                    },
                     onPasteEntry = { entry ->
                         triggerTouchDownHaptic()
                         controller.onPasteClipboardText(entry.text, target)
@@ -190,7 +200,15 @@ fun GboardKeyboardView(
                         triggerTouchDownHaptic()
                         controller.onDeleteClipboardEntry(id)
                     },
-                    onClearAll = {
+                    onBatchPin = { ids ->
+                        triggerTouchDownHaptic()
+                        controller.onBatchPinClipboard(ids)
+                    },
+                    onBatchDelete = { ids ->
+                        triggerTouchDownHaptic()
+                        controller.onBatchDeleteClipboard(ids)
+                    },
+                    onClearUnpinned = {
                         triggerTouchDownHaptic()
                         controller.onClearClipboard()
                     },
@@ -364,7 +382,9 @@ private fun KeyboardTopStrip(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = latestClip != null && state.activeLayer != KeyboardLayer.CLIPBOARD,
+                            visible = state.settings.clipboardEnabled &&
+                                latestClip != null &&
+                                state.activeLayer != KeyboardLayer.CLIPBOARD,
                             enter = fadeIn(tween(150)) + scaleIn(initialScale = 0.94f, animationSpec = tween(150)),
                             exit = fadeOut(tween(100)),
                         ) {
@@ -1205,137 +1225,390 @@ private fun QuickPhrasesPanel(
 @Composable
 private fun ClipboardPanel(
     entries: List<ClipboardEntry>,
+    clipboardEnabled: Boolean,
     palette: KeyboardPalette,
+    onToggleEnabled: (Boolean) -> Unit,
     onPasteEntry: (ClipboardEntry) -> Unit,
     onTogglePin: (Long) -> Unit,
     onDeleteEntry: (Long) -> Unit,
-    onClearAll: () -> Unit,
+    onBatchPin: (Set<Long>) -> Unit,
+    onBatchDelete: (Set<Long>) -> Unit,
+    onClearUnpinned: () -> Unit,
     onBackToLetters: () -> Unit,
 ) {
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
+
+    val pinnedEntries = remember(entries) { entries.filter { it.isPinned } }
+    val recentEntries = remember(entries) { entries.filterNot { it.isPinned } }
+
+    fun toggleSelected(id: Long) {
+        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .height(216.dp)
             .padding(horizontal = 8.dp),
     ) {
+        // Gboard-style Clipboard Header Row
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.ContentPaste,
-                    contentDescription = null,
-                    tint = palette.pillActiveText,
-                    modifier = Modifier.size(16.dp),
-                )
-                Text(
-                    text = "Paste Clipboard",
-                    fontFamily = PlusJakartaSansFamily,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = palette.hintText,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (entries.any { !it.isPinned }) {
-                    Row(
+            if (selectionMode) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(palette.pillBackground)
-                            .clickable(onClick = onClearAll)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                            .testTag("clipboard_clear_btn"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                selectionMode = false
+                                selectedIds = emptySet()
+                            },
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.DeleteSweep,
-                            contentDescription = "Clear unpinned clipboard items",
-                            tint = palette.hintText,
-                            modifier = Modifier.size(14.dp),
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Cancel selection",
+                            tint = palette.keyText,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Text(
+                        text = "${selectedIds.size} selected",
+                        fontFamily = PlusJakartaSansFamily,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.keyText,
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (selectedIds.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(palette.pillBackground)
+                                .clickable {
+                                    onBatchPin(selectedIds)
+                                    selectionMode = false
+                                    selectedIds = emptySet()
+                                }
+                                .testTag("clipboard_batch_pin_btn"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.PushPin,
+                                contentDescription = "Pin selected clips",
+                                tint = palette.pillActiveText,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(palette.pillBackground)
+                                .clickable {
+                                    onBatchDelete(selectedIds)
+                                    selectionMode = false
+                                    selectedIds = emptySet()
+                                }
+                                .testTag("clipboard_batch_delete_btn"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DeleteSweep,
+                                contentDescription = "Delete selected clips",
+                                tint = palette.keyText,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Done",
+                        fontFamily = PlusJakartaSansFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.pillActiveText,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(palette.pillActiveBackground)
+                            .clickable {
+                                selectionMode = false
+                                selectedIds = emptySet()
+                            }
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onBackToLetters)
+                            .testTag("clipboard_back_btn"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to keyboard",
+                            tint = palette.keyText,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Text(
+                        text = "Clipboard",
+                        fontFamily = PlusJakartaSansFamily,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.keyText,
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (clipboardEnabled && entries.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .clickable {
+                                    selectionMode = true
+                                    selectedIds = emptySet()
+                                }
+                                .testTag("clipboard_edit_btn"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Edit,
+                                contentDescription = "Manage clipboard items",
+                                tint = palette.hintText,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                    }
+
+                    // Compact Gboard-style ON / OFF Toggle Pill
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (clipboardEnabled) palette.pillActiveBackground else palette.pillBackground)
+                            .clickable { onToggleEnabled(!clipboardEnabled) }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .testTag("clipboard_toggle_switch"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(if (clipboardEnabled) palette.pillActiveText else palette.hintText),
                         )
                         Text(
-                            text = "Clear",
+                            text = if (clipboardEnabled) "ON" else "OFF",
                             fontFamily = PlusJakartaSansFamily,
                             fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (clipboardEnabled) palette.pillActiveText else palette.hintText,
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        when {
+            !clipboardEnabled -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(palette.pillBackground),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.ContentPaste,
+                                contentDescription = null,
+                                tint = palette.pillActiveText,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Text(
+                            text = "Clipboard is turned off",
+                            fontFamily = PlusJakartaSansFamily,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
+                            color = palette.keyText,
+                        )
+                        Text(
+                            text = "Turn on to save copied text & pin items for instant paste",
+                            fontFamily = PlusJakartaSansFamily,
+                            fontSize = 11.sp,
+                            color = palette.hintText,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(palette.accentKeySurface)
+                                .clickable { onToggleEnabled(true) }
+                                .padding(horizontal = 16.dp, vertical = 7.dp)
+                                .testTag("clipboard_turn_on_btn"),
+                        ) {
+                            Text(
+                                text = "Turn on Clipboard",
+                                fontFamily = PlusJakartaSansFamily,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = palette.onAccentKey,
+                            )
+                        }
+                    }
+                }
+            }
+
+            entries.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ContentPaste,
+                            contentDescription = null,
+                            tint = palette.hintText.copy(alpha = 0.7f),
+                            modifier = Modifier.size(28.dp),
+                        )
+                        Text(
+                            text = "Text you copy will appear here",
+                            fontFamily = PlusJakartaSansFamily,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = palette.keyText,
+                        )
+                        Text(
+                            text = "Pin important clips so they stay saved",
+                            fontFamily = PlusJakartaSansFamily,
+                            fontSize = 11.sp,
                             color = palette.hintText,
                         )
                     }
                 }
-                Text(
-                    text = "ABC",
-                    fontFamily = PlusJakartaSansFamily,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.pillActiveText,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(palette.pillActiveBackground)
-                        .clickable(onClick = onBackToLetters)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                        .testTag("clipboard_abc_btn"),
-                )
             }
-        }
 
-        Spacer(modifier = Modifier.height(6.dp))
+            else -> {
+                val pinnedRows = remember(pinnedEntries) { pinnedEntries.chunked(2) }
+                val recentRows = remember(recentEntries) { recentEntries.chunked(2) }
 
-        if (entries.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.ContentPaste,
-                        contentDescription = null,
-                        tint = palette.hintText.copy(alpha = 0.7f),
-                        modifier = Modifier.size(28.dp),
-                    )
-                    Text(
-                        text = "Copy text anywhere to paste with 1 tap",
-                        fontFamily = PlusJakartaSansFamily,
-                        fontSize = 13.sp,
-                        color = palette.hintText,
-                    )
-                }
-            }
-        } else {
-            val rows = remember(entries) { entries.chunked(2) }
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(rows) { pair ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        pair.forEach { entry ->
-                            ClipboardClipCard(
-                                entry = entry,
-                                palette = palette,
-                                modifier = Modifier.weight(1f),
-                                onPaste = { onPasteEntry(entry) },
-                                onTogglePin = { onTogglePin(entry.id) },
-                                onDelete = { onDeleteEntry(entry.id) },
+                    if (pinnedEntries.isNotEmpty()) {
+                        item(key = "header_pinned") {
+                            Text(
+                                text = "PINNED",
+                                fontFamily = PlusJakartaSansFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.6.sp,
+                                color = palette.pillActiveText,
+                                modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
                             )
                         }
-                        if (pair.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
+                        items(pinnedRows, key = { row -> "p_${row.joinToString("_") { it.id.toString() }}" }) { pair ->
+                            ClipboardCardRow(
+                                pair = pair,
+                                palette = palette,
+                                selectionMode = selectionMode,
+                                selectedIds = selectedIds,
+                                onCardClick = { entry ->
+                                    if (selectionMode) toggleSelected(entry.id) else onPasteEntry(entry)
+                                },
+                                onTogglePin = onTogglePin,
+                                onDelete = onDeleteEntry,
+                            )
+                        }
+                    }
+
+                    if (recentEntries.isNotEmpty()) {
+                        item(key = "header_recent") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 2.dp, vertical = 2.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "RECENT",
+                                    fontFamily = PlusJakartaSansFamily,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.6.sp,
+                                    color = palette.hintText,
+                                )
+                                if (!selectionMode) {
+                                    Text(
+                                        text = "Clear all",
+                                        fontFamily = PlusJakartaSansFamily,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.pillActiveText,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .clickable(onClick = onClearUnpinned)
+                                            .padding(horizontal = 6.dp, vertical = 1.dp)
+                                            .testTag("clipboard_clear_btn"),
+                                    )
+                                }
+                            }
+                        }
+                        items(recentRows, key = { row -> "r_${row.joinToString("_") { it.id.toString() }}" }) { pair ->
+                            ClipboardCardRow(
+                                pair = pair,
+                                palette = palette,
+                                selectionMode = selectionMode,
+                                selectedIds = selectedIds,
+                                onCardClick = { entry ->
+                                    if (selectionMode) toggleSelected(entry.id) else onPasteEntry(entry)
+                                },
+                                onTogglePin = onTogglePin,
+                                onDelete = onDeleteEntry,
+                            )
                         }
                     }
                 }
@@ -1345,24 +1618,65 @@ private fun ClipboardPanel(
 }
 
 @Composable
+private fun ClipboardCardRow(
+    pair: List<ClipboardEntry>,
+    palette: KeyboardPalette,
+    selectionMode: Boolean,
+    selectedIds: Set<Long>,
+    onCardClick: (ClipboardEntry) -> Unit,
+    onTogglePin: (Long) -> Unit,
+    onDelete: (Long) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        pair.forEach { entry ->
+            ClipboardClipCard(
+                entry = entry,
+                palette = palette,
+                selectionMode = selectionMode,
+                isSelected = entry.id in selectedIds,
+                modifier = Modifier.weight(1f),
+                onCardClick = { onCardClick(entry) },
+                onTogglePin = { onTogglePin(entry.id) },
+                onDelete = { onDelete(entry.id) },
+            )
+        }
+        if (pair.size == 1) {
+            Spacer(modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
 private fun ClipboardClipCard(
     entry: ClipboardEntry,
     palette: KeyboardPalette,
+    selectionMode: Boolean,
+    isSelected: Boolean,
     modifier: Modifier = Modifier,
-    onPaste: () -> Unit,
+    onCardClick: () -> Unit,
     onTogglePin: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val borderColor = when {
+        selectionMode && isSelected -> palette.accentKeySurface
+        entry.isPinned -> palette.pillActiveText.copy(alpha = 0.5f)
+        else -> Color.Transparent
+    }
+    val cardBg = if (selectionMode && isSelected) palette.pillActiveBackground else palette.keySurface
+
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(palette.keySurface)
+            .background(cardBg)
             .border(
-                width = if (entry.isPinned) 1.dp else 0.dp,
-                color = if (entry.isPinned) palette.pillActiveText.copy(alpha = 0.55f) else Color.Transparent,
+                width = if (borderColor != Color.Transparent) 1.2.dp else 0.dp,
+                color = borderColor,
                 shape = RoundedCornerShape(12.dp),
             )
-            .clickable(onClick = onPaste)
+            .clickable(onClick = onCardClick)
             .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 10.dp)
             .testTag("clipboard_item_${entry.id}"),
     ) {
@@ -1371,37 +1685,46 @@ private fun ClipboardClipCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onTogglePin),
-                contentAlignment = Alignment.Center,
-            ) {
+            if (selectionMode) {
                 Icon(
-                    imageVector = if (entry.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                    contentDescription = if (entry.isPinned) "Unpin clip" else "Pin clip",
-                    tint = if (entry.isPinned) palette.pillActiveText else palette.hintText,
-                    modifier = Modifier.size(14.dp),
+                    imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                    contentDescription = if (isSelected) "Selected" else "Not selected",
+                    tint = if (isSelected) palette.pillActiveText else palette.hintText,
+                    modifier = Modifier.size(18.dp),
                 )
-            }
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onDelete),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = "Delete clip",
-                    tint = palette.hintText,
-                    modifier = Modifier.size(14.dp),
-                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onTogglePin),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (entry.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                        contentDescription = if (entry.isPinned) "Unpin clip" else "Pin clip",
+                        tint = if (entry.isPinned) palette.pillActiveText else palette.hintText,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onDelete),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = "Delete clip",
+                        tint = palette.hintText,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(3.dp))
 
         Text(
             text = if (entry.isSensitive) "•••• (Sensitive clip)" else entry.text,

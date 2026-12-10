@@ -4,11 +4,18 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import com.example.data.db.ClipboardClipDao
+import com.example.data.db.ClipboardClipEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class ClipboardEntry(
     val id: Long,
@@ -19,19 +26,44 @@ data class ClipboardEntry(
 )
 
 /**
- * Observes Android's system ClipboardManager and maintains a deduplicated recent/pinned clip list
- * shared across BornoInputMethodService and the in-app Playground.
+ * Observes Android's system ClipboardManager and persists recent + pinned clips in Room
+ * so pinned items and history survive app/IME restarts just like Gboard Clipboard.
  */
-class ClipboardHistoryRepository(private val context: Context) {
+class ClipboardHistoryRepository(
+    private val context: Context,
+    private val dao: ClipboardClipDao,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val clipboardManager: ClipboardManager? =
         context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
 
-    private val nextId = AtomicLong(1L)
-    private val _entries = MutableStateFlow<List<ClipboardEntry>>(emptyList())
-    val entries: StateFlow<List<ClipboardEntry>> = _entries.asStateFlow()
+    @Volatile
+    var isEnabled: Boolean = true
+
+    @Volatile
+    private var suppressedSystemText: String? = null
+
+    private val _latestSystemQuickClip = MutableStateFlow<String?>(null)
+    val latestSystemQuickClip: StateFlow<String?> = _latestSystemQuickClip.asStateFlow()
+
+    val entries: StateFlow<List<ClipboardEntry>> = dao.observeAll()
+        .map { rows ->
+            rows.map { row ->
+                ClipboardEntry(
+                    id = row.id,
+                    text = row.text,
+                    isPinned = row.isPinned,
+                    isSensitive = row.isSensitive,
+                    timestampMs = row.timestampMs,
+                )
+            }
+        }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener {
+        // Explicit system clip change clears suppression so copying the same text again re-surfaces it
+        suppressedSystemText = null
         refreshFromSystemClipboard()
     }
 
@@ -52,60 +84,102 @@ class ClipboardHistoryRepository(private val context: Context) {
         }.getOrNull().orEmpty()
 
         if (text.isBlank()) return
+        if (text == suppressedSystemText) return
 
         val isSensitive = isClipSensitive(clip.description)
-        addOrPromoteEntry(text = text, isSensitive = isSensitive)
-    }
+        _latestSystemQuickClip.value = if (isSensitive) "••••" else text
 
-    fun addOrPromoteEntry(text: String, isSensitive: Boolean = false) {
-        if (text.isBlank()) return
-        _entries.update { current ->
-            val existing = current.firstOrNull { it.text == text }
-            val updatedEntry = if (existing != null) {
-                existing.copy(
-                    isSensitive = isSensitive,
-                    timestampMs = System.currentTimeMillis(),
-                )
-            } else {
-                ClipboardEntry(
-                    id = nextId.getAndIncrement(),
-                    text = text,
-                    isPinned = false,
-                    isSensitive = isSensitive,
-                )
-            }
-            val remaining = current.filterNot { it.text == text }
-            val combined = listOf(updatedEntry) + remaining
-            val pinned = combined.filter { it.isPinned }
-            val unpinned = combined.filterNot { it.isPinned }.take(MAX_UNPINNED_ITEMS)
-            (pinned + unpinned).sortedWith(
-                compareByDescending<ClipboardEntry> { it.isPinned }
-                    .thenByDescending { it.timestampMs }
-            )
+        if (!isEnabled) return
+
+        scope.launch {
+            upsertClip(text = text, pinned = false, isSensitive = isSensitive)
         }
     }
 
-    fun togglePin(id: Long) {
-        _entries.update { current ->
-            current.map { item ->
-                if (item.id == id) item.copy(isPinned = !item.isPinned) else item
-            }.sortedWith(
-                compareByDescending<ClipboardEntry> { it.isPinned }
-                    .thenByDescending { it.timestampMs }
+    fun dismissQuickPasteChip() {
+        _latestSystemQuickClip.value = null
+    }
+
+    fun addOrPromoteEntry(text: String, isSensitive: Boolean = false, pinned: Boolean = false) {
+        if (text.isBlank()) return
+        suppressedSystemText = null
+        _latestSystemQuickClip.value = if (isSensitive) "••••" else text
+        scope.launch {
+            upsertClip(text = text, pinned = pinned, isSensitive = isSensitive)
+        }
+    }
+
+    private suspend fun upsertClip(text: String, pinned: Boolean, isSensitive: Boolean) {
+        val existing = dao.findByText(text)
+        val updated = if (existing != null) {
+            existing.copy(
+                isPinned = existing.isPinned || pinned,
+                isSensitive = isSensitive,
+                timestampMs = System.currentTimeMillis(),
             )
+        } else {
+            ClipboardClipEntity(
+                text = text,
+                isPinned = pinned,
+                isSensitive = isSensitive,
+                timestampMs = System.currentTimeMillis(),
+            )
+        }
+        dao.upsert(updated)
+        dao.trimUnpinned(MAX_UNPINNED_ITEMS)
+    }
+
+    fun togglePin(id: Long) {
+        scope.launch {
+            dao.togglePinned(id)
         }
     }
 
     fun removeEntry(id: Long) {
-        _entries.update { current -> current.filterNot { it.id == id } }
+        val currentTarget = entries.value.firstOrNull { it.id == id }
+        if (currentTarget != null) {
+            suppressedSystemText = currentTarget.text
+            if (_latestSystemQuickClip.value == currentTarget.text) {
+                _latestSystemQuickClip.value = null
+            }
+        }
+        scope.launch {
+            dao.deleteById(id)
+        }
+    }
+
+    fun removeEntries(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        val removedTexts = entries.value.filter { it.id in ids }.map { it.text }.toSet()
+        if (_latestSystemQuickClip.value in removedTexts) {
+            suppressedSystemText = _latestSystemQuickClip.value
+            _latestSystemQuickClip.value = null
+        }
+        scope.launch {
+            dao.deleteByIds(ids.toList())
+        }
+    }
+
+    fun pinEntries(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        scope.launch {
+            dao.pinByIds(ids.toList())
+        }
     }
 
     fun clearUnpinned() {
-        _entries.update { current -> current.filter { it.isPinned } }
+        val unpinnedTexts = entries.value.filterNot { it.isPinned }.map { it.text }.toSet()
+        if (_latestSystemQuickClip.value in unpinnedTexts) {
+            suppressedSystemText = _latestSystemQuickClip.value
+            _latestSystemQuickClip.value = null
+        }
+        scope.launch {
+            dao.clearUnpinned()
+        }
     }
 
     companion object {
-        private const val MAX_UNPINNED_ITEMS = 16
+        private const val MAX_UNPINNED_ITEMS = 24
 
         private fun isClipSensitive(description: ClipDescription?): Boolean {
             if (description == null) return false

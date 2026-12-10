@@ -177,6 +177,45 @@ class BanglaEngineTest {
         assertEquals("https://github.com/oliwebd/52-keyboard কেমন আছেন?", buffer.committed)
     }
 
+    @Test
+    fun `clipboard controller handles enable toggle, batch pin, batch delete, and refresh`() {
+        var toggledEnabled: Boolean? = null
+        var pinnedIds: Set<Long> = emptySet()
+        var deletedIds: Set<Long> = emptySet()
+        var refreshed = false
+
+        val controller = KeyboardSessionController(
+            engine = engine,
+            onBatchPinClipboardCallback = { pinnedIds = it },
+            onBatchDeleteClipboardCallback = { deletedIds = it },
+            onSetClipboardEnabledCallback = { toggledEnabled = it },
+            onRefreshClipboardCallback = { refreshed = true },
+        )
+
+        assertTrue(controller.state.value.settings.clipboardEnabled)
+
+        controller.onSetClipboardEnabled(false)
+        assertFalse(controller.state.value.settings.clipboardEnabled)
+        assertEquals(false, toggledEnabled)
+
+        controller.onSetClipboardEnabled(true)
+        assertTrue(controller.state.value.settings.clipboardEnabled)
+        assertEquals(true, toggledEnabled)
+
+        controller.onBatchPinClipboard(emptySet())
+        controller.onBatchDeleteClipboard(emptySet())
+        assertTrue(pinnedIds.isEmpty())
+        assertTrue(deletedIds.isEmpty())
+
+        controller.onBatchPinClipboard(setOf(1L, 3L))
+        controller.onBatchDeleteClipboard(setOf(2L))
+        controller.refreshClipboardNow()
+
+        assertEquals(setOf(1L, 3L), pinnedIds)
+        assertEquals(setOf(2L), deletedIds)
+        assertTrue(refreshed)
+    }
+
     private class FakeTarget : KeyboardInputTarget {
         var committed = ""
         var composing = ""

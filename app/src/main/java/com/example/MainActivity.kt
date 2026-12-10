@@ -236,6 +236,7 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
                                 onSetShowBanglaHints = viewModel::setShowBanglaHints,
                                 onSetShowKeyPopup = viewModel::setShowKeyPopup,
                                 onSetHapticFeedback = viewModel::setHapticFeedback,
+                                onSetClipboardEnabled = viewModel::setClipboardEnabled,
                             )
                         }
                     }

@@ -19,7 +19,7 @@ class BornoKeyApplication : Application() {
         KeyboardPreferencesRepository(this)
     }
     val clipboardRepository: ClipboardHistoryRepository by lazy {
-        ClipboardHistoryRepository(this)
+        ClipboardHistoryRepository(this, database.clipboardClipDao())
     }
 
     override fun onCreate() {

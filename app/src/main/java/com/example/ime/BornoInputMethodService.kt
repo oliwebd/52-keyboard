@@ -134,13 +134,34 @@ class BornoInputMethodService :
             onDeleteClipboardEntryCallback = { id ->
                 app.clipboardRepository.removeEntry(id)
             },
+            onBatchDeleteClipboardCallback = { ids ->
+                app.clipboardRepository.removeEntries(ids)
+            },
+            onBatchPinClipboardCallback = { ids ->
+                app.clipboardRepository.pinEntries(ids)
+            },
             onClearClipboardCallback = {
                 app.clipboardRepository.clearUnpinned()
+            },
+            onSetClipboardEnabledCallback = { enabled ->
+                app.clipboardRepository.isEnabled = enabled
+                if (!enabled) {
+                    app.clipboardRepository.clearUnpinned()
+                } else {
+                    app.clipboardRepository.refreshFromSystemClipboard()
+                }
+                serviceScope.launch(Dispatchers.IO) {
+                    app.preferencesRepository.setClipboardEnabled(enabled)
+                }
+            },
+            onRefreshClipboardCallback = {
+                app.clipboardRepository.refreshFromSystemClipboard()
             },
         )
 
         serviceScope.launch {
             app.preferencesRepository.settingsFlow.collect { settings ->
+                app.clipboardRepository.isEnabled = settings.clipboardEnabled
                 controller.updateSettings(settings)
             }
         }
@@ -216,6 +237,11 @@ class BornoInputMethodService :
         } else {
             controller.resetComposing()
         }
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        (application as BornoKeyApplication).clipboardRepository.refreshFromSystemClipboard()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {

@@ -55,6 +55,7 @@ fun SettingsScreen(
     onSetShowBanglaHints: (Boolean) -> Unit,
     onSetShowKeyPopup: (Boolean) -> Unit,
     onSetHapticFeedback: (Boolean) -> Unit,
+    onSetClipboardEnabled: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -204,10 +205,18 @@ fun SettingsScreen(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     SettingsToggleRow(
                         title = "Haptic Key Vibration",
-                        subtitle = "Tactile vibration feedback on keypress",
+                        subtitle = "Instant tactile vibration on keypress",
                         checked = settings.hapticFeedback,
                         testTag = "toggle_haptic",
                         onCheckedChange = onSetHapticFeedback,
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    SettingsToggleRow(
+                        title = "Clipboard History & Pins",
+                        subtitle = "Save copied text and pin favorite clips in the keyboard toolbar",
+                        checked = settings.clipboardEnabled,
+                        testTag = "toggle_clipboard_enabled",
+                        onCheckedChange = onSetClipboardEnabled,
                     )
                 }
             }
