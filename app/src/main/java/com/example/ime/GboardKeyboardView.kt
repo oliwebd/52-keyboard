@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.KeyboardCapslock
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.North
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
@@ -144,6 +145,9 @@ fun GboardKeyboardView(
             },
             onOpenClipboard = {
                 triggerTouchDownHaptic()
+                if (state.activeLayer == KeyboardLayer.VOICE) {
+                    controller.closeVoiceTyping(target)
+                }
                 val next = if (state.activeLayer == KeyboardLayer.CLIPBOARD) {
                     KeyboardLayer.LETTERS
                 } else {
@@ -158,11 +162,17 @@ fun GboardKeyboardView(
             },
             onOpenPhrases = {
                 triggerTouchDownHaptic()
+                if (state.activeLayer == KeyboardLayer.VOICE) {
+                    controller.closeVoiceTyping(target)
+                }
                 val next = if (state.activeLayer == KeyboardLayer.PHRASES) KeyboardLayer.LETTERS else KeyboardLayer.PHRASES
                 controller.setLayer(next)
             },
             onOpenEmoji = {
                 triggerTouchDownHaptic()
+                if (state.activeLayer == KeyboardLayer.VOICE) {
+                    controller.closeVoiceTyping(target)
+                }
                 val next = if (state.activeLayer == KeyboardLayer.EMOJI) KeyboardLayer.LETTERS else KeyboardLayer.EMOJI
                 controller.setLayer(next)
             },
@@ -172,7 +182,18 @@ fun GboardKeyboardView(
             },
             onOpenSettings = {
                 triggerTouchDownHaptic()
+                if (state.activeLayer == KeyboardLayer.VOICE) {
+                    controller.closeVoiceTyping(target)
+                }
                 onOpenSettings()
+            },
+            onOpenVoice = {
+                triggerTouchDownHaptic()
+                if (state.activeLayer == KeyboardLayer.VOICE) {
+                    controller.closeVoiceTyping(target)
+                } else {
+                    controller.openVoiceTyping(target)
+                }
             },
         )
 
@@ -273,6 +294,24 @@ fun GboardKeyboardView(
                 )
             }
 
+            KeyboardLayer.VOICE -> {
+                VoiceTypingPanel(
+                    voiceState = state.voiceState,
+                    palette = palette,
+                    onPressHaptic = triggerTouchDownHaptic,
+                    onStartOrRetry = { controller.startOrRetryVoiceTyping() },
+                    onStopListening = { controller.stopVoiceTyping() },
+                    onToggleLanguage = { controller.toggleVoiceLanguage() },
+                    onGrantPermission = { controller.requestMicPermission() },
+                    onSwitchSystemKeyboard = { target.switchSystemKeyboard() },
+                    onInsertPunctuation = { p -> controller.onKeyPress(p, target) },
+                    onSpace = { controller.onSpace(target) },
+                    onBackspace = { controller.onBackspace(target) },
+                    onEnter = { controller.onEnter(target) },
+                    onBackToLetters = { controller.closeVoiceTyping(target) },
+                )
+            }
+
             KeyboardLayer.LETTERS -> {
                 LettersKeyboardGrid(
                     state = state,
@@ -306,6 +345,7 @@ private fun KeyboardTopStrip(
     onOpenEmoji: () -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenVoice: () -> Unit,
 ) {
     val isComposing = state.composingToken.isNotEmpty()
     val latestClip = state.clipboardEntries.firstOrNull()
@@ -510,6 +550,14 @@ private fun KeyboardTopStrip(
                                 onClick = onOpenSettings,
                             )
                         }
+                        StripIconButton(
+                            icon = Icons.Filled.Mic,
+                            contentDesc = "Voice typing",
+                            active = state.activeLayer == KeyboardLayer.VOICE,
+                            palette = palette,
+                            testTag = "keyboard_voice_btn",
+                            onClick = onOpenVoice,
+                        )
                     }
                 }
             }
@@ -598,7 +646,7 @@ private fun StripIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(34.dp)
+            .size(32.dp)
             .clip(CircleShape)
             .background(if (active) palette.pillActiveBackground else Color.Transparent)
             .clickable(onClick = onClick)

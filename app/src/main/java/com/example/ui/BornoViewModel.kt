@@ -14,11 +14,16 @@ import com.example.data.prefs.KeyboardSettings
 import com.example.data.prefs.ThemeMode
 import com.example.ime.BornoInputMethodService
 import com.example.ime.KeyboardInputTarget
+import com.example.ime.KeyboardLayer
 import com.example.ime.KeyboardSessionController
+import com.example.ime.VoiceRecognizerController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -68,7 +73,25 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val clipboardRepo = app.clipboardRepository
 
-    val playgroundController = KeyboardSessionController(
+    private val _micPermissionRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val micPermissionRequests: SharedFlow<Unit> = _micPermissionRequests.asSharedFlow()
+
+    private val voiceController: VoiceRecognizerController by lazy {
+        VoiceRecognizerController(
+            context = app,
+            onPartialResult = { partial ->
+                playgroundController.onVoicePartialText(partial, playgroundInputTarget)
+            },
+            onFinalResult = { finalText ->
+                playgroundController.onVoiceFinalText(finalText, playgroundInputTarget)
+            },
+            onCancelled = {
+                playgroundController.onVoiceClearPartial(playgroundInputTarget)
+            },
+        )
+    }
+
+    val playgroundController: KeyboardSessionController = KeyboardSessionController(
         onIncrementPhraseUsage = { phraseId ->
             viewModelScope.launch(Dispatchers.IO) {
                 phraseRepo.recordUsage(phraseId)
@@ -110,6 +133,21 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         },
         onRefreshClipboardCallback = {
             clipboardRepo.refreshFromSystemClipboard()
+        },
+        onStartVoiceCallback = { tag ->
+            voiceController.startListening(tag)
+        },
+        onStopVoiceCallback = {
+            voiceController.stopListening()
+        },
+        onCancelVoiceCallback = {
+            voiceController.cancelListening()
+        },
+        onSetVoiceLanguageCallback = { tag ->
+            voiceController.setLanguageTag(tag)
+        },
+        onRequestMicPermissionCallback = {
+            _micPermissionRequests.tryEmit(Unit)
         },
     )
 
@@ -184,6 +222,23 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
                 playgroundController.updatePersonalDictionary(words, bigrams)
             }
         }
+        viewModelScope.launch {
+            voiceController.voiceState.collect { vs ->
+                playgroundController.updateVoiceState(vs)
+            }
+        }
+    }
+
+    fun onMicPermissionResult(granted: Boolean) {
+        voiceController.refreshPermissionState()
+        if (granted && playgroundController.state.value.activeLayer == KeyboardLayer.VOICE) {
+            playgroundController.startOrRetryVoiceTyping()
+        }
+    }
+
+    override fun onCleared() {
+        voiceController.destroy()
+        super.onCleared()
     }
 
     fun refreshClipboard() {

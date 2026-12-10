@@ -1,9 +1,13 @@
 package com.example
 
+import android.Manifest
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +35,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -98,6 +103,10 @@ private val appTabs = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_REQUEST_MIC_PERMISSION = "extra_request_mic_permission"
+    }
+
     private val viewModel: BornoViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -105,9 +114,35 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val micLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission(),
+            ) { granted ->
+                viewModel.onMicPermissionResult(granted)
+            }
+
+            LaunchedEffect(Unit) {
+                if (intent?.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false) == true) {
+                    intent.removeExtra(EXTRA_REQUEST_MIC_PERMISSION)
+                    micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                }
+                viewModel.micPermissionRequests.collect {
+                    micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }
+
             BornoKeyTheme(themeMode = settings.themeMode) {
                 BornoKeyAppShell(viewModel = viewModel)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false)) {
+            intent.removeExtra(EXTRA_REQUEST_MIC_PERMISSION)
+            // Trigger via ViewModel event flow so active Compose launcher prompts immediately
+            viewModel.playgroundController.requestMicPermission()
         }
     }
 
@@ -115,6 +150,12 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         viewModel.refreshImeStatus()
         viewModel.refreshClipboard()
+        viewModel.onMicPermissionResult(
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.RECORD_AUDIO,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        )
     }
 }
 

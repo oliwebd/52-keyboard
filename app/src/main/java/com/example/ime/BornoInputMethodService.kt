@@ -59,6 +59,7 @@ class BornoInputMethodService :
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
 
     private lateinit var controller: KeyboardSessionController
+    private lateinit var voiceController: VoiceRecognizerController
 
     private val inputTarget = object : KeyboardInputTarget {
         override fun setComposingText(text: String) {
@@ -112,6 +113,19 @@ class BornoInputMethodService :
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
 
         val app = application as BornoKeyApplication
+        voiceController = VoiceRecognizerController(
+            context = this,
+            onPartialResult = { partial ->
+                controller.onVoicePartialText(partial, inputTarget)
+            },
+            onFinalResult = { finalText ->
+                controller.onVoiceFinalText(finalText, inputTarget)
+            },
+            onCancelled = {
+                controller.onVoiceClearPartial(inputTarget)
+            },
+        )
+
         controller = KeyboardSessionController(
             onIncrementPhraseUsage = { phraseId ->
                 serviceScope.launch(Dispatchers.IO) {
@@ -163,7 +177,32 @@ class BornoInputMethodService :
             onRefreshClipboardCallback = {
                 app.clipboardRepository.refreshFromSystemClipboard()
             },
+            onStartVoiceCallback = { tag ->
+                voiceController.startListening(tag)
+            },
+            onStopVoiceCallback = {
+                voiceController.stopListening()
+            },
+            onCancelVoiceCallback = {
+                voiceController.cancelListening()
+            },
+            onSetVoiceLanguageCallback = { tag ->
+                voiceController.setLanguageTag(tag)
+            },
+            onRequestMicPermissionCallback = {
+                val intent = Intent(this@BornoInputMethodService, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    putExtra(MainActivity.EXTRA_REQUEST_MIC_PERMISSION, true)
+                }
+                startActivity(intent)
+            },
         )
+
+        serviceScope.launch {
+            voiceController.voiceState.collect { vs ->
+                controller.updateVoiceState(vs)
+            }
+        }
 
         serviceScope.launch {
             app.preferencesRepository.settingsFlow.collect { settings ->
@@ -245,6 +284,7 @@ class BornoInputMethodService :
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         val app = application as BornoKeyApplication
         app.clipboardRepository.refreshFromSystemClipboard()
+        voiceController.refreshPermissionState()
         if (!restarting) {
             controller.clearSessionHistory()
             controller.setLayer(KeyboardLayer.LETTERS)
@@ -256,16 +296,19 @@ class BornoInputMethodService :
     override fun onWindowShown() {
         super.onWindowShown()
         (application as BornoKeyApplication).clipboardRepository.refreshFromSystemClipboard()
+        voiceController.refreshPermissionState()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        voiceController.cancelListening()
         controller.resetComposing()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
     }
 
     override fun onDestroy() {
+        voiceController.destroy()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         store.clear()
         serviceScope.cancel()

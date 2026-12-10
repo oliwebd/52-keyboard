@@ -22,7 +22,27 @@ enum class KeyboardLayer {
     EMOJI,
     PHRASES,
     CLIPBOARD,
+    VOICE,
 }
+
+enum class VoiceTypingStatus {
+    IDLE,
+    LISTENING,
+    PROCESSING,
+    ERROR,
+    NEEDS_PERMISSION,
+    UNAVAILABLE,
+}
+
+@Immutable
+data class VoiceTypingState(
+    val status: VoiceTypingStatus = VoiceTypingStatus.IDLE,
+    val languageTag: String = "bn-BD",
+    val rmsLevel: Float = 0f,
+    val partialText: String = "",
+    val lastCommittedText: String = "",
+    val errorMessage: String? = null,
+)
 
 @Immutable
 data class KeyboardUiState(
@@ -35,6 +55,7 @@ data class KeyboardUiState(
     val customPhrases: List<CustomPhraseEntity> = emptyList(),
     val recentCommittedWords: List<String> = emptyList(),
     val clipboardEntries: List<ClipboardEntry> = emptyList(),
+    val voiceState: VoiceTypingState = VoiceTypingState(),
 )
 
 @Immutable

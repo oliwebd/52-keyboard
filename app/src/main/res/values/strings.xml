@@ -59,4 +59,10 @@
     <string name="cd_globe">Change keyboard</string>
     <string name="cd_delete_phrase">Delete phrase</string>
     <string name="cd_edit_phrase">Edit phrase</string>
+    <string name="cd_voice_typing">Voice typing</string>
+    <string name="voice_listening_bn">শুনছি, বাংলায় বলুন…</string>
+    <string name="voice_listening_en">Listening, speak now…</string>
+    <string name="voice_tap_to_speak">Tap mic to speak</string>
+    <string name="voice_grant_mic">Allow Microphone</string>
+    <string name="voice_permission_desc">Allow microphone permission for free Bangla &amp; English voice typing.</string>
 </resources>

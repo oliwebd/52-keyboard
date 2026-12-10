@@ -43,6 +43,11 @@ class KeyboardSessionController(
     private val onClearClipboardCallback: () -> Unit = {},
     private val onSetClipboardEnabledCallback: (Boolean) -> Unit = {},
     private val onRefreshClipboardCallback: () -> Unit = {},
+    private val onStartVoiceCallback: (languageTag: String) -> Unit = {},
+    private val onStopVoiceCallback: () -> Unit = {},
+    private val onCancelVoiceCallback: () -> Unit = {},
+    private val onSetVoiceLanguageCallback: (String) -> Unit = {},
+    private val onRequestMicPermissionCallback: () -> Unit = {},
 ) {
     private val _state = MutableStateFlow(KeyboardUiState())
     val state: StateFlow<KeyboardUiState> = _state.asStateFlow()
@@ -74,6 +79,74 @@ class KeyboardSessionController(
         personalWords = words
         personalBigrams = bigrams
         recomputeSuggestions()
+    }
+
+    fun updateVoiceState(voiceState: VoiceTypingState) {
+        _state.update { it.copy(voiceState = voiceState) }
+    }
+
+    fun openVoiceTyping(target: KeyboardInputTarget) {
+        commitCurrentComposingIfAny(target)
+        val defaultLangTag = if (_state.value.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC) {
+            "bn-BD"
+        } else {
+            "en-US"
+        }
+        _state.update {
+            it.copy(
+                activeLayer = KeyboardLayer.VOICE,
+                voiceState = it.voiceState.copy(languageTag = defaultLangTag),
+            )
+        }
+        onStartVoiceCallback(defaultLangTag)
+    }
+
+    fun startOrRetryVoiceTyping() {
+        val tag = _state.value.voiceState.languageTag
+        onStartVoiceCallback(tag)
+    }
+
+    fun stopVoiceTyping() {
+        onStopVoiceCallback()
+    }
+
+    fun closeVoiceTyping(target: KeyboardInputTarget) {
+        onCancelVoiceCallback()
+        onVoiceClearPartial(target)
+        _state.update { it.copy(activeLayer = KeyboardLayer.LETTERS) }
+        recomputeSuggestions()
+    }
+
+    fun toggleVoiceLanguage() {
+        val nextTag = if (_state.value.voiceState.languageTag.startsWith("bn")) "en-US" else "bn-BD"
+        onSetVoiceLanguageCallback(nextTag)
+    }
+
+    fun requestMicPermission() {
+        onRequestMicPermissionCallback()
+    }
+
+    fun onVoicePartialText(partial: String, target: KeyboardInputTarget) {
+        if (partial.isBlank()) return
+        target.setComposingText(partial)
+    }
+
+    fun onVoiceFinalText(finalText: String, target: KeyboardInputTarget) {
+        val cleaned = finalText.trim()
+        if (cleaned.isEmpty()) return
+        target.commitText("$cleaned ")
+        val words = cleaned.split(Regex("\\s+")).filter { it.isNotEmpty() }
+        for (w in words) {
+            recordCommitted(word = w, raw = w)
+        }
+        recomputeSuggestions()
+    }
+
+    fun onVoiceClearPartial(target: KeyboardInputTarget) {
+        if (_state.value.composingToken.isEmpty()) {
+            target.setComposingText("")
+            target.finishComposingText()
+        }
     }
 
     fun resetComposing() {
@@ -119,7 +192,10 @@ class KeyboardSessionController(
         if (key == "." || key == "।" || key == "," || key == "?" || key == "!") {
             commitCurrentComposingIfAny(target)
             val out = if (key == "." && activeLang == KeyboardLanguage.BANGLA_PHONETIC) "।" else key
-            target.commitText(out)
+            if (current.activeLayer == KeyboardLayer.VOICE && target.getTextBeforeCursor(1) == " ") {
+                target.deleteSurroundingText(1, 0)
+            }
+            target.commitText(if (current.activeLayer == KeyboardLayer.VOICE) "$out " else out)
             if (out == "." || out == "?" || out == "!" || out == "।") {
                 _state.update { state ->
                     val updated = if (state.recentCommittedWords.isNotEmpty()) {

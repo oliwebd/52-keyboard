@@ -9,6 +9,7 @@ import com.example.data.prefs.KeyboardSettings
 import com.example.data.repository.PhraseRepository
 import com.example.engine.BanglaPhoneticTransliterator
 import com.example.engine.BornoSuggestionEngine
+import com.example.ime.BanglaVoicePostProcessor
 import com.example.ime.KeyboardInputTarget
 import com.example.ime.KeyboardLayer
 import com.example.ime.KeyboardSessionController
@@ -237,6 +238,47 @@ class BanglaEngineTest {
         assertEquals(setOf(1L, 3L), pinnedIds)
         assertEquals(setOf(2L), deletedIds)
         assertTrue(refreshed)
+    }
+
+    @Test
+    fun `voice typing handles Bangla post-processing, live partials, final commit, and language switch`() {
+        assertEquals("আমি ভালো আছি।", BanglaVoicePostProcessor.clean("আমি ভালো আছি দাঁড়ি", "bn-BD"))
+        assertEquals("কেমন আছো?", BanglaVoicePostProcessor.clean("কেমন আছো প্রশ্নবোধক", "bn-BD"))
+        assertEquals("হ্যাঁ, আসছি", BanglaVoicePostProcessor.clean("হ্যাঁ কমা আসছি", "bn-BD"))
+
+        val buffer = FakeTarget()
+        var startedTag: String? = null
+        var toggledTag: String? = null
+        var cancelled = false
+
+        val controller = KeyboardSessionController(
+            engine = engine,
+            onStartVoiceCallback = { startedTag = it },
+            onSetVoiceLanguageCallback = { toggledTag = it },
+            onCancelVoiceCallback = { cancelled = true },
+        )
+
+        controller.openVoiceTyping(buffer)
+        assertEquals(KeyboardLayer.VOICE, controller.state.value.activeLayer)
+        assertEquals("bn-BD", startedTag)
+
+        controller.onVoicePartialText("আমি এখন", buffer)
+        assertEquals("আমি এখন", buffer.composing)
+
+        controller.onVoiceFinalText("আমি এখন বাসায় আছি", buffer)
+        assertEquals("আমি এখন বাসায় আছি ", buffer.committed)
+        assertEquals("", buffer.composing)
+
+        // Tapping Bangla Dari in Voice mode trims trailing space and inserts clean punctuation
+        controller.onKeyPress("।", buffer)
+        assertEquals("আমি এখন বাসায় আছি। ", buffer.committed)
+
+        controller.toggleVoiceLanguage()
+        assertEquals("en-US", toggledTag)
+
+        controller.closeVoiceTyping(buffer)
+        assertTrue(cancelled)
+        assertEquals(KeyboardLayer.LETTERS, controller.state.value.activeLayer)
     }
 
     private class FakeTarget : KeyboardInputTarget {
