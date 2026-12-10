@@ -258,11 +258,23 @@ object BanglaPhoneticEngine {
 
         val topCandidates = finalScored.map { it.bangla }.distinct().take(maxCandidates)
         val topOne = topCandidates.firstOrNull() ?: exactPhonetic
+        val topSource = finalScored.firstOrNull()?.source
+
+        // Direct phonetic matches (aliases, normalized phonetic keys, consonant shorthands)
+        // ARE phonetic transliteration — use them for preview/space commit even when auto-complete is off.
+        val isDirectPhoneticMatch = topSource in setOf(
+            "particle", "alias", "phonetic_key", "skeleton", "raw_skeleton", "avro_exact"
+        )
+        val phoneticPreview = if (isDirectPhoneticMatch) {
+            topOne.ifBlank { exactPhonetic }
+        } else {
+            exactPhonetic.ifBlank { topOne }
+        }
 
         val autoCommit = if (autoCorrectEnabled) {
             topOne.ifBlank { exactPhonetic }
         } else {
-            exactPhonetic.ifBlank { topOne }
+            null
         }
 
         val correctivePhrase = BanglaContextModel.detectPhraseCorrection(
@@ -275,7 +287,7 @@ object BanglaPhoneticEngine {
             candidates = topCandidates,
             scoredCandidates = finalScored.take(maxCandidates),
             autoCorrect = autoCommit,
-            previewBangla = autoCommit,
+            previewBangla = autoCommit ?: phoneticPreview,
             correctivePhrase = correctivePhrase,
         )
     }

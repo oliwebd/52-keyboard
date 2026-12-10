@@ -111,6 +111,29 @@ class BanglaEngineTest {
         assertTrue(controller.state.value.suggestions.any { it.text == "world" })
         controller.onSpace(buffer)
         assertEquals("wrold ", buffer.committed)
+
+        // Default Bangla Phonetic (banglaAutoCorrect = false) still transliterates phonetic shorthands cleanly
+        val bnBuffer = FakeTarget()
+        val bnController = KeyboardSessionController(engine = engine)
+        bnController.updateSettings(defaultSettings.copy(activeLanguage = KeyboardLanguage.BANGLA_PHONETIC))
+        "kbr ki ".forEach { ch ->
+            if (ch == ' ') bnController.onSpace(bnBuffer) else bnController.onKeyPress(ch.toString(), bnBuffer)
+        }
+        assertEquals("খবর কি ", bnBuffer.committed)
+
+        val bnPhrases = listOf(
+            "ami vlo asi " to "আমি ভালো আছি ",
+            "tmi kmn aco " to "তুমি কেমন আছো ",
+            "bujci na " to "বুঝছি না ",
+            "ki obsta " to "কি অবস্থা ",
+        )
+        for ((roman, expected) in bnPhrases) {
+            val b = FakeTarget()
+            val c = KeyboardSessionController(engine = engine)
+            c.updateSettings(defaultSettings.copy(activeLanguage = KeyboardLanguage.BANGLA_PHONETIC))
+            roman.forEach { ch -> if (ch == ' ') c.onSpace(b) else c.onKeyPress(ch.toString(), b) }
+            assertEquals("Default Bangla phonetic failed for '$roman'", expected, b.committed)
+        }
     }
 
     @Test

@@ -190,10 +190,12 @@ class BornoSuggestionEngine {
                 else -> bnResult.autoCorrect
             }
         } else {
-            BanglaPhoneticTransliterator.transliterate(composingToken)
+            null
         }
 
-        val preview = autoSpace ?: bnResult.previewBangla
+        val preview = autoSpace ?: bnResult.previewBangla.ifBlank {
+            BanglaPhoneticTransliterator.transliterate(composingToken)
+        }
 
         return EngineOutput(
             composingBanglaPreview = preview,
