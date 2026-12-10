@@ -375,6 +375,10 @@ private fun KeyboardTopStrip(
 
                     Spacer(modifier = Modifier.width(4.dp))
 
+                    val showNextWordPredictions = state.activeLayer == KeyboardLayer.LETTERS &&
+                        state.recentCommittedWords.isNotEmpty() &&
+                        state.suggestions.isNotEmpty()
+
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -382,7 +386,8 @@ private fun KeyboardTopStrip(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = state.settings.clipboardEnabled &&
+                            visible = !showNextWordPredictions &&
+                                state.settings.clipboardEnabled &&
                                 latestClip != null &&
                                 state.activeLayer != KeyboardLayer.CLIPBOARD,
                             enter = fadeIn(tween(150)) + scaleIn(initialScale = 0.94f, animationSpec = tween(150)),
@@ -431,19 +436,18 @@ private fun KeyboardTopStrip(
                         }
 
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = latestClip == null &&
-                                state.recentCommittedWords.isNotEmpty() &&
-                                state.suggestions.isNotEmpty() &&
-                                state.activeLayer == KeyboardLayer.LETTERS,
+                            visible = showNextWordPredictions,
                             enter = fadeIn(tween(140)),
                             exit = fadeOut(tween(100)),
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                state.suggestions.take(2).forEachIndexed { index, candidate ->
+                                state.suggestions.take(3).forEachIndexed { index, candidate ->
                                     if (index > 0) {
                                         Box(
                                             modifier = Modifier

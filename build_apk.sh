@@ -16,7 +16,7 @@ fi
 chmod +x gradlew
 
 echo "Running unit tests..."
-./gradlew :app:testDebugUnitTest --tests com.example.BanglaEngineTest
+./gradlew :app:testDebugUnitTest --tests com.example.BanglaEngineTest --tests com.example.EnglishEngineTest --tests com.example.BanglaPhoneticBenchmarkTest
 
 echo "Building Debug APK..."
 ./gradlew assembleDebug

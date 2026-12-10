@@ -42,4 +42,10 @@ interface CustomPhraseDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertObservation(observation: PhraseObservationEntity)
+
+    @Query("DELETE FROM custom_phrases WHERE isAutoLearned = 1")
+    suspend fun clearAutoLearnedPhrases()
+
+    @Query("DELETE FROM phrase_observations")
+    suspend fun clearAllObservations()
 }

@@ -1,0 +1,317 @@
+# Format: order|context|word1:score,word2:score,...
+# Trigrams (order 3)
+3|how are|you:98,things:82,we:76,they:72,everyone:68
+3|how is|it:92,everything:88,your:84,the:80,everyone:76
+3|how was|your:95,the:86,it:82,that:75
+3|how did|you:94,it:84,that:78,they:72
+3|how do|you:96,i:84,we:80,they:74
+3|how can|i:95,we:88,you:84
+3|what are|you:96,we:82,they:78,the:75
+3|what is|your:92,the:90,this:86,that:84,happening:80
+3|what was|that:90,the:86,your:80,it:78
+3|what do|you:96,we:84,i:78,they:74
+3|what did|you:95,they:82,he:76,she:74
+3|what would|you:94,be:84,happen:76
+3|where are|you:96,we:84,they:80,the:75
+3|where is|the:94,my:86,your:82,it:78
+3|where did|you:94,it:82,they:76
+3|when are|you:94,we:86,they:78
+3|when will|you:92,it:86,the:80,we:76
+3|when did|you:94,it:82,that:76
+3|why are|you:94,we:82,they:78
+3|why did|you:94,it:82,they:76
+3|who is|this:90,that:86,the:82,coming:76
+3|i am|going:88,good:86,fine:84,doing:82,so:80,not:79,sorry:78,ready:76,here:74,looking:72
+3|i'm so|sorry:92,happy:88,glad:86,excited:84,tired:80
+3|i'm not|sure:94,going:86,ready:82,able:78
+3|i have|a:92,to:90,been:86,no:82,some:78
+3|i don't|know:96,think:92,want:88,have:86,like:80,understand:76
+3|i didn't|know:92,mean:88,see:84,get:82,have:80
+3|i can't|wait:90,believe:88,find:84,do:80,help:76
+3|i will|be:92,send:86,let:84,check:82,try:80,call:78
+3|i would|like:94,love:90,be:84,appreciate:80
+3|i want|to:98,you:84,a:80,some:76,this:74
+3|want to|eat:86,go:85,see:84,know:82,make:80,do:78,be:77,talk:76
+3|to eat|an:86,something:84,lunch:82,dinner:80,breakfast:76
+3|eat an|apple:95,orange:90,egg:84
+3|need to|get:88,do:86,go:85,make:84,check:82,know:80,fix:78,talk:76
+3|going to|be:94,do:86,go:84,get:82,the:80,make:78
+3|have to|go:92,do:88,be:86,get:84,work:80
+3|used to|be:92,the:82,have:78,do:76
+3|able to|get:88,make:85,do:84,see:82,find:80,help:78
+3|trying to|get:88,find:86,figure:84,make:82,do:80
+3|happy to|help:94,see:88,hear:84,be:80
+3|glad to|hear:92,help:88,see:84,know:80
+3|nice to|meet:95,see:90,talk:82,have:78
+3|good to|see:92,know:88,hear:86,have:80
+3|ready to|go:94,start:88,work:82,help:78
+3|sorry to|hear:92,bother:86,keep:80,miss:76
+3|sorry for|the:94,being:86,your:80,my:78
+3|thank you|for:96,so:92,very:88
+3|you for|your:95,the:88,helping:82,all:78
+3|for your|help:96,support:92,time:90,patience:82,message:78,reply:76
+3|thanks for|your:92,the:90,helping:84,letting:80,sharing:78
+3|thanks so|much:98,kind:72
+3|let me|know:96,check:88,see:86,help:82,send:78
+3|let you|know:96,go:82,see:78
+3|let us|know:94,go:84,see:80
+3|look forward|to:98
+3|looking forward|to:98
+3|forward to|seeing:90,hearing:88,working:84,meeting:82,it:78
+3|see you|soon:94,later:90,tomorrow:88,there:84,then:80
+3|talk to|you:96,him:78,her:76,them:74
+3|speak to|you:94,him:76,her:74
+3|on my|way:96,phone:82,mind:78,own:76
+3|at the|moment:92,same:84,end:82,office:78,top:74
+3|in the|morning:90,world:86,evening:82,middle:78,same:76,future:74
+3|by the|way:94,time:86,end:82
+3|at all|times:84
+3|for a|while:90,moment:86,few:82,long:78,second:76
+3|have a|good:94,great:92,nice:90,safe:82,wonderful:80,lot:78
+3|a good|day:90,idea:88,time:86,morning:82,night:80
+3|a great|day:92,time:88,idea:86,weekend:82,job:80
+3|a nice|day:92,weekend:88,time:84,evening:80
+3|a lot|of:98
+3|lot of|people:88,time:86,work:84,things:82,fun:78
+3|kind of|thing:84,stuff:78,person:76
+3|one of|the:96,my:86,those:80,our:76
+3|some of|the:94,them:84,my:80,our:76
+3|all of|the:92,us:88,them:84,a:78
+3|most of|the:94,us:84,them:82,time:78
+3|do you|have:90,want:88,know:86,think:84,need:82,like:80
+3|did you|get:90,see:88,know:86,have:82,find:78
+3|would you|like:95,mind:88,please:84,be:80
+3|could you|please:94,send:86,help:84,check:80,tell:78
+3|can you|please:92,help:88,send:86,tell:82,check:80
+3|will you|be:92,come:82,help:78,join:76
+3|are you|going:88,free:86,ready:84,sure:82,okay:80,busy:78,coming:76
+3|you are|welcome:92,the:84,right:82,doing:80,amazing:78
+3|we are|going:90,working:84,happy:80,ready:78,here:76
+3|they are|going:88,not:84,here:80,very:76
+3|it is|not:90,a:88,very:84,good:82,important:78
+3|it was|a:90,so:86,great:84,good:82,really:80
+3|it will|be:96,take:84,help:78
+3|this is|a:90,the:88,my:84,so:80,great:78
+3|that is|a:88,why:86,not:84,the:82,great:80,true:78
+3|there is|a:94,no:88,nothing:80,some:76
+3|there are|many:86,some:84,no:80,so:78
+3|please let|me:96,us:86,him:74
+3|please send|me:92,the:84,it:80,your:76
+3|send me|the:92,a:86,your:84,an:78
+3|give me|a:92,the:84,some:80
+3|tell me|what:88,about:86,when:82,how:80,if:78
+3|ask me|anything:86,if:80,about:78
+3|get back|to:96
+3|back to|you:94,work:84,home:80,school:76
+3|right now|i:84,we:80,it:78
+3|as soon|as:98
+3|soon as|possible:96,you:84,i:80
+3|make sure|you:88,to:86,it:82,that:80
+3|take care|of:92,and:78
+3|have fun|and:84,with:80,today:78
+3|good morning|everyone:88,friend:82,guys:80
+3|good night|everyone:86,sleep:82,and:78
+3|happy birthday|to:94,my:84,dear:80
+3|i think|it:88,i:86,so:84,we:82,you:80,that:78
+3|i hope|you:94,everything:84,it:82,we:80,so:76
+3|hope you|are:92,have:88,like:80,get:78
+3|i know|you:88,that:86,what:82,it:80
+3|i feel|like:92,so:84,good:80,better:78
+3|feel free|to:98
+3|free to|ask:88,reach:84,call:82,message:80,contact:78
+3|no problem|at:88,i:80,at:78
+3|problem at|all:98
+3|don't worry|about:96,i:80
+3|worry about|it:94,that:84,anything:78
+3|in order|to:98
+3|in front|of:98
+3|next to|me:86,the:84,you:80
+3|close to|me:84,the:82,you:78,home:76
+3|out of|the:90,stock:80,time:78,town:76
+3|part of|the:94,my:82,our:78
+3|instead of|the:84,going:80,using:78
+3|because of|the:92,you:82,this:78
+3|due to|the:94,a:80,rain:74
+3|according to|the:96,my:82,our:76
+
+# Bigrams (order 2)
+2|i|am:92,have:90,will:88,want:86,think:85,know:84,need:83,like:82,love:81,can:80,was:79,hope:78
+2|i'm|going:88,good:86,sorry:84,not:82,here:80,doing:78,happy:76,fine:75,ready:74
+2|i've|been:92,never:84,got:82,had:80,already:78
+2|i'll|be:92,let:86,send:84,check:82,call:80
+2|i'd|like:92,love:88,rather:80,prefer:76
+2|you|are:94,can:88,have:86,want:84,know:82,need:80,should:78,will:76
+2|you're|welcome:92,right:86,doing:82,so:80,the:78
+2|we|are:94,can:88,will:86,have:84,need:82,should:80,were:78
+2|we're|going:90,working:84,ready:80,here:78
+2|they|are:94,were:88,have:86,will:84,can:80
+2|he|is:94,was:90,has:86,will:82,said:80
+2|she|is:94,was:90,has:86,will:82,said:80
+2|it|is:94,was:90,will:86,has:82,looks:78,works:76
+2|it's|a:90,not:88,been:84,so:82,okay:80,great:78,good:77
+2|this|is:94,morning:82,week:80,time:78,one:76
+2|that|is:92,was:88,will:82,would:80,sounds:78
+2|there|is:94,are:90,was:84,were:80,will:76
+2|here|is:92,are:88,you:84,to:78
+2|how|are:94,is:90,was:86,do:84,much:82,many:80,long:78,about:76
+2|what|is:92,are:88,do:86,did:84,about:82,time:80,a:78
+2|where|are:94,is:90,do:84,did:82,can:78
+2|when|are:90,will:88,did:86,is:84,you:82,i:80
+2|why|are:90,did:88,is:86,do:84,not:82
+2|who|is:92,are:86,was:82,did:78,knows:74
+2|are|you:96,we:86,they:84,there:80,the:76
+2|am|i:88,going:86,good:84,fine:82,not:80,ready:78
+2|is|it:92,the:88,this:86,there:84,that:82,your:80
+2|was|it:90,the:86,a:84,very:80,that:78
+2|were|you:92,they:86,we:82,there:78
+2|do|you:96,not:88,i:84,we:82,it:80
+2|did|you:96,it:86,they:82,not:78,he:76
+2|does|it:90,not:86,that:82,anyone:78,he:76
+2|don't|know:94,think:90,want:88,worry:86,have:84,forget:80
+2|didn't|know:92,get:86,see:84,have:82,mean:80
+2|can|you:94,i:90,we:86,be:82,do:78
+2|can't|wait:90,believe:86,do:82,find:80,help:78
+2|could|you:94,be:88,i:84,we:80,not:78
+2|would|you:94,be:88,like:84,love:80,have:78
+2|should|be:90,i:86,we:84,have:82,do:78
+2|will|be:94,you:88,not:84,have:80,do:78
+2|won't|be:92,have:86,do:82,work:78
+2|have|a:92,to:90,you:86,been:84,fun:80
+2|has|been:92,a:84,to:82,not:78
+2|had|a:92,to:88,been:84,no:80
+2|want|to:98,you:84,a:80,some:76,more:74
+2|wanting|to:96
+2|need|to:98,a:86,some:82,help:80,more:78,your:76
+2|needed|to:94,for:82,a:78
+2|like|to:92,this:86,that:84,a:82,it:80,you:78
+2|love|you:94,to:90,it:86,this:82,your:78
+2|going|to:98,home:84,out:80,well:76
+2|trying|to:98
+2|planning|to:96
+2|hoping|to:96
+2|looking|for:92,at:88,forward:86,good:80
+2|waiting|for:96,to:84,on:78
+2|listening|to:96
+2|talking|about:94,to:90,with:82
+2|thinking|about:94,of:88,that:80
+2|working|on:94,with:86,from:82,hard:78
+2|good|morning:94,night:90,luck:88,afternoon:84,evening:82,job:80,idea:78,time:76
+2|great|job:88,idea:86,work:84,day:82,time:80,news:78
+2|nice|day:88,to:86,work:82,weekend:80,meeting:78
+2|happy|birthday:94,to:88,with:84,new:80,weekend:78
+2|sorry|for:92,to:88,about:86,i:82
+2|thank|you:98,goodness:78
+2|thanks|for:94,so:90,a:84,again:80
+2|please|let:90,send:88,check:86,help:84,wait:80,tell:78
+2|let|me:94,us:86,you:84,him:78,it:76
+2|make|sure:92,it:88,a:84,sense:82,the:80
+2|take|care:92,a:88,the:84,time:80,it:78
+2|give|me:92,you:86,a:84,us:80,the:78
+2|send|me:92,you:86,it:84,the:82,a:80
+2|tell|me:94,you:86,him:80,her:78,them:76
+2|ask|me:88,you:84,for:82,about:80,if:78
+2|help|me:92,you:90,us:84,with:82,the:78
+2|see|you:94,the:86,what:82,if:80,it:78
+2|meet|you:92,at:86,up:82,the:78
+2|call|me:92,you:88,back:84,the:80
+2|text|me:94,you:86,back:82
+2|message|me:92,from:84,about:80
+2|check|out:90,the:88,your:84,it:82,this:80
+2|find|out:90,the:86,a:82,it:80,my:78
+2|come|back:88,over:86,to:84,with:82,on:80
+2|go|to:92,back:88,home:86,ahead:84,out:82
+2|get|back:88,the:86,to:84,a:82,it:80,ready:78
+2|stay|safe:90,here:86,home:84,tuned:80,with:78
+2|feel|free:90,better:86,good:84,like:82,sorry:78
+2|sounds|good:94,great:90,like:86,interesting:78
+2|looks|good:92,great:88,like:86,nice:82
+2|seems|like:90,to:88,good:80
+2|my|name:88,friend:86,phone:84,family:82,home:80,work:78,time:76,life:74
+2|your|help:90,time:88,support:86,name:84,message:82,email:80,work:78,phone:76
+2|our|team:88,work:84,project:82,best:80,home:78
+2|their|own:88,work:84,best:80,time:78
+2|his|name:86,own:84,work:82,friend:78
+2|her|name:86,own:84,work:82,friend:78
+2|the|best:88,world:86,same:84,first:82,next:80,time:78,problem:76,app:75,project:74
+2|a|lot:90,good:88,great:86,few:84,new:82,little:80,nice:78,big:76
+2|an|apple:90,orange:86,email:84,hour:82,example:80,important:78,update:76,idea:74
+2|some|more:88,time:86,people:84,help:82,food:80,water:78
+2|many|people:90,things:86,thanks:84,times:82,years:80
+2|more|information:88,than:86,about:84,time:82,details:80
+2|very|good:92,much:90,nice:88,important:84,happy:82,well:80,helpful:78
+2|so|much:94,good:88,happy:86,many:84,sorry:82,far:80
+2|too|much:94,many:88,late:84,bad:80,good:78
+2|not|sure:90,yet:88,really:84,good:82,working:80,bad:78
+2|no|problem:94,worries:88,way:84,idea:82,one:80
+2|for|the:92,you:90,your:88,me:84,a:82,example:80,this:78
+2|in|the:94,a:88,bangladesh:82,dhaka:80,this:78,my:76,english:75
+2|on|the:94,my:88,a:84,your:82,time:80,this:78
+2|at|the:92,home:88,work:86,school:82,least:80,all:78
+2|to|the:92,be:90,do:88,get:86,go:84,see:82,make:80,you:78
+2|from|the:92,my:86,home:84,you:80,our:78
+2|with|the:90,you:88,me:86,a:84,my:82,your:80
+2|of|the:94,this:86,my:84,your:80,course:78
+2|about|the:92,it:88,this:86,that:84,you:82
+2|between|the:92,us:88,you:82
+2|before|the:90,you:86,i:84,we:80,midnight:76
+2|after|the:90,that:86,a:82,work:80,lunch:78
+2|during|the:94,this:84,my:80
+2|until|the:88,tomorrow:86,later:84,next:80,now:78
+2|since|the:88,last:84,yesterday:82,i:80
+2|because|of:90,i:88,it:86,the:84,you:82
+2|if|you:94,i:88,it:86,we:84,there:80
+2|when|you:94,i:88,we:84,the:82,it:80
+2|while|i:88,you:86,the:84,we:80
+2|although|i:86,it:84,the:82,we:78
+2|as|soon:90,well:88,a:86,the:84,you:80
+2|right|now:94,here:88,away:84,there:80
+2|every|day:94,time:88,week:86,morning:84,one:82
+2|each|other:94,day:86,time:84,one:80
+2|next|week:92,time:90,day:86,month:82,year:80
+2|last|night:92,week:90,time:86,year:84,day:80
+2|this|morning:90,week:88,is:86,evening:82,year:80
+2|tomorrow|morning:92,evening:84,night:82,afternoon:80
+2|yesterday|morning:90,evening:84,night:82
+2|best|regards:90,wishes:86,friend:84,way:80,part:78
+2|kind|regards:88,of:86,person:80
+2|sincerely|yours:90
+2|all|the:92,good:86,right:84,day:80,of:78
+2|most|likely:86,important:84,of:82,people:80
+2|first|time:90,of:86,place:82,thing:80
+2|second|time:88,chance:82,half:78
+2|new|year:90,york:84,message:80,update:78,app:76
+2|old|friend:86,house:80,days:78
+2|same|time:90,thing:88,here:86,way:82
+2|different|things:86,ways:84,from:82,people:78
+2|important|to:90,thing:86,information:82,message:78
+2|possible|to:90,for:84,solution:80
+2|available|for:88,now:86,today:84,on:80
+2|welcome|to:92,back:86,home:84
+2|hello|everyone:88,friend:84,world:82,there:80
+2|hi|there:90,everyone:86,friend:82
+2|hey|there:90,guys:86,everyone:82
+2|eat|an:86,food:84,lunch:82,dinner:80,breakfast:78,healthy:76
+2|drink|water:90,coffee:86,tea:84,some:80
+2|read|the:90,this:86,a:82,more:78
+2|write|a:90,the:86,to:82,down:80
+2|open|the:92,your:84,it:80,settings:78
+2|close|the:92,to:86,it:80
+2|turn|on:92,off:88,the:84,around:80
+2|put|it:90,the:86,on:82,your:78
+2|keep|it:90,the:84,going:82,in:80
+2|stay|safe:90,home:86,here:82
+2|try|to:92,it:88,this:84,again:82
+2|start|with:88,the:86,a:82,working:80
+2|finish|the:90,it:86,my:82,work:80
+2|save|the:90,it:86,time:82,your:78
+2|delete|the:90,it:86,this:82
+2|update|the:90,your:86,it:82
+2|download|the:92,it:86,this:82
+2|install|the:94,it:86,this:82
+2|send|a:88,the:86,me:84,it:82
+2|receive|the:90,a:86,your:82,my:78
+2|received|your:88,the:86,a:84,my:80
+2|suggest|that:88,you:86,a:82,the:80
+2|suggestion|for:90,is:84,about:80
+2|appreciate|your:92,the:86,it:84
+2|recommend|this:88,the:86,that:82,it:80

@@ -4,6 +4,7 @@ import android.app.Application
 import com.example.data.clipboard.ClipboardHistoryRepository
 import com.example.data.db.BornoDatabase
 import com.example.data.prefs.KeyboardPreferencesRepository
+import com.example.data.repository.PersonalDictionaryRepository
 import com.example.data.repository.PhraseRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,9 @@ class BornoKeyApplication : Application() {
 
     val database: BornoDatabase by lazy { BornoDatabase.getInstance(this) }
     val phraseRepository: PhraseRepository by lazy { PhraseRepository(database.customPhraseDao()) }
+    val personalDictionaryRepository: PersonalDictionaryRepository by lazy {
+        PersonalDictionaryRepository(database.personalDictionaryDao(), database.customPhraseDao())
+    }
     val preferencesRepository: KeyboardPreferencesRepository by lazy {
         KeyboardPreferencesRepository(this)
     }

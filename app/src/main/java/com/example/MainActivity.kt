@@ -126,6 +126,7 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val phrases by viewModel.customPhrases.collectAsStateWithLifecycle()
+    val learnedItemCount by viewModel.learnedItemCount.collectAsStateWithLifecycle()
     val imeStatus by viewModel.imeStatus.collectAsStateWithLifecycle()
     val editorState by viewModel.playgroundEditor.collectAsStateWithLifecycle()
     val keyboardState by viewModel.playgroundController.state.collectAsStateWithLifecycle()
@@ -227,6 +228,7 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
                         composable(AppRoutes.ROUTE_SETTINGS) {
                             SettingsScreen(
                                 settings = settings,
+                                learnedItemCount = learnedItemCount,
                                 onSetThemeMode = viewModel::setThemeMode,
                                 onSetLanguage = viewModel::setActiveLanguage,
                                 onSetBanglaAutoCorrect = viewModel::setBanglaAutoCorrect,
@@ -237,6 +239,7 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
                                 onSetShowKeyPopup = viewModel::setShowKeyPopup,
                                 onSetHapticFeedback = viewModel::setHapticFeedback,
                                 onSetClipboardEnabled = viewModel::setClipboardEnabled,
+                                onClearLearnedDictionary = viewModel::clearLearnedDictionary,
                             )
                         }
                     }

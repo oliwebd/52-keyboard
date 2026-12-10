@@ -1,0 +1,4847 @@
+# BornoKey Bangladeshi Conversational Bangla Lexicon
+# Format: bangla|weight|alias1,alias2,...
+# Pronouns & Core Function Words
+আমি|100|ami,aami,am
+তুমি|99|tumi,tmi,tumy,tm
+আপনি|97|apni,apn,apny
+তুই|89|tui,tuy
+সে|93|se,she,sey
+তিনি|87|tini
+আমরা|95|amra,amr,amraa
+তোমরা|89|tomra,tmra
+আপনারা|87|apnara,apnra
+তারা|90|tara,taara
+ওরা|89|ora
+আমার|99|amar,amr,amaar
+তোমার|97|tomar,tmr,tomaar
+আপনার|95|apnar,apnr
+তার|92|tar,taar
+তোর|87|tor,toor
+আমাদের|94|amader,amdr
+তোমাদের|89|tomader,tmdr
+আপনাদের|87|apnader,apndr
+তাদের|89|tader,tadr
+ওদের|87|oder,odr
+আমাকে|95|amake,amk,amak,amke
+তোমাকে|96|tomake,tmk,tomak,tmake,tmke
+আপনাকে|91|apnake,apnk,apnke
+তাকে|89|take,tak
+ওকে|90|oke,ok
+তোকে|86|toke,tok
+এটা|95|eta,eita,etha
+ওটা|91|ota,oita
+সেটা|90|seta,sheta
+এগুলো|86|egulo,egula,eigula
+ওগুলো|84|ogulo,ogula,oigula
+সবাই|95|sobai,shobai,sbai,sobay
+সব|94|sob,shob
+সবকিছু|90|sobkichu,shobkichu,sobkisu,sobkicu
+কিছু|96|kichu,kisu,kicu,kch
+কিছুই|88|kichui,kisui,kicui
+কেউ|90|keu,kew,kewu
+নিজে|86|nije,nijey
+নিজের|87|nijer
+কারো|86|karo
+কোনো|91|kono,kno
+কোন|90|kon
+যেটা|88|jeta,jeita
+যারা|87|jara
+এখানে|93|ekhane,ekane,ekhne,ekhn
+ওখানে|89|okhane,okane,okhne
+সেখানে|88|sekhane,shekhane
+যেখানে|86|jekhane
+কই|93|koi,koy
+কোথায়|97|kothay,kothy,kothai,ktay,kothae
+কি|100|ki,k
+কী|95|kee,kI
+কে|93|ke
+কেমন|99|kemon,kmn,kmnn,kemne
+কেমনে|89|kemne
+কেন|97|keno,kno,kn
+কখন|93|kokhon,kkhn,kakhon,kkhon
+কবে|91|kobe
+কত|93|koto,kto
+কিভাবে|93|kivabe,kibhabe,kfv,kihabe
+কীভাবে|87|kibhabe,kivabe
+কাকে|88|kake
+কার|90|kar,kaar
+কোনটা|89|konta
+
+# Affirmations, Negations & Interjections
+না|100|na,naa
+নাই|97|nai,nay
+নেই|95|nei,ney
+হ্যাঁ|97|ha,hya,hyan,haan,haa,han
+হুম|96|hmm,hm,hum,humm
+আচ্ছা|95|accha,acha,achha,acca
+ওকে|93|ok,okay,oke
+ঠিক|96|thik,tik,thk
+ভালো|100|valo,vlo,bhalo,vl,valoo,vhalo
+ভাল|84|val,bhal,valo
+ভ্যালো|66|vyalo,bhyalo,valo,vello
+খারাপ|92|kharap,khrp,karap
+খুব|98|khub,kub,khb
+অনেক|98|onek,onk,onekk
+বেশি|93|beshi,besi,bsi
+কম|91|kom,km
+একদম|92|ekdom,akdom,ekdm
+অবশ্যই|91|obosshoi,oboshoi,obossoi,ofcourse
+সত্যি|92|sotti,shotti,sotyi,shotto
+মিথ্যা|84|mittha,mithya,mitha
+নাকি|91|naki,naky
+তো|93|to,toh
+বা|90|ba,baa
+আর|97|ar,aar
+এবং|92|ebong,ebng
+কিন্তু|96|kintu,kntu
+কারণ|94|karon,krn
+তাই|94|tai,tay
+তাহলে|94|tahole,thle,taile
+যদি|94|jodi,jdi
+তবে|90|tobe,tbe
+অথবা|86|othoba
+যে|93|je
+যেন|89|jeno
+যাতে|87|jate
+তবুও|85|tobuo
+আসলে|92|asole,ashole,asle
+মোটামুটি|89|motamuti,mtmti
+দারুণ|90|darun,daron
+চমৎকার|86|chomotkar
+অসাধারণ|88|osadharon
+বাজে|86|baje
+ঝামেলা|89|jhamela,jamela
+চিন্তা|90|chinta,cinta
+
+# Conversational Verbs - থাকা / আছ-
+আছি|99|aci,achi,asi,ashi,ac
+আছো|98|aco,acho,aso,asho
+আছে|98|ace,ache,ase,ashe
+আছেন|96|acen,achen,asen,ashen,acn
+আছিস|86|achis,asis,acis
+ছিলাম|91|chilam,cilam,silam,clm
+ছিলে|87|chile,cile,sile
+ছিল|93|chilo,cilo,silo,slo
+ছিলেন|86|chilen,cilen,silen
+থাকি|90|thaki,taki
+থাকো|90|thako,tako
+থাকে|92|thake,take
+থাকেন|87|thaken
+থাকবো|91|thakbo,takbo
+থাকবা|91|thakba,takba
+থাকবে|91|thakbe,takbe
+থাকবেন|86|thakben
+থাকতে|89|thakte,takte
+থেকো|90|theko,thko,teko
+থাকুন|86|thakun
+থাক|87|thak
+
+# Conversational Verbs - করা
+করি|93|kori,kri
+করো|95|koro,kro
+করে|95|kore,kre
+করেন|90|koren,kren
+করছো|97|korcho,krco,korso,krso,korchho
+করছি|97|korchi,krci,korsi,krsi,korchhi
+করছে|93|korche,korse,korce
+করছেন|91|korchen,krcen,korsen,korchhen
+করতেছো|95|korteso,kortecho,kortso,krts,kortechho
+করতেছি|95|kortesi,kortechi,kortsi,kortechhi
+করতেছে|91|kortese,korteche,kortechhe
+করতেছেন|88|kortesen,kortechen
+করবা|95|korba,krba
+করবো|94|korbo,krbo
+করব|91|korbo,korb
+করবে|92|korbe,krbe
+করবেন|90|korben,krben
+করেছো|90|korecho,koreso,koreco
+করেছি|90|korechi,koresi,koreci
+করেছে|91|koreche,korese,korece
+করেছেন|88|korechen,koresen
+করেছিলাম|86|korechilam,koresilam
+করা|90|kora,kra
+করতে|92|korte,krte
+করোনি|86|koroni,kroni
+করিনি|88|korini,krini
+করেছিস|84|korechis,korsis
+
+# Conversational Verbs - আসা
+আসো|94|asho,aso
+আসি|91|ashi,asi
+আসে|89|ase,ashe
+আসেন|89|asen,ashen
+আসছি|94|aschi,asci,assi,ashchi
+আসছো|91|ascho,asso,ashcho
+আসছে|90|asche,asse,ashche
+আসতেছি|93|astesi,astechi,ashtesi,ashtechi
+আসতেছো|91|asteso,astecho,ashteso,ashtecho
+আসবো|92|asbo,ashbo
+আসবা|92|asba,ashba
+আসবে|91|asbe,ashbe
+আসবেন|88|asben,ashben
+আসতে|90|aste,ashte
+এসেছি|90|esechi,eseci,ashchi,esesi
+এসেছো|88|esecho,eseso,eseco
+এসেছে|90|eseche,esese,esece
+আসলাম|88|aslam,ashlam
+আসুন|87|asun,ashun
+
+# Conversational Verbs - যাওয়া
+যাই|92|jai,zai,jay
+যাও|93|jao,zao
+যায়|91|jay,jae,zai
+যান|88|jan,zan
+যাচ্ছি|94|jacchi,jachi,jassi,jcci,jachhi
+যাচ্ছো|92|jaccho,jacho,jasso,jachho
+যাচ্ছে|91|jacche,jache,jasse
+যাচ্ছেন|87|jacchen,jachen
+যাইতেছি|89|jaitesi,jaitechi,jaitasi
+যাইতেছো|88|jaiteso,jaitecho,jaitaso
+যাবো|93|jabo,jbo
+যাব|90|jabo
+যাবা|93|jaba,jba
+যাবে|91|jabe,jbe
+যাবেন|88|jaben
+যেতে|91|jete,zete
+গেছি|93|gechi,gesi,geci,gechhi
+গেছো|93|gecho,geso,geco,gechho
+গেছে|95|geche,gese,gece,gyche
+গেছেন|88|gechen,gesen
+গিয়েছি|88|giyechi,giyesi,gesilam
+গিয়েছিলাম|86|giyechilam,giyesilam
+গিয়েছিল|85|giyechilo,gesilo
+যাস|84|jas
+
+# Conversational Verbs - খাওয়া
+খাই|91|khai,kai
+খাও|91|khao,kao
+খায়|89|khay,khae
+খান|86|khan
+খাচ্ছি|90|khacchi,khachi,khassi
+খাচ্ছো|89|khaccho,khacho,khasso
+খাইতেছি|87|khaitesi,khaitechi
+খাইতেছো|86|khaiteso,khaitecho
+খাবো|91|khabo,khbo,kabo
+খাবা|91|khaba,khba,kaba
+খাবে|89|khabe,kabe
+খাবেন|86|khaben
+খেতে|90|khete,kete
+খেয়েছি|91|kheyechi,kheyesi,khyci
+খেয়েছো|90|kheyecho,kheyeso
+খেয়েছে|89|kheyeche,kheyese
+খাইছি|92|khaisi,khaichi,khaici
+খাইছো|93|khaiso,khaicho,khaico
+খাইছে|89|khaise,khaiche
+খেয়ে|89|kheye,khey
+
+# Conversational Verbs - বোঝা / জানা / বলা / দেখা / পারা / চাওয়া / দেওয়া / নেওয়া / পাওয়া / লাগা / হওয়া
+বুঝি|90|bujhi,buji
+বুঝো|89|bujho,bujo
+বুঝে|89|bujhe,buje
+বুঝছি|93|bujhchi,bujci,bujhsi,bujchhi,bujhci
+বুঝছো|91|bujhcho,bujco,bujhso,bujhco
+বুঝতেছি|91|bujhtesi,bujhtechi,bujtesi
+বুঝতেছো|89|bujhteso,bujhtecho,bujteso
+বুঝতে|92|bujhte,bujte
+বুঝলাম|93|bujhlam,bujlam,bjlm
+বুঝেছি|90|bujhechi,bujheci,bujhsi
+বুঝেছো|88|bujhecho,bujheso
+বুঝিনি|90|bujhini,bujini
+বুঝি না|86|bujhina
+বুঝবা|86|bujhba,bujba
+বুঝবে|87|bujhbe,bujbe
+জানি|95|jani,jni
+জানো|93|jano,jno
+জানে|91|jane,jne
+জানেন|88|janen
+জানিনা|94|janina,jnina
+জানতে|90|jante,jnte
+জানাও|89|janao
+জানাবো|88|janabo
+জানাবা|87|janaba
+জানিয়ে|86|janiye
+জানলাম|87|janlam
+বলি|91|boli,bli
+বলো|95|bolo,blo
+বলে|93|bole,ble
+বলেন|89|bolen
+বলছি|94|bolchi,bolsi,blci,blsi,bolchhi
+বলছো|92|bolcho,bolso,blco,blso
+বলতেছি|91|boltesi,boltechi,bltesi
+বলতেছো|90|bolteso,boltecho,blteso
+বলবো|91|bolbo,blbo
+বলবা|91|bolba,blba
+বলবে|89|bolbe
+বলেছি|90|bolechi,bolesi,blsi
+বলেছো|89|bolecho,boleso
+বলেছে|90|boleche,bolese
+বলতে|90|bolte
+বললাম|89|bollam
+দেখি|93|dekhi,deki,dkhi
+দেখো|92|dekho,deko,dkho
+দেখে|91|dekhe,deke
+দেখেন|87|dekhen
+দেখছি|91|dekhchi,dekchi,dekhsi,deksi
+দেখছো|90|dekhcho,dekso,dekhso
+দেখতেছি|89|dekhtesi,dekhtechi
+দেখতেছো|88|dekhteso,dekhtecho
+দেখবো|90|dekhbo,dekbo
+দেখবা|90|dekhba,dekba
+দেখবে|88|dekhbe,dekbe
+দেখা|93|dekha,dkha,deka
+দেখতে|90|dekhte
+দেখেছি|90|dekhechi,dekesi,dekhsi,dekhesi
+দেখেছো|89|dekhecho,dekheso
+দেখেছে|89|dekheche,dekhese
+দেখলাম|88|dekhlam,deklam
+পারি|91|pari,pri
+পারো|90|paro,pro
+পারে|90|pare,pre
+পারেন|87|paren
+পারছি|92|parchi,parsi,parci,prsi
+পারছো|90|parcho,parso,parco
+পারতেছি|91|partesi,partechi,prtesi
+পারতেছো|89|parteso,partecho
+পারবো|92|parbo,prbo
+পারবা|91|parba,prba
+পারবে|90|parbe,prbe
+পারবেন|87|parben
+পারিনা|92|parina,prina
+পারিনি|88|parini
+পেরেছি|88|perechi,peresi
+পারলাম|87|parlam
+লাগে|92|lage,lgbe
+লাগছে|93|lagche,lagse,lgce,lgse
+লাগতেছে|91|lagtese,lagteche,lgts
+লাগবে|92|lagbe,lgbe
+লাগলো|86|laglo
+লেগেছে|88|legeche,legese
+হয়|94|hoy,hoi
+হবে|97|hobe,hbe
+হবো|88|hobo,hbo
+হবা|88|hoba,hba
+হবেন|86|hoben
+হচ্ছে|92|hocche,hoche,hosse,hochhe
+হইছে|94|hoise,hoiche,hoice,hyse,hyce,hoishe
+হয়েছে|96|hoyeche,hyeche,hoiyeche
+হয়ে|94|hoye,hye
+হয়েছি|88|hoyechi,hoisi
+হয়েছো|86|hoyecho,hoiso
+হয়েছিল|86|hoyechilo,hoisilo
+হলে|90|hole,hle
+হইলে|89|hoile
+হলো|92|holo,hlo
+হয়েছিলো|84|hoyechilo
+চাই|93|chai,cai
+চাও|92|chao,cao
+চায়|90|chay,chae
+চান|88|chan,can
+চাইছি|89|chaichi,chaisi,caici
+চাইতেছি|88|chaitesi,chaitechi
+চাইলে|89|chaile,caile
+চেয়েছি|86|cheyechi
+দাও|94|dao,daw
+দেন|90|den
+দেয়|89|dey,dae
+দিচ্ছি|92|dicchi,dichi,dissi,dichhi
+দিচ্ছো|89|diccho,dicho,disso
+দিবো|92|dibo,dbo
+দিবা|91|diba,dba
+দিবে|90|dibe,dbe
+দিবেন|87|diben
+দিতে|90|dite
+দিয়ে|94|diye,dye
+দিয়েছি|90|diyechi,diyesi,diyeci
+দিয়েছো|88|diyecho,diyeso
+দিয়েছে|90|diyeche,diyese
+দিছি|90|disi,dichi,dici
+দিছো|89|diso,dicho,dico
+দিছে|89|dise,diche,dice
+দিলাম|89|dilam
+নাও|91|nao,naw
+নেন|87|nen
+নেয়|88|ney
+নিচ্ছি|90|nicchi,nichi,nissi
+নিবো|90|nibo,nbo
+নিবা|89|niba
+নিবে|88|nibe
+নিতে|90|nite
+নিয়ে|94|niye,nye
+নিয়েছি|89|niyechi,niyesi
+নিয়েছে|89|niyeche,niyese
+নিছি|89|nisi,nichi
+নিছো|88|niso,nicho
+নিলাম|88|nilam
+পাই|90|pai,pay
+পাও|89|pao,paw
+পায়|89|pay
+পাচ্ছি|89|pacchi,pachi,passi
+পাবো|90|pabo,pbo
+পাবা|89|paba
+পাবে|88|pabe
+পেতে|88|pete
+পেয়েছি|90|peyechi,peyesi
+পেয়েছো|88|peyecho,peyeso
+পাইছি|90|paisi,paichi,paici
+পাইছো|89|paiso,paicho
+পাইছে|88|paise,paiche
+
+# More Daily Action Verbs
+ভালোবাসি|96|valobashi,bhalobashi,vlobashi,vlobasi,valobasi
+ভালোবাসা|92|valobasha,bhalobasha,vlobasa,valobasa
+ভালোবাসো|90|valobaso,bhalobaso,valobasho
+পড়ি|89|pori,pri
+পড়ো|89|poro
+পড়ে|91|pore
+পড়ছি|90|porchi,porsi,porci
+পড়তেছি|89|portesi,portechi
+পড়বো|89|porbo
+পড়বা|88|porba
+পড়তে|89|porte
+লিখি|88|likhi,liki
+লিখো|88|likho,liko
+লিখছি|89|likhchi,liksi,likchi
+লিখবো|88|likhbo
+লিখেছি|88|likhechi,likhesi
+লিখতে|88|likhte
+শুনি|89|shuni,suni
+শোনো|90|shono,sono
+শুনেছি|90|shunechi,sunesi,sunchi,shunsi
+শুনেছো|89|shunecho,suneso
+শুনছি|89|shunchi,sunsi,shunsi
+শুনতে|89|shunte,sunte
+শুনতেছি|88|shuntesi,suntesi
+শুনলাম|88|shunlam,sunlam
+ঘুমাই|88|ghumai,gumai
+ঘুমাও|88|ghumao,gumao
+ঘুমাচ্ছি|89|ghumacchi,ghumassi
+ঘুমাবো|89|ghumabo,gumabo
+ঘুমাবা|88|ghumaba,gumaba
+ঘুমাইতেছি|87|ghumaitesi
+ঘুম|91|ghum,gum
+উঠি|88|uthi,uti
+উঠো|88|utho,uto
+উঠেছি|88|uthechi,utesi,uthsi
+উঠবো|87|uthbo
+বসি|88|boshi,bosi
+বসো|89|bosho,boso
+বসেছি|88|boshechi,bosesi,boschi
+বসে|90|boshe,bose
+দাঁড়াও|88|darao
+চলো|92|cholo,clo,colo
+চলি|88|choli,coli
+চলে|91|chole,cole
+চলছে|90|cholche,cholse,colse
+চলতেছে|89|choltese,coltese
+চলবে|90|cholbe,colbe
+ফিরবো|88|firbo,phirbo
+ফিরেছি|87|firechi,firesi
+পাঠাইছি|88|pathaichi,pathaisi
+পাঠিয়েছি|88|pathiyechi,pathiyesi
+পাঠাও|89|pathao,patao
+পাঠাবো|88|pathabo
+পাঠাচ্ছি|88|pathacchi,pathassi
+রাখো|89|rakho,rako
+রাখি|88|rakhi,raki
+রেখেছি|88|rekhechi,rekesi,rakhsi
+ভুলে|89|vhule,bhule,vule
+ভুল|90|vul,bhul
+মনে|93|mone,mne
+পড়ছে|88|porche,porse
+খেয়েছে|87|kheyeche
+হাসো|87|haso,hasho
+হাসি|88|hasi,hashi
+কান্না|87|kanna
+ভয়|89|voy,bhoy
+রাগ|89|rag,raag
+ক্ষমা|87|khoma
+মাফ|88|maf,maaf
+চেষ্টা|90|cheshta,chesta
+শুরু|92|shuru,suru
+শেষ|92|shesh,sesh,ses
+তৈরি|90|toiri,toiry
+ঠিকঠাক|89|thikthak,tikthak
+মজা|91|moja,mja
+আনন্দ|88|anondo,ananda
+খুশি|94|khushi,khusi,kusi
+দুঃখ|88|dukkho,dukho
+কষ্ট|91|koshto,kosto
+ব্যস্ত|91|byasto,besto,bysto
+ফ্রি|90|free,fri
+রেডি|89|ready,redi
+দেরি|91|deri,dery
+তাড়াতাড়ি|92|taratari,tartari
+আস্তে|89|aste,aaste
+দ্রুত|88|druto
+সহজ|90|sohoj,shoj,sohoz
+কঠিন|88|kothin,kthin
+জরুরি|90|joruri,zoruri
+দরকারি|87|dorkari
+প্রয়োজন|89|proyojon
+অপেক্ষা|89|opekkha,opekha
+
+# Prepositions / Postpositions / Time Words
+কাছে|96|kache,kase,kace,kashe
+সাথে|95|sathe,shathe,sthe,sate
+জন্য|95|jonno,jnno,jonyo,jonne
+থেকে|96|theke,thke,teke
+দিয়ে|94|diye,dye
+নিয়ে|94|niye,nye
+মধ্যে|91|moddhe,modhe,modde
+ভিতরে|88|vitore,bhitore,vetore
+বাইরে|89|baire,bayre
+উপরে|89|upore,upre
+নিচে|88|niche,nice
+সামনে|90|samne,shamne
+পিছনে|87|pichone,pisone,pichne
+পাশে|89|pashe,pase
+আগে|93|age,agey,aage
+পরে|94|pore,pre,prey
+পর্যন্ত|89|porjonto,prjnto
+ছাড়া|90|chara,chhara
+সারা|93|sara,shara
+প্রতি|92|proti
+কয়েক|92|koyek,koek
+জ্যামে|91|jame,jyame
+সোনার|92|sonar,shonar
+সুন্দর|94|sundor,shundor,sndr,sundar
+হলাম|91|holam
+পেলাম|91|pelam
+দেখাবো|90|dekhabo
+দেখাও|90|dekhao
+এ|96|e
+এর|96|er
+দিকে|89|dike
+ব্যাপারে|89|bepare,byapare
+সম্বন্ধে|84|sombondhe
+অবস্থায়|85|obosthay
+কারণে|90|karone,krone
+বদলে|85|bodole
+এখন|98|ekhon,ekn,akhon,akn
+এখনো|89|ekhono,akhono
+তখন|90|tokhon,tkhn
+আজ|94|aj,aaj
+আজকে|97|ajke,ajk,ajkey
+কাল|91|kal,kaal
+কালকে|93|kalke,kalk,kalkey
+গতকাল|87|gotokal,gatokal
+আগামীকাল|88|agamikal,agamikl
+পরশু|86|porshu,porsu
+সকাল|94|sokal,skal,shokal
+সকালে|91|sokale,shokale
+দুপুর|89|dupur
+দুপুরে|88|dupure
+বিকাল|89|bikal,bkl,bikel
+বিকালে|88|bikale,bikele
+সন্ধ্যা|88|sondha,shondha,sndha
+সন্ধ্যায়|87|sondhay,shondhay
+রাত|93|rat,raat
+রাতে|92|rate,raate
+রাত্রি|89|ratri,rtri
+দিন|92|din,deen
+দিনে|88|dine
+সপ্তাহ|87|soptaho,shoptaho
+মাস|89|mas,mash
+বছর|90|bochor,bochor,bosor
+মিনিট|90|minit,minute
+ঘণ্টা|89|ghonta,gonta
+সময়|95|somoy,smy,somoi,shomoy,somoe
+সবসময়|90|sobsomoy,shobsomoy
+মাঝে|89|majhe,maje
+কখনো|90|kokhono,kkhono
+প্রায়|88|pray,prai
+আবার|93|abar,abaar
+এবার|90|ebar,eibar
+আগামী|88|agami
+গত|88|goto
+প্রতিদিন|89|protidin
+এত|91|eto,ato
+কতক্ষণ|88|kotokkhon,kotokhon
+এখনই|90|ekhoni,akhoni
+একটু|94|ektu,ktu,aktu
+একটা|94|ekta,kta,akta
+দুইটা|87|duita,duyta
+তিনটা|86|tinta
+চারটা|85|charta
+পাঁচটা|85|panchta
+অল্প|88|olpo
+
+# Everyday Nouns, People, Family, Body, Emotions
+অবস্থা|99|obostha,obsta,obosta,obstha,abostha,obosthaa,ovsta,ovostha,obastha,obostaa
+খবর|99|khobor,khbr,khbor,khovor,kbr,kobor
+ব্যাপার|91|bepar,byapar,bpr
+সমস্যা|93|somossa,somoshya,smssa,somosya,somossaa
+দরকার|95|dorkar,drkr
+সাহায্য|90|sahajjo,shahajjo,sahajyo
+কথা|96|kotha,ktha,kota
+কাজ|95|kaj,kj,kaaj
+কাজে|90|kaje
+টাকা|96|taka,tka,tk
+পয়সা|87|poysa,poisa
+বাড়ি|93|bari,bri
+বাড়িতে|91|barite
+বাসা|94|basa,basha
+বাসায়|95|basay,bsay,basai,bashay,bashai
+ঘর|90|ghor,gor
+ঘরে|88|ghore
+রুম|89|room,rum
+রাস্তা|90|rasta,raasta
+রাস্তায়|88|rastay,rastai
+গাড়ি|90|gari,gadi
+বন্ধু|96|bondhu,bndhu,bondu
+বন্ধুরা|88|bondhura
+ভাই|97|vai,bhai,vhai
+ভাইয়া|94|vaiya,bhaiya,vaia,bhaia
+আপু|93|apu,apuu
+দাদা|88|dada
+দিদি|87|didi
+মা|94|ma,maa
+আম্মু|93|ammu,ammuu
+বাবা|93|baba,babaa
+আব্বু|92|abbu,abbuu
+বোন|90|bon
+ছেলে|91|chele,cele
+মেয়ে|91|meye,meye
+মানুষ|93|manush,manus,mnush
+লোক|89|lok
+নাম|94|nam,naam
+বয়স|87|boyos,boyosh
+মন|92|mon,mn
+মনে|92|mone
+হৃদয়|86|hridoy
+মাথা|90|matha,mata
+চোখ|89|chokh,cokh,chok
+হাত|90|hat,haat
+পা|87|pa,paa
+শরীর|90|shorir,sorir
+জ্বর|88|jor,jwor
+ব্যথা|88|betha,byatha
+সুস্থ|90|sustho,shustho
+অসুস্থ|88|osustho,oshustho
+স্বপ্ন|88|shopno,swopno
+জীবন|90|jibon,jibon
+আশা|90|asha,asa
+বিশ্বাস|89|bishwas,biswas,bishash
+সাহস|86|sahos,shahos
+শান্তি|89|shanti,santi
+ভালোবাসা|91|valobasha,bhalobasha
+শুভেচ্ছা|90|shuvechha,subheccha,suvecha
+অভিনন্দন|89|ovinondon,obhinondon
+ধন্যবাদ|98|dhonnobad,dhnyobad,dnbd,dhonnyobad
+স্বাগতম|89|sagotom,swagotom
+দুঃখিত|88|dukkhito,dukhito
+সরি|92|sorry,sry,sori
+ক্ষমা|87|khoma
+প্লিজ|90|please,plz,pls,plij
+থ্যাংকস|88|thanks,tnx,thx
+ওয়েলকাম|88|welcome,wlcm
+
+# Islamic & Cultural Greetings / Holidays
+আসসালামু|95|assalamu,asalamu,salam,slm
+আলাইকুম|95|alaikum,alaykum,alikum
+ওয়ালাইকুম|92|walaikum,walaykum
+আসসালাম|92|assalam,asalam
+আলহামদুলিল্লাহ|94|alhamdulillah,alhamdullilah
+ইনশাআল্লাহ|94|inshallah,inshaallah
+মাশাআল্লাহ|92|mashallah,mashaallah
+সুবহানাল্লাহ|90|subhanallah
+জাযাকাল্লাহ|88|jazakallah
+আমিন|91|amin,ameen
+দোয়া|92|doa,dowa,duaa
+নামাজ|90|namaj,namaz
+রোজা|89|roja,roza
+রমজান|89|romjan,ramadan,ramjan
+ঈদ|92|eid,id
+মোবারক|91|mobarok,mubarak,mobarak
+জন্মদিন|91|jonmodin,janmodin
+শুভ|96|shuvo,suvo,shvo,subho
+নববর্ষ|86|noboborsho
+বিজয়|86|bijoy
+স্বাধীনতা|86|swadhinota,sadhinota
+
+# Places, Geography & Travel
+বাংলা|97|bangla,bngla
+বাংলাদেশ|96|bangladesh,bd
+ঢাকা|94|dhaka,daka
+চট্টগ্রাম|88|chittagong,chattogram,ctg
+সিলেট|87|sylhet,sylet
+রাজশাহী|86|rajshahi
+খুলনা|86|khulna
+বরিশাল|85|barishal,barisal
+রংপুর|85|rangpur
+কুমিল্লা|86|cumilla,comilla
+ময়মনসিংহ|84|mymensingh
+নোয়াখালী|85|noakhali
+গাজীপুর|86|gazipur
+নারায়ণগঞ্জ|85|narayanganj
+কক্সবাজার|88|coxsbazar,coxs bazar,coxbazar
+গ্রাম|89|gram
+শহর|89|shohor,sohor
+দেশ|91|desh,des
+বিদেশ|88|bidesh,bides
+বাজার|90|bajar,bazar
+দোকান|89|dokan
+মার্কেট|88|market
+হোটেল|87|hotel
+রেস্টুরেন্ট|88|restaurant,resturent
+হাসপাতাল|88|haspatal,hospital
+ডাক্তার|90|daktar,doctor,dr
+ওষুধ|89|oshudh,osud
+স্কুল|90|school,skul
+কলেজ|90|college,kolej
+ভার্সিটি|89|varsity,varsiti
+বিশ্ববিদ্যালয়|87|bishwabidyaloy,university
+স্টেশন|87|station
+এয়ারপোর্ট|87|airport
+বাস|90|bas,bus
+ট্রেন|88|train
+রিকশা|89|rickshaw,riksha
+বাইক|89|bike,baik
+ফ্লাইট|86|flight
+টিকিট|88|ticket,tikit
+ট্রাফিক|89|traffic
+জ্যাম|90|jam,jyam
+
+# Food & Weather
+ভাত|92|vat,bhat
+পানি|93|pani,pni
+জল|88|jol
+চা|93|cha,chaa
+কফি|90|coffee,kofi
+দুধ|88|dudh,dud
+ডিম|88|dim
+রুটি|89|ruti
+পরোটা|87|porota
+নাস্তা|90|nasta
+খাবার|92|khabar,kabar
+বিরিয়ানি|88|biriyani,biryani
+খিচুড়ি|87|khichuri,kichuri
+মাছ|89|mach,mas,machh
+মাংস|88|mangsho,mangso
+মুরগি|88|murgi
+গরু|87|goru
+সবজি|87|sobji,shobji
+ডাল|88|dal,daal
+ফল|88|fol,phol
+আম|90|am,aam
+কাঁঠাল|85|kathal
+কলা|87|kola
+মিষ্টি|89|mishti,misti
+পিঠা|87|pitha
+বৃষ্টি|92|brishti,bristi,brshti
+রোদ|87|rod
+আকাশ|88|akash
+মেঘ|87|megh
+বাতাস|88|batas,batash
+গরম|91|gorom
+ঠান্ডা|91|thanda,tanda
+শীত|87|shit,sit
+বসন্ত|84|bosonto
+বর্ষা|85|borsha
+গ্রীষ্ম|84|grishmo
+নদী|88|nodi
+সমুদ্র|87|somudro
+পাহাড়|87|pahar
+ফুল|89|ful,phul
+গাছ|89|gach,gachh,gas
+পাখি|88|pakhi
+চাঁদ|88|chand,chad
+সূর্য|87|surjo
+তারা|88|tara
+পৃথিবী|86|prithibi
+
+# Tech, Study, Work & Daily Life
+অফিস|93|office,ofc,ofis
+ফোন|94|phone,phn,fon
+মোবাইল|91|mobile,mobail
+মেসেজ|93|message,msg,mesej
+কল|92|call,kol
+ছবি|93|chobi,cobi,pic,chhobi
+ভিডিও|90|video,vid,bideo
+অডিও|87|audio
+লিংক|89|link
+গ্রুপ|89|group
+পেজ|88|page
+পোস্ট|89|post
+কমেন্ট|88|comment
+শেয়ার|89|share
+লাইক|88|like
+সাবস্ক্রাইব|85|subscribe
+ইন্টারনেট|89|internet,net
+নেট|90|net
+ওয়াইফাই|88|wifi
+ডাটা|88|data
+চার্জ|88|charge,charj
+ব্যাটারি|88|battery
+স্ক্রিন|87|screen
+ল্যাপটপ|88|laptop
+কম্পিউটার|88|computer
+কিবোর্ড|89|keyboard,kibord
+অ্যাপ|89|app
+আপডেট|89|update
+ডাউনলোড|88|download
+সার্চ|87|search
+পাসওয়ার্ড|87|password
+অ্যাকাউন্ট|87|account
+ইমেইল|89|email,mail
+নম্বর|93|nombor,number,num
+নাম্বার|89|nambar
+ক্লাস|91|class
+পরীক্ষা|92|porikkha,porikha,exam
+পড়াশোনা|90|porashona,porsona,porasona,porasuna
+বই|91|boi,boy
+খাতা|88|khata
+কলম|88|kolom
+প্রজেক্ট|89|project
+মিটিং|91|meeting
+টিম|89|team
+ক্লায়েন্ট|87|client
+বস|88|boss
+চাকরি|90|chakri,cakri
+বেতন|88|beton
+ছুটি|90|chuti,chhuti,cuti
+ব্যবসা|88|bebsha,byabsha
+হিসাব|89|hisab,hishab
+রিপোর্ট|88|report
+ফাইল|89|file
+ডকুমেন্ট|87|document
+চেক|90|check
+সেভ|88|save
+সেন্ড|89|send
+রিসিভ|87|receive
+ট্রাই|88|try
+হেল্প|90|help
+সাপোর্ট|88|support
+প্রবলেম|90|problem
+সলিউশন|87|solution
+আইডিয়া|89|idea
+প্ল্যান|89|plan
+টপিক|87|topic
+নিউজ|88|news
+খেলা|90|khela
+ক্রিকেট|90|cricket
+ফুটবল|89|football
+গান|90|gan,gaan
+সিনেমা|88|cinema,sinema
+নাটক|88|natok
+গল্প|89|golpo
+কবিতা|87|kobita
+
+# Adjectives, Quantities & Conversational Modifiers
+নতুন|92|notun,ntun
+পুরানো|88|purano,purono
+বড়|92|boro
+ছোট|91|choto,coto,chhoto
+লম্বা|88|lomba
+খাটো|85|khato
+ভারী|86|vari,bhari
+হালকা|87|halka
+শক্ত|86|shokto,sokto
+নরম|86|norom
+পরিষ্কার|88|porishkar,poriskar
+নোংরা|86|nongra
+দামি|88|dami
+সস্তা|87|sosta,shosta
+আসল|89|asol,ashol
+নকল|87|nokol
+সাদা|89|sada,shada
+কালো|90|kalo
+লাল|89|lal
+নীল|88|nil,neel
+সবুজ|89|sobuj,shobuj
+হলুদ|87|holud
+এক|92|ek,ak
+দুই|91|dui,duy
+তিন|90|tin
+চার|89|char
+পাঁচ|89|pach,panch
+ছয়|87|choy
+সাত|88|sat,shat
+আট|87|at,aat
+নয়|88|noy
+দশ|89|dosh,dos
+শত|86|shoto
+হাজার|90|hajar,hazar
+লাখ|89|lakh,lak
+কোটি|88|koti
+প্রথম|90|prothom
+দ্বিতীয়|86|ditiyo
+শেষ|91|shesh,sesh
+অর্ধেক|86|ordhek
+সম্পূর্ণ|87|sompurno
+পুরো|89|puro
+সবচেয়ে|90|sobcheye,shobcheye
+অন্য|90|onno,onyo
+অন্যান্য|85|onnanno
+নিজেই|87|nijei
+একসাথে|91|eksathe,ekshathe
+আলাদা|89|alada
+কাছাকাছি|87|kachakachi,kasakasi
+দূরে|89|dure
+কাছের|87|kacher,kaser
+ভেতরে|87|vetore
+উপর|88|upor
+নিচ|86|nich
+মাঝখানে|86|majhkhane
+একটুখানি|86|ektukhani
+অনেকটা|88|onekta
+মোট|87|mot
+মনে হয়|86|monehoy
+
+# Homophones & Context-Sensitive Words
+ভাষা|92|bhasha,bhasa,basha,vasa,vasha
+বাসা|93|basa,basha
+বাড়ি|92|bari
+বারি|70|bari
+দিন|92|din
+দীন|70|din
+দেন|89|den
+কাল|91|kal
+কালো|90|kalo
+কথা|95|kotha
+কোথা|75|kotha
+পড়ে|91|pore
+পরে|94|pore
+পড়া|90|pora
+পরা|85|pora
+তারা|90|tara
+তাড়া|86|tara
+ছাড়ে|87|chare
+ছাড়ো|89|charo,saro
+সারো|72|saro
+চলে|91|chole
+চোলে|65|chole
+বলে|92|bole
+বল|90|bol
+মনে|93|mone
+মন|92|mon
+মণ|65|mon
+কান|87|kan
+খান|87|khan
+গলা|87|gola
+গোলা|75|gola
+পাতা|88|pata
+পাটা|75|pata
+মাথা|90|matha
+মাতা|78|mata
+হাত|90|hat
+হাট|82|hat
+দাম|90|dam
+দম|84|dom
+বাঁশ|85|bash
+বাস|90|bas
+বস|88|bos
+ভয়|89|voy
+বই|91|boi
+জল|88|jol
+ঝোল|84|jhol
+ফল|88|fol
+ফুল|89|ful
+ভুল|90|vul
+মেলা|87|mela
+মালা|85|mala
+চোখ|89|chokh
+চক|82|chok
+পাশ|87|pash,pas
+পাস|87|pas,pass
+পাশে|89|pashe,pase
+হার|87|har
+হাড়|85|har
+সাথ|85|sath
+সাত|88|sat
+তিন|90|tin
+টিন|82|tin
+দল|87|dol
+ঢোল|83|dhol
+ঘাম|86|gham
+গাম|80|gam
+ছায়া|87|chaya
+চায়া|72|chaya
+তাপ|85|tap
+টাপ|72|tap
+রাগ|89|rag
+রোগ|88|rog
+দেশ|91|desh
+দোষ|88|dosh
+ধন|85|dhon
+ধান|87|dhan
+বালি|86|bali
+বলি|91|boli
+মাস|89|mas
+মাছ|89|mach
+পাপ|86|pap
+পাপড়|82|papor
+খেলা|90|khela
+খোলা|89|khola
+খোলে|86|khole
+খুলে|88|khule
+ঘোড়া|87|ghora
+ঘোরা|86|ghora
+ঘুরে|89|ghure
+ছবি|93|chobi
+চাবি|88|chabi
+পথে|88|pothe
+পথ|88|poth
+সুখ|89|sukh,shukh
+শুক|75|shuk
+মুখ|90|mukh
+মুখে|88|mukhe
+তীর|85|tir
+তিনটে|85|tinte
+বৃষ্টি|92|brishti
+সৃষ্টি|88|srishti
+দৃষ্টি|87|drishti
+শান্ত|87|shanto
+ক্লান্ত|88|klanto
+অবাক|89|obak
+অবশ্য|88|obossho
+নিরাপদ|86|nirapod
+উপায়|89|upay
+সমাধান|89|somadhan
+সুযোগ|89|sujog
+উন্নতি|87|unnoti
+পরিবর্তন|87|poriborton
+ব্যবস্থা|89|bebostha
+অভিজ্ঞতা|86|oviggota
+পরিবার|90|poribar
+সমাজ|87|somaj
+সরকার|88|sorkar
+আইন|86|ain
+বিচার|86|bichar
+শিক্ষা|88|shikkha
+স্বাস্থ্য|87|swastho
+উৎসব|86|utsob
+অনুষ্ঠান|87|onushthan
+দাওয়াত|89|daowat,dawat
+মেহমান|87|mehman
+অতিথি|86|otithi
+গিফট|87|gift
+সারপ্রাইজ|86|surprise
+উপহার|87|upohar
+স্মৃতি|88|smriti
+চিঠি|86|chithi
+ডাক|86|dak
+নাম্বারে|86|nambare
+মেসেজে|87|meseje
+কলে|87|kole
+গ্রুপে|87|groupe
+লিঙ্কে|85|linke
+স্ট্যাটাস|86|status
+কমেন্টে|86|commente
+পোস্টে|86|poste
+সকালবেলা|86|sokalvela
+বিকালবেলা|85|bikalvela
+রাত্রে|85|ratre
+সন্ধ্যে|86|sondhe
+দুপুরবেলা|85|dupurvela
+অন্যদিন|85|onnodin
+সেদিন|88|sedin
+আজকাল|89|ajkal
+সারাদিন|89|saradin
+সারারাত|87|sararat
+প্রতিবার|86|protibar
+অনেকবার|88|onekbar
+কয়েকবার|86|koyekbar
+প্রথমবার|87|prothombar
+শেষবার|86|sheshbar
+একবার|90|ekbar
+দুইবার|86|duibar
+সবখানে|87|sobkhane
+কোনোভাবে|86|konovabe
+যেকোনো|89|jekono
+যেমন|90|jemon
+তেমন|88|temon
+এমন|90|emon
+ওমন|84|omon
+কোনোদিন|87|konodin
+প্রতিটা|88|protita
+প্রত্যেক|86|prottyek
+অন্তত|86|ontoto
+কমপক্ষে|85|kompokkhe
+তাছাড়া|87|tachara
+সেজন্য|89|sejonno
+এইজন্য|90|eijonno
+কেননা|85|kenona
+যদিও|88|jodio
+সুতরাং|84|sutorang
+অবশেষে|85|obosheshe
+প্রথমে|88|prothome
+মাঝেমধ্যে|88|majhemoddhe
+হঠাৎ|89|hothat
+আসলেই|90|asolei
+সত্যিই|90|sottii
+নিশ্চয়ই|87|nishchoi
+সম্ভবত|87|sombhoboto
+অবশ্যই|91|obosshoi
+মনেপ্রাণে|84|moneprane
+ভালোমতো|88|valomoto
+ঠিকমতো|89|thikmoto
+ভালোভাবে|90|valovabe,bhalobhabe
+সহজেই|87|sohojei
+তাড়াতাড়িই|85|taratarii
+ধীরে|87|dhire
+নীরবে|84|nirobe
+জোরে|88|jore
+জোর|86|jor
+সহকারে|84|sohokare
+সাহায্যে|85|sahajje
+উপকার|88|upokar
+ক্ষতি|87|khoti
+লাভ|88|lav,labh
+লস|86|loss,los
+বাকি|90|baki
+জমা|87|joma
+খরচ|89|khoroch
+ভাড়া|88|vara,bhara
+বেচাকেনা|84|bechakena
+কেনাকাটা|87|kenakata
+অর্ডার|89|order
+ডেলিভারি|88|delivery
+পার্টি|87|party
+ট্যুর|87|tour
+ভ্রমণ|86|bhromon
+আড্ডা|89|adda
+গল্পগুজব|84|golpogujob
+হৈচৈ|85|hoichoi
+মজার|89|mojar
+বোরিং|87|boring
+অলস|86|olos
+ক্লান্তি|86|klanti
+ঘুমন্ত|84|ghumonto
+জাগ্রত|83|jagroto
+খোলা|89|khola
+বন্ধ|91|bondho,bondo
+চালু|89|chalu,calu
+নষ্ট|89|noshto,nosto
+ভালোবাসতে|86|valobaste
+ভুলতে|87|vhulte,bhulte
+জানতে|90|jante
+মানতে|87|mante
+শুনতে|89|shunte
+দেখতে|90|dekhte
+বলতে|90|bolte
+খেতে|90|khete
+যেতে|91|jete
+আসতে|90|aste
+থাকতে|89|thakte
+করতে|92|korte
+হতে|90|hote
+দিতে|90|dite
+নিতে|90|nite
+পেতে|88|pete
+বসতে|87|boste
+উঠতে|87|uthte
+হাঁটতে|87|hatte
+দৌড়াতে|85|dourate
+পড়তে|89|porte
+লিখতে|88|likhte
+শিখতে|88|shikhte
+শিখছি|88|shikhchi,sikhsi
+শিখো|87|shikho,sikho
+শিখবো|87|shikhbo
+জিতবো|87|jitbo
+জিতেছি|87|jitechi,jitesi
+জিতেছে|87|jiteche,jitese
+হারবো|85|harbo
+হেরেছি|85|herechi
+বাঁচবো|85|bachbo
+মরবো|85|morbo
+হাসছি|87|haschi,hassi
+কাঁদছি|86|kadchi,kandsi
+ভাবছি|90|vabchi,bhabchi,vabsi
+ভাবছো|88|vabcho,vabso
+ভাবো|89|vabo,bhabo
+ভেবেছি|88|vebechi,vebesi
+ভেবে|88|vebe,bhebe
+ভাবনা|87|vabna,bhabna
+চাইবে|86|chaibe
+পছন্দ|91|pochondo,posondo,pocondo
+অপছন্দ|86|opochondo
+বিরক্ত|88|birokto
+রাগান্বিত|84|raganwito
+উৎসাহী|84|utsahi
+আগ্রহী|87|agrohi
+নিশ্চিত|89|nishchit
+অনিশ্চিত|85|onishchit
+সম্ভব|90|sombhob,sombov
+অসম্ভব|88|osombhob
+সহজলভ্য|83|sohojlovyo
+পরিচিত|88|porichito
+অপরিচিত|85|oporichito
+প্রিয়|91|priyo,prio
+আপন|88|apon
+পর|87|por
+নিজস্ব|86|nijosswo
+সাধারণ|89|sadharon
+বিশেষ|89|bishesh
+আলাদাভাবে|84|aladavabe
+একসাথেই|86|eksathei
+ভালোবাসার|88|valobashar
+বন্ধুত্ব|88|bondhutto
+সম্পর্ক|89|somporko
+বিশ্বস্ত|86|bishwosto
+সফল|89|sofol,shofal
+ব্যর্থ|86|byartho
+অভ্যাস|87|ovvyas
+নিয়ম|88|niyom
+পদ্ধতি|86|poddhoti
+সুবিধা|89|subidha,subida
+অসুবিধা|88|osubidha,osubida
+নিরাপত্তা|87|nirapotta
+দায়িত্ব|87|dayitto
+অধিকার|86|odhikar
+সম্মান|89|somman
+গর্ব|87|gorbo
+আশীর্বাদ|86|ashirbad
+প্রার্থনা|87|prarthana
+উপদেশ|86|upodesh
+মতামত|87|motamot
+সিদ্ধান্ত|88|siddhanto
+প্রস্তুতি|86|prostuti
+পরিকল্পনা|87|porikolpona
+উদ্দেশ্য|86|uddesho
+লক্ষ্য|87|lokkho
+কার্যক্রম|84|karjokrom
+অবদান|85|obodan
+অভিনয়|86|ovinoy
+সাহিত্য|85|sahitto
+সংস্কৃতি|85|songskriti
+ইতিহাস|86|itihas
+বিজ্ঞান|87|biggan
+প্রযুক্তি|87|projukti
+গণিত|86|gonit
+ইংরেজি|89|ingreji,english
+হিন্দি|86|hindi
+আরবি|86|arbi
+ফার্সি|83|farsi
+উর্দু|84|urdu
+বর্ণ|88|borno
+শব্দ|89|shobdo
+বাক্য|86|bakko
+অর্থ|88|ortho
+সঙ্গী|86|songi
+সহকর্মী|85|sohokormi
+প্রতিবেশী|85|protibeshi
+আত্মীয়|87|attiyo
+চাচা|87|chacha
+মামা|88|mama
+খালা|87|khala
+ফুফু|86|fufu
+দাদু|87|dadu
+নানু|87|nanu
+ভাবি|88|vabi,bhabi
+দুলাভাই|86|dulavai
+শ্বশুর|84|shoshur
+শাশুড়ি|84|shashuri
+স্বামী|87|swami
+স্ত্রী|87|stri
+বাচ্চা|90|baccha,bacha,baca
+শিশু|87|shishu
+তরুণ|86|torun
+যুবক|85|jubok
+বৃদ্ধ|85|briddho
+শিক্ষক|88|shikkhok
+ছাত্র|88|chatro
+ছাত্রী|86|chatri
+ইঞ্জিনিয়ার|88|engineer
+ডিজাইনার|86|designer
+ডেভেলপার|87|developer
+ব্যবসায়ী|86|bebshayi
+কৃষক|85|krishok
+ড্রাইভার|87|driver
+পুলিশ|88|police
+সেনাবাহিনী|84|senabahini
+সাংবাদিক|86|sangbadik
+লেখক|86|lekhok
+শিল্পী|86|shilpi
+গায়ক|85|gayok
+খেলোয়াড়|86|khelowar
+ক্যাপ্টেন|85|captain
+লিডার|86|leader
+ম্যানেজার|87|manager
+কোম্পানি|89|company
+প্রতিষ্ঠান|86|protishthan
+মন্ত্রণালয়|83|montronaloy
+ব্যাংক|89|bank
+কার্ড|88|card
+বিকাশ|90|bkash,bikash
+নগদ|88|nogod,nagad
+রকেট|87|rocket
+ট্যাক্স|85|tax
+লোন|86|loan
+বিনিয়োগ|85|biniyog
+বেতনভাতা|83|betonvata
+বাজারদর|84|bajardor
+দোকানদার|85|dokandar
+ক্রেতা|84|kreta
+বিক্রেতা|84|bikreta
+পণ্য|85|ponno
+মান|86|man
+পরিমাণ|86|poriman
+ওজন|86|ojon
+দৈর্ঘ্য|84|doirgho
+তাপমাত্রা|85|tapmatra
+আবহাওয়া|87|abohawa
+ঝড়|87|jhor
+তুফান|85|tufan
+বন্যা|86|bonna
+কুয়াশা|86|kuyasha
+শিশির|85|shishir
+তুষার|84|tushar
+আলো|90|alo
+অন্ধকার|88|ondhokar
+রং|88|rong
+ছবিগুলো|85|chobigulo
+কথাগুলো|87|kothagulo
+মানুষজন|86|manushjon
+জিনিস|90|jinis,jinish
+জিনিসপত্র|86|jinispotro
+সামগ্রী|84|samogri
+যন্ত্র|85|jontro
+যন্ত্রপাতি|84|jontropati
+চার্জার|88|charger
+হেডফোন|87|headphone
+স্পিকার|86|speaker
+ক্যামেরা|89|camera
+টিভি|88|tv
+ফ্রিজ|86|fridge
+ফ্যান|87|fan
+লাইট|88|light
+এসি|87|ac
+দরজা|88|dorja
+জানালা|87|janala
+টেবিল|88|table
+চেয়ার|88|chair
+বিছানা|88|bichana
+বালিশ|86|balish
+চাদর|86|chador
+জামা|89|jama
+শার্ট|88|shirt
+প্যান্ট|88|pant
+জুতা|88|juta
+ঘড়ি|88|ghori
+চশমা|88|choshma
+ব্যাগ|89|bag
+ছাতা|87|chata
+তালা|86|tala
+চাবি|88|chabi
+সাবান|86|saban
+তেল|88|tel
+লবণ|87|lobon
+চিনি|88|chini
+মরিচ|86|morich
+পেঁয়াজ|86|peyaj
+আলু|88|alu
+টমেটো|86|tomato
+কেক|88|cake
+বিস্কুট|87|biscuit
+চকলেট|88|chocolate
+আইসক্রিম|87|icecream
+জুস|87|juice
+শরবত|86|shorbot
+লাচ্ছি|85|lacchi
+ফুচকা|87|fuchka
+চটপটি|86|chotpoti
+হালিম|86|halim
+কাবাব|86|kabab
+তেহারি|86|tehari
+খিচুড়ি|87|khichuri
+মিষ্টান্ন|84|mishtanno
+দই|87|doi
+পান|85|pan
+সুপারি|84|supari
+খুবই|92|khubi,khubey
+অনেকগুলো|87|onekgulo
+কিছুটা|89|kichuta,kisuta
+পুরোপুরি|88|puropuri
+একদমই|89|ekdomi
+মোটামুটিভাবে|83|motamutivabe
+স্বাভাবিকভাবে|85|swavabikvabe
+আসন্ন|84|asonno
+চলতি|85|cholti
+বর্তমান|88|bortoman
+ভবিষ্যৎ|87|vobishot,bhobishot
+অতীত|86|otit
+ইতিমধ্যে|87|itimoddhe
+সম্প্রতি|86|somproti
+তৎক্ষণাৎ|83|totkhonat
+শিগগিরই|88|shiggiri
+তাৎক্ষণিক|84|tatkhonik
+নিয়মিত|88|niyomito
+মাঝখানে|86|majhkhane
+পাশাপাশি|87|pashapashi
+বিপরীতে|85|biporite
+সামনের|88|samner
+পিছনের|86|pichoner
+ভেতরের|85|vetorer
+বাইরের|87|bairer
+উপরের|87|uporer
+নিচের|87|nicher
+আগের|90|ager
+পরের|90|porer
+আজকের|90|ajker
+কালকের|89|kalker
+সকালের|87|sokaler
+রাতের|88|rater
+দিনের|88|diner
+মাসের|87|maser
+বছরের|88|bochorer
+দেশের|89|desher
+শহরের|87|shohorer
+গ্রামের|87|gramer
+বাসার|90|basar
+বাড়ির|89|barir
+অফিসের|89|ofiser,officer
+স্কুলের|87|skuler
+কলেজের|86|kolejer
+বন্ধুর|88|bondhur
+ভাইয়ের|89|vaier,bhaier
+আপুর|87|apur
+মায়ের|88|mayer
+বাবার|88|babar
+ছেলের|87|cheler
+মেয়ের|87|meyer
+মানুষের|89|manusher
+নিজেদের|88|nijeder
+সবার|92|sobar,shobar
+কারও|87|karo
+একজনের|86|ekjoner
+দুজনের|86|dujoner
+অনেকের|87|oneker
+সবকিছুর|87|sobkichur
+কথাবার্তা|88|kothabarta
+কাজকর্ম|88|kajkormo
+পড়ালেখা|89|poralekha
+খাওয়াদাওয়া|89|khaoadaoa
+ঘোরাঘুরি|88|ghoraghuri
+দেখাদেখি|85|dekhadekhi
+হাসাহাসি|86|hasahasi
+কান্নাকাটি|85|kannakati
+মারামারি|85|maramari
+তাড়াহুড়ো|86|tarahuro
+দৌড়াদৌড়ি|85|douradouri
+চলাফেরা|86|cholafera
+থাকাখাওয়া|84|thakakhaoa
+মিলিয়ে|87|miliye
+জানিয়ে|87|janiye
+দেখিয়ে|87|dekhiye
+বুঝিয়ে|88|bujhiye
+বলেছিলে|85|bolechile
+করেছিলে|85|korechile
+এসেছিলে|85|esechile
+গিয়েছিলে|85|giyechile
+খেয়েছিলে|85|kheyechile
+দিয়েছিলে|85|diyechile
+নিয়েছিলে|85|niyechile
+পেয়েছিলে|85|peyechile
+করোনি|87|koroni
+বলেনি|87|boleni
+যায়নি|87|jayni
+আসেনি|87|aseni
+হয়নি|90|hoyni
+দেয়নি|87|deyni
+নেয়নি|86|neyni
+পায়নি|87|payni
+খায়নি|86|khayni
+বুঝেনি|87|bujheni
+জানেনি|86|janeni
+পারেনি|87|pareni
+বলিনি|87|bolini
+যাইনি|88|jaini
+আসিনি|87|asini
+দেখিনি|88|dekhini
+শুনিনি|87|shunini
+খাইনি|87|khaini
+দিইনি|86|diini
+নিইনি|86|niini
+পাইনি|88|paini
+থেমে|87|theme
+চলেছি|86|cholechi
+হয়েছি|86|hoyechi
+এসেছ|86|esecho
+বসেছ|85|bosecho
+দেখছো|89|dekhcho
+শুনছো|88|shuncho
+ভাবছো|88|vabcho
+খুঁজছি|88|khujchi,khujsi
+খুঁজছো|87|khujcho
+খুঁজে|88|khuje
+পাঠাচ্ছি|88|pathacchi
+পৌঁছেছি|88|pouchechi,pousesi
+পৌঁছেছো|87|pouchecho,pouseso
+পৌঁছাবো|87|pouchabo
+বের|91|ber
+হয়েছি|87|hoyechi
+বেরোচ্ছি|87|berocchi,berossi
+ঢুকছি|87|dhukchi,dhuksi
+ফিরছি|87|firchi,firsi
+থামো|87|thamo
+অবশ্যই|91|obosshoi
+রকম|89|rokom
+ধরনের|88|dhoroner
+হিসেবে|89|hisebe
+পরিবর্তে|85|poriborte
+অপেক্ষায়|87|opekkhay
+জিজ্ঞাসা|88|jiggasha,jiggesh
+জিজ্ঞেস|89|jigges,jiggesh
+উত্তর|90|uttor
+প্রশ্ন|90|proshno
+সন্দেহ|86|sondeho
+ভুলত্রুটি|84|vultruti
+সংশোধন|85|songshodhon
+অনুমতি|87|onumoti
+অনুরোধ|88|onurodh
+অভিযোগ|86|ovijog
+আবেদন|86|abedon
+প্রস্তাব|86|prostab
+সম্মতি|85|sommoti
+চুক্তি|86|chukti
+শর্ত|86|shorto
+সীমা|85|sima
+লক্ষণ|85|lokkhon
+কার্যকর|85|karjokor
+প্রমাণ|87|proman
+নমুনা|85|nomuna
+তথ্য|88|tottho
+বিস্তারিত|88|bistarito
+সংক্ষিপ্ত|85|songkhipto
+মূল|87|mul
+গুরুত্বপূর্ণ|88|guruttopurno
+প্রধান|86|prodhan
+আবশ্যক|85|abosshok
+অতিরিক্ত|86|otirikto
+যথেষ্ট|88|jothesto
+কমতি|84|komti
+ঘাটতি|84|ghatti
+চাহিদা|86|chahida
+যোগান|84|jogan
+মূল্য|86|mullo
+সস্তায়|85|sostay
+নগদে|85|nogode
+বাকিতে|85|bakite
+জমিয়ে|86|jomiye
+সঞ্চয়|85|sonchoy
+আয়|87|ay
+ব্যয়|86|byoy
+মুনাফা|84|munafa
+হিসাবনিকাশ|85|hisabnikash
+পরিস্থিতি|88|poristhiti
+পরিবেশ|88|poribesh
+প্রকৃতি|87|prokriti
+জলবায়ু|85|jolobayu
+জীবজন্তু|84|jibjontu
+প্রাণী|86|prani
+পশুপাখি|84|poshupakhi
+মাটি|88|mati
+বাতাস|88|batash
+আগুন|88|agun
+পাহাড়ি|85|pahari
+সমতল|84|somotol
+মাঠ|87|math
+বাগান|87|bagan
+পুকুর|87|pukur
+খাল|85|khal
+বিল|86|bil
+হাওর|85|haor
+নৌকা|87|nouka
+জাহাজ|86|jahaj
+বিমান|87|biman
+সেতু|86|setu
+সড়ক|86|sorok
+ভবন|85|bhobon
+ফ্ল্যাট|87|flat
+অ্যাপার্টমেন্ট|85|apartment
+বাড়িওয়ালা|85|bariwala
+ভাড়াটিয়া|85|varatiya
+দারোয়ান|84|darowan
+ম্যানেজমেন্ট|85|management
+পরিচ্ছন্ন|84|porichonno
+সুন্দরী|86|sundori
+মিষ্টিমুখ|84|mishtimukh
+অতিথেয়তা|83|otitheyota
+উপস্থিত|87|uposthit
+অনুপস্থিত|85|onuposthit
+অংশগ্রহণ|85|ongshogrohon
+সহযোগিতা|87|sohojogita
+প্রতিযোগিতা|86|protijogita
+পুরস্কার|87|puroskar
+সার্টিফিকেট|86|certificate
+ডিগ্রি|86|degree
+রেজাল্ট|89|result
+নম্বরপত্র|84|nomborpotro
+ভর্তি|88|vorti,bhorti
+রেজিস্ট্রেশন|85|registration
+সেমিস্টার|86|semester
+অ্যাসাইনমেন্ট|86|assignment
+প্রেজেন্টেশন|86|presentation
+টিউশন|86|tuition
+কোচিং|87|coaching
+লাইব্রেরি|87|library
+গবেষণা|86|gobeshona
+অধ্যায়|85|odhyay
+পৃষ্ঠা|86|prishtha
+লাইন|88|line
+অনুচ্ছেদ|84|onucched
+সারাংশ|84|sarangsho
+টীকা|84|tika
+নোট|88|note
+ডায়েরি|86|diary
+ক্যালেন্ডার|86|calendar
+ঘড়িতে|85|ghorite
+অ্যালার্ম|86|alarm
+রিমাইন্ডার|86|reminder
+নোটিফিকেশন|87|notification
+কলিং|85|calling
+ভাইব্রেশন|85|vibration
+রিন্টোন|84|ringtone
+নেটওয়ার্ক|87|network
+সিগন্যাল|86|signal
+ব্রডব্যান্ড|85|broadband
+রাউটার|86|router
+পাসকোড|84|passcode
+ব্রাউজার|86|browser
+সফটওয়্যার|86|software
+হার্ডওয়্যার|85|hardware
+সিস্টেম|87|system
+সার্ভার|86|server
+ডাটাবেস|85|database
+কোড|87|code
+বাগ|86|bug
+ফিক্স|87|fix
+রিলিজ|86|release
+ভার্সন|86|version
+ব্যাকআপ|86|backup
+রিস্টোর|85|restore
+রিসেট|86|reset
+সেটিংস|88|settings
+থিম|87|theme
+ক্লিপবোর্ড|87|clipboard
+সাজেশন|87|suggestion
+অটোকারেক্ট|86|autocorrect
+টাইপিং|87|typing
+ভাষা|92|bhasha
+ইংলিশ|88|english
+বাংলায়|89|banglay
+রোমান|86|roman
+ফনেটিক|86|phonetic
+অক্ষর|87|okkhor
+যুক্তাক্ষর|85|juktakkhor
+হসন্ত|84|hosonto
+দাঁড়ি|86|dari
+প্রশ্নবোধক|84|proshnobodhok
+কমা|86|koma
+স্পেস|87|space
+এন্টার|86|enter
+ডিলিট|87|delete
+কপি|89|copy
+পেস্ট|89|paste
+কাট|87|cut
+সিলেক্ট|87|select
+শেয়ারিং|85|sharing
+প্রাইভেসি|86|privacy
+সিকিউরিটি|86|security
+পারমিশন|86|permission
+ভালোভাবেই|86|valovabei
+জানিও|88|janio
+বলোনি|86|boloni
+আসিও|85|asio
+যেও|87|jeo
+খেয়েও|84|kheyeo
+নিও|87|nio
+দিও|88|dio
+পেয়ো|85|peyo
+করিও|85|korio
+থেকো|90|theko
+থাকিস|86|thakis
+করিস|86|koris
+বলিস|86|bolis
+আসিস|86|asis
+যাস|85|jas
+খাস|85|khas
+দিস|86|dis
+নিস|86|nis
+পাস|87|pas
+দেখিস|86|dekhis
+শুনিস|85|shunis
+ভাবিস|85|vabis
+পড়িস|85|poris
+লিখিস|85|likhis
+আয়|88|ay
+যা|89|ja
+খা|88|kha
+নে|88|ne
+দে|89|de
+বোস|87|bos
+ওঠ|86|oth
+শোন|89|shon
+বল|90|bol
+দেখ|90|dekh
+থাম|88|tham
+চুপ|89|chup
+সাবধান|88|sabdhan
+ভালোবাসা|91|valobasha
+অভিমান|88|oviman
+রাগারাগি|85|ragaragi
+ঝগড়া|88|jhogra
+মিলমিশ|84|milmish
+সহানুভূতি|85|sohanuvuti
+দয়া|89|doya
+করুণা|84|koruna
+মায়া|88|maya
+মমতা|86|momota
+স্নেহ|86|sneho
+ভক্তি|85|vokti
+শ্রদ্ধা|87|sroddha
+নম্রতা|84|nomrota
+ভদ্রতা|86|vodrota
+সততা|87|sotota
+সাহসিকতা|84|sahosikota
+ধৈর্য|88|dhoirjo
+পরিশ্রম|87|porishrom
+অধ্যবসায়|84|odhyobosay
+কৃতজ্ঞতা|86|kritoggota
+ক্ষমাশীলতা|83|khomashilota
+আত্মবিশ্বাস|86|attobishwas
+ইচ্ছা|90|iccha
+ইচ্ছাশক্তি|85|icchashokti
+আকাঙ্ক্ষা|84|akangkha
+চিন্তাভাবনা|87|chintavabna
+কল্পনা|86|kolpona
+সৃজনশীলতা|84|srijonshilota
+প্রতিভা|86|protiva
+দক্ষতা|87|dokkhota
+যোগ্যতা|87|joggota
+অর্জন|86|orjon
+সাফল্য|88|safollo
+পরাজয়|85|porajoy
+জয়|88|joy
+মুক্তি|87|mukti
+স্বাধীন|86|swadhin
+গণতন্ত্র|84|gonotontro
+ন্যায়বিচার|85|nyaybichar
+মানবাধিকার|84|manobadhikar
+সাহায্যকারী|84|sahajjokari
+দরদি|84|dorodi
+আপনজন|87|aponjon
+পরিজন|85|porijon
+শুভকামনা|88|shuvokamona
+ভালোবাসা রইলো|84|valobasharoilo
+সালাম|93|salam
+আদাব|89|adab
+নমস্কার|87|nomoshkar
+শুভরাত্রি|89|shuvoratri
+শুভসকাল|88|shuvosokal
+শুভসন্ধ্যা|86|shuvosondha
+জন্মদিনের|87|jonmodiner
+শুভ জন্মদিন|85|shuvojonmodin
+ভালো থেকো|85|valotheko
+সাবধানে|89|sabdhane
+নিরাপদে|87|nirapode
+ঠিকঠাকভাবে|84|thikthakvabe
+তাড়াতাড়ি আসো|85|taratariaso
+কখন আসবা|84|kokhonasba
+কি করতেছো|86|kikorteso
+কোথায় আছো|86|kothayaso
+কেমন আছো|86|kemonaso
+ভালো আছি|86|valoaci
+ধন্যবাদ ভাই|85|dhonnobadvai
+কোনো সমস্যা নেই|84|konosomossanei
+চিন্তা করো না|84|chintakorona
+ঠিক আছে|86|thikase
+আবার দেখা হবে|84|abardekhahobe
+ইনশাআল্লাহ দেখা হবে|83|inshallahdekhahobe
+আল্লাহ হাফেজ|88|allahhafez
+হাফেজ|86|hafez
+খোদা|87|khoda
+আল্লাহ|92|allah
+ভগবান|86|vogoban
+ঈশ্বর|85|ishwor
+প্রভু|85|provu
+ভাগ্য|88|vaggo
+কপাল|88|kopal
+নসিব|87|nosib
+দোয়া করবেন|85|doakorben
+ভালো লাগছে|85|valolagche
+খারাপ লাগছে|84|kharaplagche
+মনে পড়ছে|84|moneporche
+খুব মিস করছি|83|khubmiskorchi
+মিস|89|miss,mis
+করছি|97|korchi
+করতে|92|korte
+পারবা|91|parba
+চিন্তিত|86|chintito
+বিরক্তিকর|86|biroktikor
+হাস্যকর|86|hashokor
+অবাককর|84|obakkor
+অদ্ভুত|87|odvut
+চেনা|88|chena
+অচেনা|86|ochena
+কাছাকাছি|87|kacakaci
+পাশে আছি|84|pasheaci
+দূরে|89|dure
+সকল|89|sokol,shokol
+সকলে|87|sokole
+প্রতিটি|87|protiti
+প্রত্যেকে|86|prottyeke
+কিছুসংখ্যক|83|kichusongkhok
+অসংখ্য|87|osongkho
+অজস্র|84|ojosro
+বহু|86|bohu
+প্রচুর|89|prochur
+যত|89|joto
+তত|87|toto
+যখন|90|jokhon
+তখন|90|tokhon
+যেভাবে|88|jevabe
+সেভাবে|87|sevabe
+এভাবে|89|evabe
+ওভাবে|87|ovabe
+কিভাবে|93|kivabe
+কীসের|86|kiser
+কিসের|89|kiser
+কারা|88|kara
+কোনদিকে|86|kondike
+এদিক|87|edik
+ওদিক|86|odik
+সেদিক|85|sedik
+এদিকে|89|edike
+ওদিকে|88|odike
+সেদিকে|86|sedike
+চারদিকে|87|chardike
+সবদিকে|86|sobdike
+ভেতর|87|vetor
+বাইরে|89|baire
+আশেপাশে|88|ashepase
+সামনাসামনি|86|samnasamni
+পিছনে|87|pichone
+পাশাপাশি|87|pashapashi
+মুখোমুখি|86|mukhomukhi
+হাতে|89|hate
+পায়ে|87|paye
+মাথায়|88|mathay
+চোখে|88|chokhe
+কানে|87|kane
+মনে|93|mone
+ঘরে|88|ghore
+বাইরে|89|baire
+রাস্তায়|88|rastay
+বাজারে|88|bajare
+দোকানে|87|dokane
+হোটেলে|86|hotele
+হাসপাতালে|86|haspatale
+অফিসে|90|ofise,officee
+ক্লাসে|88|klase
+পরীক্ষায়|87|porikkhay
+কাজে|90|kaje
+বাসে|88|base
+ট্রেনে|87|trene
+গাড়িতে|88|garite
+রিকশায়|87|rikshay
+ফোনে|90|fone,phonee
+অনলাইনে|89|online
+অফলাইনে|86|offline
+ইনবক্সে|88|inboxe
+কমেন্টে|86|commente
+মেসেজে|88|meseje
+গ্রুপে|88|groupe
+পোস্টে|87|poste
+ইউটিউবে|88|youtube
+ফেসবুকে|89|facebook
+হোয়াটসঅ্যাপে|87|whatsapp
+ইমোতে|85|imote
+মেসেঞ্জারে|87|messenger
+টেলিগ্রামে|86|telegram
+ইনস্টাগ্রামে|86|instagram
+গুগলে|88|google
+গুগল|88|google
+ইউটিউব|88|youtube
+ফেসবুক|89|facebook
+হোয়াটসঅ্যাপ|88|whatsapp
+মেসেঞ্জার|87|messenger
+জিমেইল|87|gmail
+গিটহাব|86|github
+অ্যান্ড্রয়েড|87|android
+আইফোন|87|iphone
+স্যামসাং|86|samsung
+শাওমি|86|xiaomi
+রিয়েলমি|85|realme
+ভিভো|85|vivo
+ওপ্পো|85|oppo
+ওয়ানপ্লাস|85|oneplus
+পিক্সেল|86|pixel
+ব্যবহার|90|bebohar,byabohar
+ব্যবহারকারী|85|beboharkari
+সুন্দরভাবে|86|sundorvabe
+গুরুত্ব|88|gurutto
+প্রয়োজনীয়|88|proyojoniyo
+অপ্রয়োজনীয়|84|oproyojoniyo
+দরকারটা|84|dorkarta
+বিষয়|89|bishoy
+বিষয়ে|89|bishoye
+ব্যাপারে|89|bepare
+ক্ষেত্রে|88|khettre
+দিক|88|dik
+থাকা|89|thaka
+যাওয়া|90|jaoa,jawa
+আসা|90|asa
+খাওয়া|89|khaoa,khawa
+দেওয়া|90|deoa,dewa
+নেওয়া|89|neoa,newa
+পাওয়া|89|paoa,pawa
+বলা|90|bola
+শোনা|89|shona
+দেখা|93|dekha
+লেখা|89|lekha
+পড়া|90|pora
+বোঝা|89|bojha
+জানা|90|jana
+ভাবা|88|vaba
+চাওয়া|89|chaoa
+হওয়া|90|hooa,howa
+থামা|86|thama
+চলা|89|chola
+বসা|88|bosa
+ওঠা|87|otha
+হাঁটা|87|hata
+দৌড়ানো|86|dourano
+ঘুমানো|88|ghumano
+হাসা|87|hasa
+কাঁদা|86|kada
+খেলা|90|khela
+শিখা|87|shikha
+জানা|90|jana
+চেনা|88|chena
+ভুলা|87|vula
+রাখা|89|rakha
+খোঁজা|88|khoja
+পাঠানো|88|pathano
+ফেরা|87|fera
+পৌঁছানো|87|pouchano
+চেষ্টা করা|84|chestakora
+শুরু করা|84|shurukora
+শেষ করা|84|sheshkora
+ভালো থাকো|84|valothako
+সকাল সকাল|84|sokalsokal
+এখন তো|84|ekhonto
+তাই নাকি|84|tainaki
+সত্যি নাকি|84|sottinaki
+কিছু না|84|kichuna
+কোনো কিছু|84|konokichu
+সব ঠিক|84|sobthik
+আর কিছু|84|arkichu
+কি হলো|84|kiholo
+কেন হলো|84|kenoholo
+কেমন লাগে|84|kemonlage
+ভালোবাসি তোমায়|84|valobashitomay
+তোমাকে অনেক|84|tomakeonek
+আমার মনে হয়|84|amarmonehoy
+তাই না|84|taina
+ঠিক বলেছো|84|thikbolecho
+বুঝতে পারছি|84|bujhteparchi
+কথা বলবো|84|kothabolbo
+দেখা হবে|84|dekhahobe
+কথা হবে|84|kothahobe
+সাথে থাকো|84|sathethako
+পাশে থেকো|84|pashetheko
+খেয়াল রেখো|86|kheyalrekho
+খেয়াল|89|kheyal,kheyall
+রেখো|88|rekho
+যত্ন|88|jotno
+নিজেদের খেয়াল|84|nijederkheyal
+খাবার খেয়েছো|84|khabarkheyecho
+চা খেয়েছো|84|chakheyecho
+ভাত খেয়েছো|84|vatkheyecho
+ঘুমিয়ে|88|ghumiye
+পড়েছো|87|porecho
+উঠেছো|87|uthecho
+গেছো নাকি|84|gechonaki
+কখন আসবা|84|kokhonasba
+আজকে কি|84|ajkeki
+কালকে কি|84|kalkeki
+এখন কোথায়|84|ekhonkothay
+কি খবর|84|kikhobor
+কি অবস্থা|84|kiobosta
+কেমন আছেন|84|kemonachen
+ভালো আছি|84|valoachi
+আমি তোমাকে|84|amitomake
+আমি এখন|84|amiekhon
+আমার কাছে|84|amarkache
+তুমি কি|84|tumiki
+আপনি কি|84|apniki
+সবাই কেমন|84|sobaikemon
+বাড়ির সবাই|84|barirsobai
+ভালো আছেন|84|valoachen
+আলহামদুলিল্লাহ ভালো|84|alhamdulillahvalo
+ইনশাআল্লাহ সব|84|inshallahsob
+আসসালামু আলাইকুম|84|assalamualaikm
+ওয়ালাইকুম আসসালাম|84|walaikumassalam
+ধন্যবাদ সবাইকে|84|dhonnobadsobaike
+সবাইকে|90|sobaike,shobaike
+তোমাদেরকে|86|tomaderke
+আমাদেরকে|87|amaderke
+আপনাদেরকে|86|apnaderke
+তাদেরকে|86|taderke
+ওদেরকে|85|oderke
+আমাকেও|87|amakeo
+তোমাকেও|88|tomakeo
+আপনাকেও|86|apnakeo
+সবাইকেও|85|sobaikeo
+এখনো|89|ekhono
+আগেও|87|ageo
+পরেও|87|poreo
+আজকেও|88|ajkeo
+কালকেও|87|kalkeo
+ভালোও|82|valowo
+কিছুই না|84|kichuina
+একদম ঠিক|84|ekdomthik
+অনেক অনেক|84|onekonek
+খুব সুন্দর|84|khubsundor
+দারুণ হয়েছে|84|darunhoyeche
+মজা পেলাম|84|mojapelam
+কষ্ট পেলাম|84|koshtopelam
+খুশি হলাম|84|khushiholam
+বিরক্ত হলাম|84|biroktoholam
+অপেক্ষায় আছি|84|opekkhayaci
+অপেক্ষা করছি|84|opekkhakorchi
+চেষ্টা করছি|84|chestakorchi
+কাজ করছি|84|kajkorchi
+পড়াশোনা করছি|84|porashonakorchi
+অফিসে আছি|84|ofiseaci
+বাসায় আছি|84|basayaci
+রাস্তায় আছি|84|rastayaci
+ক্লাসে আছি|84|klaseaci
+বাড়ি যাচ্ছি|84|barijacchi
+অফিসে যাচ্ছি|84|ofisejacchi
+বাজারে যাচ্ছি|84|bajarejacchi
+ঘরে ফিরছি|84|ghorefirchi
+আসছি এখনি|84|aschiekhoni
+যাচ্ছি এখন|84|jacchiekhon
+কথা বলছি|84|kothabolchi
+মেসেজ দিচ্ছি|84|mesejdicchi
+ফোন দিচ্ছি|84|fonedicchi
+কল দিচ্ছি|84|koldicchi
+ছবি পাঠাচ্ছি|84|chobipathacchi
+লিংক দিচ্ছি|84|linkdicchi
+চেক করছি|84|checkkorchi
+দেখছি ভাই|84|dekhchivai
+বলছি ভাই|84|bolchivai
+শুনছি বলো|84|shunchibolo
+আছি আলহামদুলিল্লাহ|84|acialhamdulillah
+থেকো ভালো|84|thekovalo
+আসি তাহলে|84|asitahole
+যাই তাহলে|84|jaitahole
+দেখা যাক|84|dekhajak
+চলো যাই|84|cholojai
+একটু পর|84|ektupor
+একটু আগে|84|ektuage
+একটু দাঁড়াও|84|ektudarao
+একটু অপেক্ষা|84|ektuopekkha
+একটু সময়|84|ektusomoy
+একটা কথা|84|ektakotha
+একটা কাজ|84|ektakaj
+একটা প্রশ্ন|84|ektaproshno
+একটা সমস্যা|84|ektasomossa
+একটা জিনিস|84|ektajinis
+কোনো ব্যাপার|84|konobepar
+কোনো চিন্তা|84|konochinta
+সবাই ভালো|84|sobaivalo
+রাত হয়ে|84|rathoye
+সকাল হয়ে|84|sokalhoye
+সময় হয়ে|84|somoyhoye
+দেরি হয়ে|84|derihoye
+ঠিক হয়ে|84|thikhoye
+শেষ হয়ে|84|sheshhoye
+শুরু হয়ে|84|shuruhoye
+খারাপ হয়ে|84|kharaphoye
+ভালো হয়ে|84|valohoye
+হয়ে যাবে|84|hoyejabe
+করে দিবো|84|koredibo
+বলে দিবো|84|boledibo
+দেখিয়ে দিবো|84|dekhiyedibo
+পাঠিয়ে দিবো|84|pathiyedibo
+জানিয়ে দিবো|84|janiyedibo
+নিয়ে আসবো|84|niyeasbo
+চলে আসো|84|choleaso
+চলে এসো|84|choleeso
+চলে যাও|84|cholejao
+ফিরে আসো|84|fireaso
+ফিরে এসো|84|fireeso
+এসে পড়ো|84|eseporo
+বসে পড়ো|84|boseporo
+শুরু করো|84|shurukoro
+শেষ করো|84|sheshkoro
+চেষ্টা করো|84|chestakoro
+সাহায্য করো|84|sahajjokoro
+অপেক্ষা করো|84|opekkhakoro
+চিন্তা করো|84|chintakoro
+ভয় পেয়ো না|84|voypeyona
+রাগ করো না|84|ragkorona
+মন খারাপ|84|monkharap
+মন ভালো|84|monvalo
+মাথা ব্যথা|84|mathabetha
+শরীর খারাপ|84|shorirkharap
+শরীর ভালো|84|shorirvalo
+জ্বর এসেছে|84|joreseche
+ডাক্তার দেখাও|84|daktardekhao
+ওষুধ খাও|84|oshudhkhao
+পানি খাও|84|panikhao
+ভাত খাও|84|vatkhao
+চা খাও|84|chakhao
+নাস্তা করো|84|nastakoro
+ঘুমিয়ে পড়ো|84|ghumiyeporo
+তাড়াতাড়ি ঘুমাও|84|taratarighumao
+সকালে উঠো|84|sokaleutho
+নামাজ পড়ো|84|namajporo
+দোয়া করো|84|doakoro
+ভালো থেকো|84|valotheko
+সবাইকে সালাম|84|sobaikesalam
+খুব ভালো|84|khubvalo
+খুব খারাপ|84|khubkharap
+খুব সহজ|84|khubsohoj
+খুব কঠিন|84|khubkothin
+খুব জরুরি|84|khubjoruri
+খুব মজার|84|khubmojar
+খুব দরকারি|84|khubdorkari
+খুব সুন্দরী|84|khubsundori
+খুব আনন্দ|84|khubanondo
+খুব কষ্ট|84|khubkoshto
+অনেক বড়|84|onekboro
+অনেক ছোট|84|onekchoto
+অনেক দূর|84|onekdur
+অনেক রাত|84|onekrat
+অনেক দেরি|84|onekderi
+অনেক সময়|84|oneksomoy
+অনেক টাকা|84|onektaka
+অনেক মানুষ|84|onekmanush
+অনেক কথা|84|onekkotha
+অনেক দিন|84|onekdin
+অনেক বছর|84|onekbochor
+কয়েক দিন|84|koyekdin
+কয়েক ঘণ্টা|84|koyekghonta
+কয়েক মিনিট|84|koyekminit
+সারাক্ষণ|88|sarakkhon,sharakhon
+সবক্ষেত্রে|85|sobkhettre
+একভাবে|86|ekvabe
+বিভিন্ন|88|bivinno,bibhinno
+নানান|86|nanan
+রকমফের|83|rokomfer
+পরিচিতি|86|porichiti
+পরিচয়|88|porichoy
+প্রস্তাবনা|83|prostabona
+নির্দেশনা|85|nirdeshona
+তালিকা|87|talika
+হিসাবে|87|hisabe
+অনুযায়ী|88|onujayi,onujayee
+অনুসারে|86|onusare
+সাপেক্ষে|84|sapekkhe
+কার্যত|83|karjoto
+প্রকৃতপক্ষে|84|prokritopokkhe
+মূলত|86|muloto
+সাধারণত|87|sadharonto
+বিশেষত|85|bisheshoto
+প্রধানত|85|prodhanto
+নিয়মিতভাবে|84|niyomitovabe
+ধারাবাহিকভাবে|83|dharabahikvabe
+স্বয়ংক্রিয়|84|swoyongkriyo
+প্রযুক্তিগত|85|projuktigoto
+ব্যক্তিগত|87|byaktigoto
+সামাজিক|87|samajik
+পারিবারিক|87|paribarik
+অর্থনৈতিক|85|orthonoitik
+রাজনৈতিক|86|rajnoitik
+সাংস্কৃতিক|85|sangskritik
+শিক্ষামূলক|85|shikkhamulok
+বিনোদন|86|binodon
+ভালোবাসার|88|valobasar
+মঙ্গলময়|84|mongolmoy
+আনন্দময়|85|anondomoy
+সফলতা|88|sofolota
+ব্যর্থতা|86|byarthota
+সম্ভাবনা|87|sombhabona
+অনিশ্চয়তা|85|onishchoyota
+নিরাপত্তাহীনতা|83|nirapottahinota
+স্বাধীনতা|86|sadhinota
+উন্নয়ন|87|unnoyon
+অগ্রগতি|85|ogrogoti
+প্রচেষ্টা|86|prochesta
+উদ্যোগ|87|uddog
+সহায়তা|88|sohayota
+সহমর্মিতা|84|sohomormita
+অভিনন্দন|89|ovinondon
+শুভাশিস|84|shuvashis
+আমন্ত্রণ|87|amontron
+আপ্যায়ন|85|appayon
+বৈঠক|86|boithok
+আলোচনা|88|alochona
+মতামত|87|motamot
+পরামর্শ|87|poramorsho
+সিদ্ধান্ত|88|siddhanto
+প্রতিক্রিয়া|86|protikriya
+মন্তব্য|87|montobyo
+সমর্থন|87|somorthon
+বিরোধিতা|85|birodhita
+অস্বীকার|85|oswikar
+স্বীকার|87|swikar
+গ্রহণ|87|grohon
+বর্জন|85|borjon
+প্রত্যাখ্যান|84|prottakhyan
+অনুসন্ধান|86|onusondhan
+গবেষণা|86|gobeshona
+পরীক্ষণ|84|porikkhon
+পর্যালোচনা|85|porjalochona
+মূল্যায়ন|85|mullayon
+বিশ্লেষণ|86|bishleshon
+সমাধান|89|somadhan
+প্রতিকার|85|protikar
+প্রতিরোধ|85|protirodh
+উদ্ধার|86|uddhar
+সংরক্ষণ|85|songrokkhon
+পরিচালনা|86|porichalona
+ব্যবস্থাপনা|86|bebosthapona
+বাস্তবায়ন|85|bastobayon
+তদারকি|85|todaroki
+সমন্বয়|85|somonnoy
+যোগাযোগ|89|jogajog
+সংযোগ|87|songjog
+বিচ্ছিন্ন|85|bicchinno
+যুক্ত|87|jukto
+মুক্ত|87|mukto
+স্বচ্ছ|86|swaccho
+অস্বচ্ছ|84|oswaccho
+পরিষ্কার|88|poriskar
+উন্নত|88|unnoto
+অনুন্নত|84|onunnoto
+আধুনিক|87|adhunik
+প্রাচীন|86|prachin
+ঐতিহ্যবাহী|85|oitihjobahi
+চিরন্তন|84|chironton
+ক্ষণস্থায়ী|83|khonosthayi
+স্থায়ী|86|sthayi
+অস্থায়ী|85|osthayi
+নিশ্চিতভাবে|85|nishchitbhabe
+সম্ভবত|87|sombhoboto
+প্রয়োজনীয়তা|85|proyojoniyota
+আবশ্যকতা|84|abosshokota
+গুরুত্বপূর্ণ|88|guruttopurno
+অপরিসীম|85|oporisim
+সীমাহীন|86|simahin
+অসীম|86|oshim
+অল্পসংখ্যক|83|olposongkhok
+বহুসংখ্যক|84|bohusongkhok
+অধিকাংশ|87|odhikangsho
+প্রাথমিক|87|prathomik
+মাধ্যমিক|86|madhyomik
+উচ্চতর|85|ucchotoro
+সর্বোচ্চ|86|sorboccho
+সর্বনিম্ন|85|sorbonimno
+মাঝারি|86|majhari
+স্বাভাবিক|88|swavabik
+অস্বাভাবিক|85|oswavabik
+ব্যতিক্রম|86|byatikrom
+সাধারণ|89|sadharon
+অসাধারণ|88|osadharon
+অপূর্ব|86|opurbo
+অতুলনীয়|85|otuloniyo
+মনোরম|86|monorom
+আকর্ষণীয়|87|akorshoniyo
+চমকপ্রদ|85|chomokprod
+আশ্চর্যজনক|85|ashchorjojonok
+অবিশ্বাস্য|86|obishwasso
+দুর্দান্ত|87|durdanto
+অসাধারণভাবে|84|osadharonvabe
+চমৎকারভাবে|84|chomotkarvabe
+সহজসরল|85|sohojsorol
+জটিল|87|jotil
+দুর্বোধ্য|84|durboddho
+সহজবোধ্য|85|sohojboddho
+স্পষ্ট|88|sposhto
+অস্পষ্ট|85|osposhto
+প্রকাশ্য|85|prokasho
+গোপন|87|gopon
+গোপনীয়|85|goponiyo
+প্রকাশিত|86|prokashito
+অপ্রকাশিত|84|oprokashito
+বাস্তব|88|bastob
+অবাস্তব|85|obastob
+কাল্পনিক|85|kalponik
+সত্যিকারের|87|sottikarer
+ভুয়া|87|vhua,bhua
+আসল|89|asol
+খাঁটি|87|khati
+ভেজাল|86|vejal
+তাজা|88|taja
+বাসি|86|basi
+টক|86|tok
+ঝাল|88|jhal
+নোনতা|85|nonta
+তেতো|85|teto
+সুস্বাদু|87|sushadu
+মজাদার|87|mojadar
+ক্ষুধা|87|khudha
+তৃষ্ণা|85|trishna
+ক্ষুধার্ত|85|khudharto
+তৃষ্ণার্ত|84|trishnarto
+ক্লান্ত|88|klanto
+পরিশ্রান্ত|84|porishranto
+সতেজ|86|sotej
+তরতাজা|85|tortaja
+প্রাণবন্ত|85|pranbonto
+উৎফুল্ল|84|utfullo
+বিষণ্ণ|85|bishonno
+উদাস|87|udas
+চিন্তিত|86|chintito
+উদ্বিগ্ন|85|udbigno
+আতঙ্কিত|85|atonkito
+ভীত|85|vhito
+সাহসী|87|sahosi
+বীর|86|bir
+ভীরু|84|vhiru
+শক্তিশালী|87|shoktishali
+দুর্বল|87|durbol
+সক্ষম|86|sokkhom
+অক্ষম|85|okkhom
+দক্ষ|87|dokkho
+অদক্ষ|85|odokkho
+অভিজ্ঞ|86|oviggo
+অনভিজ্ঞ|84|onoviggo
+নবীন|85|nobin
+প্রবীণ|85|probin
+জ্ঞানী|86|gyani
+মূর্খ|85|murkho
+বুদ্ধিমান|87|buddhiman
+চতুর|86|chotur
+চালাক|87|chalak
+বোকা|88|boka
+সরল|87|sorol
+কুটিল|84|kutil
+ভালোমানুষ|86|valomanush
+দুষ্টু|87|dushtu
+শয়তান|86|shoytan
+বদমাশ|86|bodmash
+অপরাধী|86|oporadhi
+নির্দোষ|86|nirdosh
+দোষী|86|doshi
+সত্যবাদী|85|sottobadi
+মিথ্যাবাদী|85|mithyabadi
+বিশ্বাসী|86|bishwasi
+অবিশ্বাসী|85|obishwasi
+বন্ধুত্বপূর্ণ|85|bondhuttopurno
+সহানুভূতিশীল|84|sohanuvutishil
+দয়ালু|86|doyalu
+নিষ্ঠুর|85|nishthur
+কঠোর|86|kothor
+কোমল|86|komol
+নম্র|86|nomro
+উগ্র|85|ugro
+শান্তিপ্রিয়|85|shantipriyo
+কলহপ্রিয়|83|kolohopriyo
+ভালোমন্দ|86|valomondo
+সুখদুঃখ|85|sukhdukkho
+হাসিকান্না|85|hasikanna
+ভালোবাসাবাসি|85|valobashabashi
+কথোপকথন|85|kothopokothon
+আলাপচারিতা|85|alapcharita
+মতামত|87|motamot
+সাক্ষাৎ|86|sakkhat
+সাক্ষাৎকার|86|sakkhatkar
+যোগাযোগকারী|84|jogajogkari
+পরিচিতজন|85|porichitojon
+সহপাঠী|86|sohopathi
+সহযাত্রী|85|sohojatri
+পথচারী|85|pothochari
+যাত্রী|87|jatri
+চালক|86|chalok
+মালিক|88|malik
+কর্মচারী|86|kormochari
+কর্মকর্তা|86|kormokorta
+সহকারী|86|sohokari
+প্রতিনিধি|86|protinidhi
+সদস্য|87|sodossho
+সভাপতি|86|sovapoti
+সম্পাদক|86|sompadok
+পরিচালক|86|porichalok
+উপদেষ্টা|85|upodeshta
+বিশেষজ্ঞ|86|bisheshoggo
+পরামর্শদাতা|85|poramorshodata
+গবেষক|86|gobeshok
+আবিষ্কারক|85|abishkarok
+উদ্ভাবক|85|udvabok
+প্রতিষ্ঠাতা|86|protishthata
+সংগঠক|85|songothok
+সমাজসেবক|85|somajsebok
+স্বেচ্ছাসেবক|85|swecchasebok
+নাগরিক|87|nagorik
+ভোটার|86|voter
+প্রার্থী|86|prarthi
+জনগণ|87|jonogon
+জনতা|87|jonota
+সমর্থক|86|somorthok
+দর্শক|87|dorshok
+শ্রোতা|86|shrota
+পাঠক|86|pathok
+গ্রাহক|87|grahok
+ভোক্তা|85|vokta
+ক্রেতাগণ|83|kretagon
+বিক্রয়|86|bikroy
+ক্রয়|86|kroy
+লেনদেন|88|lenden
+বিনিময়|86|binimoy
+হস্তান্তর|85|hostantor
+পরিবহন|86|poribohon
+যাতায়াত|88|jatayat
+ভ্রমণকারী|85|bhromonkari
+পর্যটক|86|porjotok
+অভিযান|86|ovijan
+ভ্রমণসঙ্গী|84|bhromonsongi
+ঠিকানা|90|thikana,tikana
+অবস্থান|87|obosthan
+গন্তব্য|86|gontobbo
+যাত্রা|87|jatra
+প্রস্থান|85|prosthan
+আগমন|86|agomon
+প্রত্যাবর্তন|84|prottaborton
+প্রবেশ|87|probesh
+বহির্গমন|84|bohirgomon
+অপেক্ষাগার|84|opekkhagar
+টিকিটকাউন্টার|84|ticketcounter
+প্ল্যাটফর্ম|85|platform
+বন্দর|86|bondor
+বিমানবন্দর|86|bimanbondor
+রেলস্টেশন|86|railstation
+বাসস্ট্যান্ড|86|busstand
+চৌরাস্তা|86|chourasta
+মোড়|88|mor
+গলি|88|goli
+মহল্লা|86|moholla
+এলাকা|90|elaka
+অঞ্চল|87|onchol
+জেলা|89|jela
+উপজেলা|87|upojela
+থানা|88|thana
+ইউনিয়ন|86|union
+ওয়ার্ড|87|word,ward
+পৌরসভা|85|pourosova
+সিটি|87|city
+রাজধানী|87|rajdhani
+বিভাগ|87|bivag
+প্রদেশ|85|prodesh
+রাষ্ট্র|87|rashtro
+জাতি|87|jati
+মহাদেশ|85|mohadesh
+বিশ্ব|88|bishwo
+ব্রহ্মাণ্ড|84|brohmando
+মহাকাশ|86|mohakash
+গ্রহ|86|groho
+নক্ষত্র|85|nokkhotro
+সূর্যোদয়|85|surjodoy
+সূর্যাস্ত|85|surjasto
+জ্যোৎস্না|86|jotsna
+পূর্ণিমা|86|purnima
+অমাবস্যা|85|amabossa
+রংধনু|86|rongdhonu
+মেঘলা|87|meghla
+ঝড়ো|85|jhoro
+রোদ্রোজ্জ্বল|84|rodrojjol
+শীতল|86|shitol
+উষ্ণ|85|ushno
+আর্দ্র|84|ardro
+শুষ্ক|85|shushko
+সজীব|86|sojib
+নির্জীব|84|nirjib
+সবুজায়ন|84|sobujayon
+বৃক্ষরোপণ|84|brikkhoropon
+ফলমূল|86|folmul
+শাকসবজি|87|shaksobji
+মসলা|87|mosla
+ভোজ্যতেল|84|bhojjotel
+খাদ্য|87|khaddo
+পানীয়|86|paniyo
+মিঠাই|85|mithai
+রসগোল্লা|86|rosogolla
+সন্দেশ|85|sondesh
+পায়স|85|payesh
+সেমাই|86|semai
+ফিরনি|85|firni
+বোরহানি|86|borhani
+লাবাং|85|labang
+ফালুদা|86|faluda
+জিলাপি|86|jilapi
+সিঙ্গারা|87|singara
+সমুচা|87|somucha
+পুরি|86|puri
+পাকোড়া|86|pakora
+নুডুলস|87|noodles
+পাস্তা|86|pasta
+বার্গার|88|burger
+পিজ্জা|88|pizza
+স্যান্ডউইচ|86|sandwich
+ফ্রেঞ্চফ্রাই|85|frenchfry
+মিল্কশেক|85|milkshake
+কোল্ডড্রিংকস|85|colddrinks
+মিনারেল|85|mineral
+গরমজল|84|goromjol
+ঠান্ডাপানি|84|thandapani
+ভালোবাসা দিবসের|83|valobashadiboser
+বৈশাখী|86|boishakhi
+একুশে|87|ekushe
+মাতৃভাষা|86|matribhasha
+আন্তর্জাতিক|86|antorjatik
+জাতীয়|88|jatiyo
+ঐতিহাসিক|86|oitihasik
+সাংবিধানিক|84|sangbidhanik
+প্রশাসনিক|85|proshashonik
+আইনগত|85|aingoto
+ধর্মীয়|87|dhormiyo
+নৈতিক|86|noitik
+মানবিক|87|manobik
+বৈজ্ঞানিক|86|boigganik
+গাণিতিক|85|ganitik
+সাহিত্যিক|85|sahittik
+শৈল্পিক|84|shoilpik
+নাটকীয়|85|natokiyo
+কাব্যিক|84|kabbik
+সঙ্গীত|86|songit
+নৃত্য|85|nritto
+চিত্রকলা|84|chitrokola
+ভাস্কর্য|84|bhaskorjo
+স্থাপত্য|84|sthapotto
+ফটোগ্রাফি|86|photography
+ভিডিওগ্রাফি|85|videography
+এডিটিং|87|editing
+অ্যানিমেশন|85|animation
+গ্রাফিক্স|86|graphics
+ওয়েবসাইট|88|website
+অ্যাপ্লিকেশন|86|application
+প্রোগ্রামিং|86|programming
+অ্যালগরিদম|85|algorithm
+আর্টিফিশিয়াল|85|artificial
+ইন্টেলিজেন্স|85|intelligence
+মেশিন|86|machine
+লার্নিং|86|learning
+প্রসেসর|85|processor
+মেমোরি|86|memory
+স্টোরেজ|86|storage
+ডিসপ্লে|86|display
+রেজোলিউশন|85|resolution
+ইন্টারফেস|85|interface
+প্ল্যাটফর্ম|86|platform
+ক্লাউড|86|cloud
+নিরাপদভাবে|84|nirapodvabe
+দ্রুতগতিতে|85|drutogotite
+কার্যকরভাবে|84|karjokorvabe
+সঠিকভাবে|87|sothikvabe
+যথাযথভাবে|84|jothajothovabe
+পূর্ণাঙ্গ|85|purnango
+আংশিক|86|angshik
+বিস্তৃত|85|bistrito
+সংকুচিত|84|songkuchito
+প্রসারিত|85|prosarito
+উত্থান|85|utthan
+পতন|86|poton
+সাফল্যমণ্ডিত|83|safollomondito
+কৃতকার্য|84|kritokarjo
+অকৃতকার্য|83|okritokarjo
+সন্তুষ্ট|88|sontushto
+অসন্তুষ্ট|86|osontushto
+কৃতজ্ঞ|87|kritoggo
+অকৃতজ্ঞ|84|okritoggo
+বিনীত|86|binito
+উদ্ধত|84|uddhoto
+সৌজন্যমূলক|84|soujonnomulok
+আন্তরিক|88|antorik
+আন্তরিকভাবে|86|antorikvabe
+হৃদয়গ্রাহী|84|hridoygrahi
+মনোমুগ্ধকর|85|monomugdhokor
+চিরস্মরণীয়|84|chirosmoroniyo
+অবিস্মরণীয়|85|obismoroniyo
+ক্ষণিক|85|khonik
+দীর্ঘ|87|dirgho
+সংক্ষিপ্ত|86|songkhipto
+বৃহৎ|86|brihot
+ক্ষুদ্র|86|khudro
+সূক্ষ্ম|86|shukkho
+স্থূল|84|sthul
+উচ্চ|87|uccho
+নিম্ন|86|nimno
+গভীর|87|govir
+অগভীর|84|ogovir
+প্রশস্ত|85|proshosto
+সংকীর্ণ|84|songkirno
+মসৃণ|85|mosrin
+অমসৃণ|84|omosrin
+উজ্জ্বল|88|ujjol
+অনুজ্জ্বল|84|onujjol
+স্বপ্নময়|84|shopnomoy
+মধুর|88|modhur
+তিক্ত|85|tikto
+কোমলতা|84|komolota
+দৃঢ়তা|85|drirhota
+স্থিরতা|85|sthirota
+গতিশীল|86|gotishil
+সচল|86|sochol
+অচল|85|ochol
+সক্রিয়|87|sokriyo
+নিষ্ক্রিয়|85|nishkriyo
+উপকারী|87|upokari
+ক্ষতিকর|87|khotikor
+লাভজনক|86|lavjonok
+লোকসানি|84|loksani
+ফলপ্রসূ|85|foloprosu
+নিরর্থক|85|nirorthok
+অর্থবহ|86|orthoboho
+তাৎপর্যপূর্ণ|84|tatporjopurno
+প্রাসঙ্গিক|86|prasongik
+অপ্রাসঙ্গিক|84|oprasongik
+সঙ্গতিপূর্ণ|84|songotipurno
+সামঞ্জস্যপূর্ণ|84|samonjossopurno
+বৈচিত্র্যময়|85|boichittromoy
+বৈষম্য|85|boishommo
+সমতা|86|somota
+ঐক্য|86|oikko
+বিভেদ|85|bived
+সম্প্রীতি|86|sompriti
+ভ্রাতৃত্ব|85|vratritto
+সহাবস্থান|84|sohabosthan
+সংগ্রাম|87|songram
+আন্দোলন|87|andolon
+বিপ্লব|86|biplob
+শান্তিপূর্ণ|86|shantipurno
+সহিংস|85|sohingso
+নিরীহ|86|niriho
+অসহায়|88|osohay
+সচ্ছল|85|socchol
+দরিদ্র|86|doridro
+ধনী|87|dhoni
+মধ্যবিত্ত|86|moddhobitto
+বিত্তবান|84|bittoban
+সর্বহারা|84|sorbohara
+মেহনতি|85|mehonoti
+শ্রমিক|87|shromik
+পেশাজীবী|85|peshajibi
+কর্মজীবী|86|kormojibi
+বেকার|87|bekar
+কর্মসংস্থান|85|kormosongsthan
+রোজগার|87|rojgar
+জীবিকা|86|jibika
+উপার্জন|87|uparjon
+ব্যবসাবাণিজ্য|84|bebsabanijjo
+শিল্পকারখানা|84|shilpokarkhana
+উৎপাদন|86|utpadon
+বিপণন|84|biponon
+রপ্তানি|86|roptani
+আমদানি|86|amdani
+বিনিয়োগকারী|84|biniyogkari
+অর্থনীতি|86|orthoniti
+বাজেট|87|budget
+ভ্যাট|86|vat
+মুদ্রাস্ফীতি|84|mudrasfiti
+প্রবৃদ্ধি|85|probriddhi
+উন্নতিসাধন|83|unnotisadhon
+অধঃপতন|84|odhopoton
+সংকট|87|songkot
+উত্তরণ|85|uttoron
+সফলতা অর্জন|83|sofolotaorjon
+ভবিষ্যদ্বাণী|84|vobishotbani
+পূর্বাভাস|85|purvabhas
+সতর্কতা|87|sotorkota
+সচেতনতা|87|sochetonota
+সাবধানতা|86|sabdhanota
+অবহেলা|86|obohela
+অমনোযোগী|84|omonojogi
+মনোযোগী|87|monojogi
+আন্তরিকতা|86|antorikota
+নিষ্ঠা|86|nishtha
+একাগ্রতা|85|ekagroto
+উদ্যম|85|uddom
+উৎসাহ|87|utsaho
+অনুপ্রেরণা|87|onuprerona
+প্রেরণা|87|prerona
+দৃষ্টান্ত|85|drishtanto
+উদাহরণ|88|udahoron
+তুলনা|87|tulona
+পার্থক্য|88|parthokko
+মিল|88|mil
+অমিল|86|omil
+সাদৃশ্য|84|sadrisho
+বৈসাদৃশ্য|84|boisadrisho
+সংগ্রহ|86|songroho
+বিতরণ|86|bitoron
+বণ্টন|85|bonton
+সঞ্চালন|84|sonchalon
+নিয়ন্ত্রণ|87|niyontron
+পরিচালনা|86|porichalona
+তত্ত্বাবধান|84|tottabodhan
+নির্দেশ|87|nirdesh
+আদেশ|87|adesh
+নিষেধ|87|nishedh
+বাধ্যতামূলক|85|badhyotamulok
+ঐচ্ছিক|84|oicchik
+স্বাধীনভাবে|85|sadhinbhabe
+স্বেচ্ছায়|85|swecchay
+জোরপূর্বক|84|jorpurbok
+অনিচ্ছাকৃত|84|onicchakrito
+ইচ্ছাকৃত|85|icchakrito
+সচেতনভাবে|84|sochetonvabe
+অজান্তে|86|ojante
+ভুলবশত|85|vulboshoto
+সৌভাগ্যবশত|85|souvaggoboshoto
+দুর্ভাগ্যবশত|86|durvaggoboshoto
+অপ্রত্যাশিত|85|oprottashito
+প্রত্যাশিত|86|prottashito
+কাঙ্ক্ষিত|85|kangkhito
+অনাকাঙ্ক্ষিত|84|onakangkhito
+সুন্দরতম|84|sundortomo
+শ্রেষ্ঠ|87|shreshtho
+নিকৃষ্ট|84|nikrishto
+উত্তম|87|uttom
+মধ্যম|86|moddhom
+অধম|84|odhom
+পবিত্র|88|pobitro
+অপবিত্র|84|opobitro
+শুদ্ধ|87|shuddho
+অশুদ্ধ|85|oshuddho
+সঠিক|91|sothik,shotik
+বেঠিক|86|bethik
+যথার্থ|86|jothartho
+অযথার্থ|84|ojothartho
+ন্যায়সঙ্গত|84|nyaysongoto
+অন্যায়|87|onnay
+অবিচার|85|obichar
+সুব্যবস্থা|84|subebostha
+অব্যবস্থাপনা|84|obebosthapona
+শৃঙ্খলা|87|sringkhola
+বিশৃঙ্খলা|85|bisringkhola
+সৌন্দর্য|88|soundorjo
+মাধুর্য|85|madhurjo
+লালিত্য|83|lalitto
+গাম্ভীর্য|84|gambhirjo
+বীরত্ব|85|biritto
+মহত্ত্ব|85|mohotto
+মানবতা|87|manobota
+সহমর্মী|84|sohomormi
+উদার|87|udar
+সংকীর্ণমনা|83|songkirnomona
+কৃপণ|85|kripon
+দানশীল|85|danshil
+পরোপকারী|86|poropokari
+স্বার্থপর|86|swarthopor
+বিশ্বস্ততা|85|bishwostota
+প্রতারণা|86|protarona
+বিশ্বাসঘাতক|84|bishwasghatok
+সত্যনিষ্ঠ|84|sottonishtho
+নীতিবান|84|nitiban
+আদর্শবান|84|adorshoban
+আদর্শ|87|adorsho
+লক্ষ্যবস্তু|84|lokkhobostu
+সতর্ক|88|sotorko
+সচেতন|88|socheton
+অসচেতন|84|osocheton
+উপলব্ধি|86|upolobdhi
+অনুভূতি|88|onuvuti
+অনুভব|87|onuvob
+আবেগ|88|abeg
+বিবেচনা|87|bibechona
+বিবেক|87|bibek
+যুক্তি|87|jukti
+তর্ক|86|torko
+বিতর্ক|85|bitorko
+সমঝোতা|86|somjhota
+মীমাংসা|85|mimangsa
+বিরোধ|86|birodh
+সংঘাত|85|songhat
+সংঘর্ষ|85|songhorsho
+যুদ্ধ|87|juddho
+শান্তিচুক্তি|84|shantichukti
+সহযোগী|86|sohojogi
+প্রতিদ্বন্দ্বী|85|protidwondi
+প্রতিপক্ষ|85|protipokkho
+মিত্র|86|mitro
+শত্রু|87|shotru
+বিপদ|89|bipod
+আপদ|86|apod
+সঙ্কটময়|84|songkotmoy
+দুর্ঘটনা|87|durghotona
+বিপজ্জনক|86|bipojjonok
+ঝুঁকি|87|jhuki
+ঝুঁকিপূর্ণ|85|jhukipurno
+নিরাপদ|86|nirapod
+সুরক্ষিত|87|surokkhito
+অসুরক্ষিত|84|osurokkhito
+রক্ষণাবেক্ষণ|84|rokkhonabekkhon
+মেরামত|86|meramot
+নির্মাণ|87|nirman
+প্রতিষ্ঠা|86|protishtha
+ধ্বংস|86|dhongsho
+ক্ষয়ক্ষতি|85|khoykhoti
+পুনর্গঠন|84|punorgothon
+সংস্কার|86|songskar
+উন্নতি|87|unnoti
+সমৃদ্ধি|86|somriddhi
+কল্যাণ|87|kollan
+মঙ্গল|87|mongol
+অমঙ্গল|84|omongol
+আশীর্বাদ|86|ashirbad
+শুভাকাঙ্ক্ষী|85|shuvakangkhi
+দোয়াকরি|84|doakori
+ভালোথাকবেন|84|valothakben
+কেমনচলছে|84|kemoncholche
+সবভালো|84|sobvalo
+আমাকেজানাও|84|amakejanao
+জানাবে|89|janabe
+বলেদিও|84|boledio
+করেদিও|84|koredio
+দেখেদিও|84|dekhedio
+পাঠিয়েদিও|84|pathiyedio
+জানিয়ো|87|janiyo
+আসিও|85|asio
+যেও|87|jeo
+খাইও|85|khaio
+পড়িও|85|porio
+লিখিও|84|likhio
+ভালোবাসা রইল|83|valobasharoilo
+অসংখ্য ধন্যবাদ|83|osongkhodhonnobad
+অনেক শুভেচ্ছা|83|onekshuvechha
+শুভকামনা রইল|83|shuvokamanaroilo
+কেমন যাচ্ছে|83|kemonjacche
+ভালোই চলছে|83|valoicholche
+এইতো চলছে|83|eitocholche
+এইতো|90|eito,eyto
+এইযে|89|eije
+ওইযে|86|oije
+সেইতো|87|seito
+তাইতো|90|taito
+সেটাই|90|setai,shetai
+এটাই|90|etai,eitai
+ওটাই|87|otai
+একটুখানি|86|ektukhani
+অনেকখানি|86|onekkhani
+কমবেশি|87|kombeshi
+টুকটাক|88|tuktak
+মাঝেমাঝে|89|majhemajhe
+সচরাচর|85|sochorachor
+সবসময়ই|86|sobsomoyi
+এখনকার|88|ekhonkar
+তখনকার|86|tokhonkar
+আজকালকার|86|ajkalkar
+আগামীতে|86|agamite
+ভবিষ্যতে|88|vobishote,bhobishote
+অতীতে|86|otite
+বর্তমানে|88|bortomane
+তাড়াতাড়িই|85|taratarii
+জলদি|89|joldi,zoldi
+শিগগির|87|shiggir,siggir
+এক্ষুনি|89|ekkhuni,ekhuni
+তক্ষুনি|87|tokkhuni
+যখনি|87|jokhoni
+এখনই|90|ekhoni
+তখনই|88|tokhoni
+তখনি|87|tokhoni
+কখনি|85|kokhoni
+আজই|89|aji,aaji
+কালই|88|kali
+এবারই|86|ebari
+আবারও|90|abaro,abarao
+আরও|92|aro,aaro
+বেশিই|87|beshi
+কমই|86|komi
+একটুই|86|ektui
+পুরোটাই|88|purotai
+সবটাই|88|sobtai
+অনেকটাই|89|onektai
+মোটামুটিই|85|motamutii
+আসলেই|90|asolei
+সত্যিই|90|sottii
+একদমই|89|ekdomi
+মোটেও|88|moteo
+কখনোই|89|kokhonoi
+কেউই|88|keui
+কিছুইনা|86|kichuina
+একটুও|88|ektuo
+আরো|91|aro
+নাকি|91|naki
+নয়তো|88|noyto
+নইলে|88|noile
+অথচ|88|othocho
+বরং|89|borong
+তবু|87|tobu
+তবুও|87|tobuo
+যাহোক|86|jahok
+যাইহোক|89|jaihok
+যাকগে|86|jakge
+থাকগে|86|thakge
+বাদ|90|bad,baad
+দাও|94|dao
+বাদ দাও|84|baddao
+চলে আসো|84|choleaso
+ভালো হয়ে|84|valohoye
+দেখা হবে|84|dekhahobe
+কথা হবে|84|kothahobe
+খুবই ভালো|84|khubivalo
+একদম পারফেক্ট|84|ekdomperfect
+পারফেক্ট|89|perfect
+নাইস|88|nice
+সুপার|88|super
+গ্রেট|88|great
+কুল|87|cool
+থ্যাংক|89|thank
+ইউ|88|you
+ব্রো|89|bro
+বস্|87|bos
+দোস্ত|89|dosto
+মামা|88|mama
+খালাতো|85|khalato
+মামাতো|85|mamato
+চাচাতো|85|chachato
+ফুফাতো|85|fufato
+বন্ধুবান্ধব|87|bondhubandhob
+পরিবারপরিজন|84|poribarporijon
+আত্মীয়স্বজন|86|attiyoswojon
+দেশেরবাড়ি|86|desherbari
+ঢাকায়|90|dhakay
+চট্টগ্রামে|85|chattograme
+সিলেটে|85|sylhete
+রাজশাহীতে|84|rajshahite
+খুলনায়|84|khulnay
+কক্সবাজারে|86|coxsbazare
+বাসে করে|84|basekore
+ট্রেনে করে|84|trenekore
+গাড়িতে করে|84|garitekore
+হাঁটতে হাঁটতে|84|hattehatte
+কথা বলতে|84|kothabolte
+গল্প করতে|84|golpokorte
+হাসতে হাসতে|84|hastehaste
+চিন্তা করতে|84|chintakorte
+অপেক্ষা করতে|84|opekkhakorte
+চেষ্টা করতে|84|chestakorte
+কাজ করতে|84|kajkorte
+পড়াশোনা করতে|84|porashonakorte
+সময় কাটাতে|84|somoykatate
+কাটাতে|87|katate
+কাটাচ্ছি|87|katacchi,katassi
+কাটছে|87|katche,katse
+কেমন কাটছে|83|kemonkatche
+ভালো কাটছে|83|valokatche
+ছুটির দিন|84|chutirdin
+সাপ্তাহিক|85|saptahik
+শুক্রবার|88|shukrobar,sukrobar
+শনিবার|88|shonibar,sonibar
+রবিবার|88|robibar
+সোমবার|88|sombar,shombar
+মঙ্গলবার|87|mongolbar
+বুধবার|87|budhbar
+বৃহস্পতিবার|87|brihospotibar
+জানুয়ারি|86|january
+ফেব্রুয়ারি|86|february
+মার্চ|86|march
+এপ্রিল|86|april
+মে|86|may
+জুন|86|june
+জুলাই|86|july
+আগস্ট|86|august
+সেপ্টেম্বর|86|september
+অক্টোবর|86|october
+নভেম্বর|86|november
+ডিসেম্বর|86|december
+বৈশাখ|86|boishakh
+জ্যৈষ্ঠ|83|joishtho
+আষাঢ়|84|asharh
+শ্রাবণ|85|shrabon
+ভাদ্র|84|vadro
+আশ্বিন|84|ashwin
+কার্তিক|84|kartik
+অগ্রহায়ণ|83|ogrohayon
+পৌষ|84|poush
+মাঘ|84|magh
+ফাল্গুন|85|falgun
+চৈত্র|84|choitro
+মুহূর্ত|88|muhurto
+সেকেন্ড|88|second
+মিনিটে|87|minite
+ঘণ্টায়|87|ghontay
+সপ্তাহে|86|soptaho
+মাসে|88|mase
+বছরে|88|bochore
+যুগে|84|juge
+শতাব্দী|84|shotabdi
+ভোর|88|vhor,bhor
+ভোরবেলা|86|vhorbela
+সকালবেলায়|84|sokalbelay
+বিকেলে|88|bikele
+মাগরিব|87|magrib
+ফজর|87|fojor
+যোহর|86|johor
+আসর|86|asor
+এশা|86|esha
+জুমা|88|juma,jumma
+জুম্মা|88|jumma
+মোবারক|91|mobarok
+তারাবি|86|tarabi
+ইফতার|89|iftar
+সেহরি|88|sehri
+ঈদুল|86|eidul
+ফিতর|86|fitr
+আজহা|86|azha
+কুরবানি|87|kurbani
+পাঞ্জাবি|88|panjabi
+শাড়ি|88|shari
+সালোয়ার|86|salwar
+কামিজ|86|kamiz
+ওড়না|86|orna
+টুপি|87|tupi
+তসবিহ|85|tosbih
+জায়নামাজ|85|jaynamaj
+মসজিদ|88|mosjid
+মাদ্রাসা|86|madrasa
+মন্দির|86|mondir
+গির্জা|84|girja
+প্যাগোডা|83|pagoda
+ধর্ম|87|dhormo
+মানবধর্ম|84|manobdhormo
+উৎসবমুখর|84|utsobmukhor
+আনন্দঘন|84|anondoghono
+শুভদিন|86|shuvodin
+শুভক্ষণ|84|shuvokkhon
+হ্যাপি|88|happy
+বার্থডে|88|birthday
+অ্যানিভার্সারি|85|anniversary
+কনগ্র্যাচুলেশনস|85|congratulations
+সরি ভাই|84|sorivai
+ঠিক আছে ভাই|84|thikasevai
+কি অবস্থা দোস্ত|83|kiobostadosto
+ভালো আছি দোস্ত|83|valoacidosto
+আসছি ভাই|84|aschivai
+যাচ্ছি ভাই|84|jacchivai
+খাচ্ছি ভাই|84|khacchivai
+করছি ভাই|84|korchivai
+বলছি ভাই|84|bolchivai
+দেখছি ভাই|84|dekhchivai
+বুঝছি ভাই|84|bujhchivai
+পাইছি ভাই|84|paisivai
+দিছি ভাই|84|disivai
+গেছি ভাই|84|gesivai
+হইছে ভাই|84|hoisevai
+লাগছে ভাই|84|lagsevai
+খাইছি ভাই|84|khaisivai
+হয়ে গেছে|84|hoyegeche
+চলে গেছে|84|cholegeche
+নিয়ে গেছে|84|niyegeche
+দিয়ে গেছে|84|diyegeche
+বলে গেছে|84|bolegeche
+করে গেছে|84|koregeche
+এসে গেছে|84|esegeche
+হয়ে আছে|84|hoyeache
+বসে আছে|84|boseache
+দাঁড়িয়ে আছে|84|dariyeache
+ঘুমিয়ে আছে|84|ghumiyeache
+পড়ে আছে|84|poreache
+লেগে আছে|84|legeache
+মিশে আছে|84|misheache
+রয়েছে|89|royeche
+থাকবেই|86|thakbei
+হবেই|89|hobei
+করবেই|86|korbei
+যাবেই|86|jabei
+আসবেই|86|asbei
+দিবেই|85|dibei
+পারবেই|87|parbei
+বুঝবেই|85|bujhbei
+জানবেই|85|janbei
+দেখবেই|85|dekhbei
+শুনবেই|85|shunbei
+খাবেই|85|khabei
+লাগবেই|87|lagbei
+চলবেই|86|cholbei
+মিলবেই|85|milbei
+হইছেই|84|hoisei
+গেছেই|84|gechei
+করতেছিই|84|kortesii
+বলতেছিই|84|boltesii
+ভাবতেছি|90|vabtesi,bhabtesi,vabtechi
+ভাবতেছো|88|vabteso,bhabteso,vabtecho
+খুঁজতেছি|88|khujtesi,khujtechi
+খুঁজতেছো|87|khujteso,khujtecho
+লিখতেছি|88|likhtesi,likhtechi
+পড়তেছি|89|portesi,portechi
+দেখতেছি|89|dekhtesi,dekhtechi
+শুনতেছি|88|shuntesi,shuntechi
+হাসতেছি|86|hastesi,hastechi
+কাঁদতেছি|85|kadtesi,kadtechi
+হাঁটতেছি|86|hattesi,hattechi
+বসতেছি|86|bostesi,bostechi
+উঠতেছি|86|uthtesi,uthtechi
+ঘুমাইতেছি|87|ghumaitesi,ghumaitechi
+পাঠাইতেছি|86|pathaitesi,pathaitechi
+আনতেছি|87|antesi,antechi
+নিতেছি|88|nitesi,nitechi
+দিতেছি|89|ditesi,ditechi
+পাইতেছি|87|paitesi,paitechi
+খেলাইতেছি|84|khelaitesi
+ঘুরতেছি|88|ghurtesi,ghurtechi
+ঘুরতে|89|ghurte
+ঘুরবো|87|ghurbo
+ঘুরবা|87|ghurba
+আসবা নাকি|84|asbanaki
+যাবা নাকি|84|jabanaki
+খাবা নাকি|84|khabanaki
+করবা নাকি|84|korbanaki
+দিবা নাকি|84|dibanaki
+নিবা নাকি|84|nibanaki
+পারবা নাকি|84|parbanaki
+দেখবা নাকি|84|dekhbanaki
+শুনবা নাকি|84|shunbanaki
+বলবা নাকি|84|bolbanaki
+থাকবা নাকি|84|thakbanaki
+হবা নাকি|84|hobanaki
+কিনবো|88|kinbo
+কিনবা|87|kinba
+কিনেছি|88|kinechi,kinesi,kinsi
+কিনছি|88|kinchi,kinsi
+কিনতে|88|kinte
+বেচবো|85|bechbo
+বিক্রি|87|bikri
+ভাঙা|86|vanga,bhanga
+ভাঙছে|85|vangche,vangse
+পড়েছে|88|poreche,porese
+হারায়ে|85|haraye
+হারিয়েছি|87|hariyechi,hariyesi
+হারিয়ে|88|hariye
+খুঁজে পেয়েছি|84|khujepeyechi
+পেয়ে গেছি|84|peyegechi
+ভুলে গেছি|84|vulegechi
+চলে এসেছি|84|choleesechi
+ফিরে এসেছি|84|fireesechi
+পৌঁছে গেছি|84|pouchegechi
+রেডি হয়ে|84|redihoye
+তৈরি হয়ে|84|toirihoye
+ভালো থাকিস|84|valothakis
+সাবধানে থাকিস|84|sabdhanethakis
+তাড়াতাড়ি আয়|84|taratariay
+কোথায় তুই|84|kothaytui
+কই তুই|84|koitui
+কেমন আছিস|84|kemonacis
+ভালো আছি রে|84|valoacire
+রে|90|re,rey
+তোরে|87|tore
+মোরে|85|more
+ওরে|88|ore
+আরে|91|are,aare,arey
+বাহ|89|bah,wah
+ইশ|86|ish
+আহা|87|aha
+ওহ|89|oh
+হায়|88|hay
+উফ|87|uf,uff
+ধুর|87|dhur
+শাবাশ|86|shabash
+অবশেষে|85|obosheshe
+এবার|90|ebar
+আবার|93|abar
+বারবার|89|barbar
+প্রায়ই|88|prayi
+মাঝে মাঝেই|85|majhemajhei
+একটু পরপর|84|ektuporpor
+সবসময়ই|86|sobsomoyi
+এখনও|89|ekhono
+তখনও|86|tokhono
+আজও|88|ajo
+কালও|87|kalo
+সেদিনও|85|sedino
+অন্যান্যদের|84|onnannoder
+সকলের|87|sokoler
+সবারই|87|sobari
+আমারই|88|amari
+তোমারই|87|tomari
+আপনারই|86|apnari
+আমাদেরই|86|amaderi
+তোমাদেরই|85|tomaderi
+তারই|86|tari
+নিজেরই|87|nijeri
+কোনোটাই|86|konotai
+কোনোভাবেই|86|konovabei
+কিছুতেই|88|kichutei
+কখনোই|89|kokhonoi
+কারোরই|84|karori
+একজন|89|ekjon
+দুজন|88|dujon
+তিনজন|86|tinjon
+চারজন|85|charjon
+পাঁচজন|85|pachjon
+অনেকজন|86|onekjon
+সবাই মিলে|84|sobaimile
+মিলে|89|mile
+মিশে|87|mishe
+হাতাহাতি|84|hatahati
+পাশাপাশি|87|pashapashi
+মুখোমুখি|86|mukhomukhi
+আড়াল|85|aral
+প্রকাশ|87|prokash
+উপস্থিতি|86|uposthiti
+অনুপস্থিতি|84|onuposthiti
+অংশ|87|ongsho
+ভাগ|88|vag,bhag
+পুরোটা|88|purota
+অর্ধেকটা|85|ordhekta
+বাকিটা|87|bakita
+শেষটা|86|sheshta
+শুরুটা|87|shuruta
+মাঝখান|85|majhkhan
+প্রান্ত|85|pranto
+কিনারা|85|kinara
+সীমানা|86|simana
+অভ্যন্তর|84|ovvontor
+বাহির|85|bahir
+আগামীতে|86|agamite
+ভবিষ্যৎকাল|83|vobishotkal
+বর্তমানকাল|83|bortomankal
+অতীতকাল|83|otitkal
+ইতিহাসে|85|itihase
+সাহিত্যে|84|sahitte
+সমাজে|86|somaje
+জীবনে|89|jibone
+পৃথিবীতে|87|prithibite
+আকাশে|87|akashe
+বাতাসে|86|batashe
+পানিতে|88|panite
+মাটিতে|87|matite
+আগুনে|86|agune
+আলোয়|86|aloy
+অন্ধকারে|86|ondhokare
+রোদে|86|rode
+বৃষ্টিতে|87|brishtite
+শীতে|86|shite
+গরমে|88|gorome
+বসন্তে|85|bosonte
+বর্ষায়|85|borshay
+শরতে|84|shorote
+হেমন্তে|84|hemonte
+গ্রীষ্মে|84|grishme
+খরায়|84|khoray
+বন্যায়|85|bonnay
+ঝড়ে|85|jhore
+ভূমিকম্প|85|vumikompo
+সুনামি|84|sunami
+দুর্যোগ|85|durjog
+ত্রাণ|85|tran
+সহায়তা|88|sohayota
+ভালোবাসি অনেক|83|valobashionek
+অনেক ভালোবাসা|83|onekvalobasha
+ভালো থেকো সবসময়|82|valothekoshobsomoy
+দেখা হবে শীঘ্রই|82|dekhahobesigroi
+শীঘ্রই|87|shighroi,sigroi
+দ্রুতই|85|drutoi
+খুব তাড়াতাড়ি|83|khubtaratari
+এখন আসি|83|ekhonasi
+পরে কথা হবে|83|porekothahobe
+পরে দেখা হবে|83|poredekhahobe
+ব্যস্ত আছি|83|byastoaci
+ব্যস্ত আছি এখন|83|byastoaciekhon
+ফ্রি হয়ে|83|frihoye
+কল দিবো|83|koldibo
+মেসেজ দিও|83|mesejdio
+রিপ্লাই|89|reply,riplai
+রিপ্লাই দিও|83|riplaidio
+চেক করে|83|checkkore
+জানাবো তোমায়|83|janabotomay
+সমস্যা নাই|84|somossanai
+কোনো ব্যাপার না|83|konobeparna
+একদম সহজ|83|ekdomsohoj
+একদম সত্যি|83|ekdomsotti
+ভালো আইডিয়া|83|valoidea
+দারুণ কথা|83|darunkotha
+ঠিকই বলেছো|83|thikibolecho
+আশা করি|83|ashakori
+আশা করছি|83|ashakorchi
+দোয়া করি|83|doakori
+ভালো থাকবেন|83|valothakben
+কেমন আছেন ভাই|83|kemonachenvai
+ভালো আছি ভাই|83|valoacivai
+অবস্থা খারাপ|83|obosthakharap
+অবস্থা ভালো|83|obosthavalo
+কি হয়েছে|84|kihoyeche
+কিছু হয়নি|84|kichuhoyni
+সবাই ভালো আছে|83|sobaivaloace
+বাসার সবাই কেমন|83|basarsobaikemon
+আম্মু আব্বু কেমন|83|ammuabbukemon
+শরীর এখন কেমন|83|shorirekhonkemon
+এখন অনেক ভালো|83|ekhononekvalo
+খুব ভালো লাগছে|83|khubvalolagche
+অনেক খুশি হলাম|83|onekkhushiholam
+শুনে ভালো লাগলো|83|shunevalolaglo
+দেখে ভালো লাগলো|83|dekhevalolaglo
+ভালো লাগলো|84|valolaglo
+খুব ভালো হয়েছে|83|khubvalohoyeche
+সুন্দর হয়েছে|84|sundorhoyeche
+চমৎকার হয়েছে|83|chomotkarhoyeche
+সাবাস|86|sabas
+অভিনন্দন তোমায়|83|ovinondontomay
+শুভ কামনা|84|shuvokamona
+ভালো থাকিস বন্ধু|83|valothakisbondhu
+দেখা করবো|83|dekhakorbo
+কখন দেখা হবে|83|kokhondekhahobe
+কোথায় দেখা হবে|83|kothaydekhahobe
+বিকেলে আসো|83|bikeleaso
+সকালে আসো|83|sokaleaso
+সন্ধ্যায় আসো|83|sondhayaso
+বাসায় আসো|83|basayaso
+অফিসে আসো|83|ofiseaso
+আমার সাথে|84|amarsathe
+তোমার সাথে|84|tomarsathe
+সবার সাথে|84|sobarsathe
+আমার জন্য|84|amarjonno
+তোমার জন্য|84|tomarjonno
+সবার জন্য|84|sobarjonno
+আমার কথা|84|amarkotha
+তোমার কথা|84|tomarkotha
+সব কথা|84|sobkotha
+সত্যি কথা|84|sottikotha
+ভালো কথা|84|valokotha
+আসল কথা|84|asolkotha
+বাজে কথা|84|bajekotha
+মজার কথা|84|mojarkotha
+দরকারি কথা|84|dorkarikotha
+গুরুত্বপূর্ণ কথা|83|guruttopurnokotha
+শেষ কথা|84|sheshkotha
+প্রথম কথা|84|prothomkotha
+একটা কথা বলি|83|ektakothaboli
+মন দিয়ে|84|mondiye
+ভালো করে|84|valokore
+ঠিক করে|84|thikkore
+আস্তে করে|84|astekore
+তাড়াতাড়ি করে|83|taratarikore
+যত তাড়াতাড়ি সম্ভব|83|jototaratari
+যত দ্রুত সম্ভব|83|jotodrutoshombhob
+অবশ্যই যাবো|83|obosshoijabo
+অবশ্যই আসবো|83|obosshoiasbo
+অবশ্যই করবো|83|obosshoikorbo
+অবশ্যই বলবো|83|obosshoibolbo
+পারলে আসো|83|parleaso
+পারলে দিও|83|parledio
+পারলে জানাও|83|parlejanao
+সময় পেলে|84|somoypele
+ফ্রি হলে|84|frihole
+বাসায় গেলে|84|basaygele
+অফিসে গেলে|84|ofisegele
+বাড়ি গেলে|84|barigele
+ভালো হলে|84|valohole
+ঠিক হলে|84|thikhole
+দরকার হলে|84|dorkarhole
+সমস্যা হলে|84|somossahole
+সুযোগ পেলে|84|sujogpele
+মন চাইলে|84|monchaile
+খুশি হলে|84|khushihole
+রাগ হলে|84|raghole
+কষ্ট হলে|84|koshtohole
+মনোযোগ দাও|83|monojogdao
+সময় দাও|84|somoydao
+সাড়া দাও|84|saradao
+উত্তর দাও|84|uttordao
+জবাব দাও|84|jobabdao
+হিসাব দাও|84|hisabdao
+টাকা দাও|84|takadao
+ছবি দাও|84|chobidao
+নম্বর দাও|84|nombordao
+ঠিকানা দাও|84|thikanadao
+লিংক দাও|84|linkdao
+মেসেজ দাও|84|mesejdao
+কল দাও|84|koldao
+সম্মতি দাও|83|sommotidao
+অনুমতি দাও|83|onumotidao
+সাহায্য চাই|83|sahajjochai
+দোয়া চাই|84|doachai
+মাফ চাই|84|mafchai
+ক্ষমা চাই|84|khomachai
+সমর্থন চাই|83|somorthonchai
+ভালোবাসা চাই|83|valobashachai
+শান্তি চাই|83|shantichai
+নতুন কিছু|84|notunkichu
+ভালো কিছু|84|valokichu
+অন্য কিছু|84|onnokichu
+আর কিছু না|83|arkichuna
+সব কিছু ঠিক|83|sobkichuthik
+কোনো কিছু না|83|konokichuna
+কী যে করি|83|kijekori
+কী আর করা|83|kiarkora
+আর কী খবর|83|arkikhobor
+আর কী অবস্থা|83|arkiobosta
+সব খবর ভালো|83|sobkhoborvalo
+বাড়ির খবর কী|83|barirkhoborki
+অফিসের খবর কী|83|ofiserkhoborki
+দেশের খবর কী|83|desherkhoborki
+কাজের খবর কী|83|kajerkhoborki
+পড়াশোনার খবর কী|83|porashonarkhoborki
+নতুন খবর কী|83|notunkhoborki
+চলছে ভালোই|83|cholchevaloi
+মন্দ না|84|mondona
+মন্দ|86|mondo
+খারাপ না|84|kharapna
+একদম খারাপ|83|ekdomkharap
+বেশি খারাপ|83|beshikharap
+খুবই সুন্দর|84|khubisundor
+অনেক সুন্দর|84|oneksundor
+অত্যন্ত|86|ottonto
+চরম|88|chorom
+অস্থির|88|osthir
+ফাঁটাফাটি|87|fatafati
+ব্যাপক|87|byapok
+ভয়ংকর|86|voyonkor
+মারাত্মক|87|marattok
+অবাক করা|83|obakkora
+দুর্দান্ত হয়েছে|83|durdantohoyeche
+অসাধারণ হয়েছে|83|osadharonhoyeche
+দারুণ লাগছে|83|darunlagche
+মজা লাগছে|84|mojalagche
+খুব মজা|84|khubmoja
+ভীষণ|88|vhishon,bhishon
+এতটা|87|etota
+কতটা|87|kotota
+অতটা|85|otota
+যতটা|86|jotota
+ততটা|85|totota
+খানিকটা|85|khanikta
+পুরোপুরিভাবে|83|puropurivabe
+মোটামুটি ভালো|83|motamutivalo
+আংশিকভাবে|84|angshikvabe
+সম্পূর্ণভাবে|84|sompurnovabe
+অবশ্যই জানাবো|83|obosshoijanabo
+অবশ্যই দেখবো|83|obosshoidekhbo
+চেষ্টা করবো|84|chestakorbo
+দেখবো অবশ্যই|83|dekhboobosshoi
+মনে রাখবো|84|monerakhbo
+ভুলে যেও না|83|vulejeona
+মনে রেখো|84|monerekho
+কথা দিলাম|84|kothadilam
+কথা রাখবো|84|kotharakhbo
+সময়মতো|88|somoymoto
+সময়ে|88|somoye
+অসময়ে|85|osomoye
+ভালো থাকি|83|valothaki
+একসাথে থাকবো|83|eksathethakbo
+পাশে থাকবো|84|pashethakbo
+পাশে আছি|84|pasheaci
+সবসময় আছি|83|sobsomoyaci
+সবাই আছি|84|sobaitai
+চিন্তা নাই|84|chintanai
+টেনশন|89|tension,tenshon
+টেনশন করো না|83|tensionkorona
+প্যারা|87|pyara,para
+প্যারা নাই|84|paranai
+চিল|88|chill,chil
+বিন্দাস|87|bindas
+মাস্তি|86|masti
+ঘোরাফেরা|86|ghorafera
+আড্ডাবাজি|85|addabaji
+চা আড্ডা|83|chaadda
+কফি শপ|84|coffeeshop
+রেস্টুরেন্টে|86|resturente
+ফাস্টফুড|86|fastfood
+স্ট্রিটফুড|85|streetfood
+ফুচকা খাবো|83|fuchkakhabo
+চা খাবো|84|chakhabo
+বিরিয়ানি খাবো|83|biriyanikhabo
+ভাত খাবো|84|vatkhabo
+পানি খাবো|84|panikhabo
+কফি খাবো|84|kofikhabo
+বৃষ্টি পড়ছে|84|brishtiporche
+বৃষ্টি হচ্ছে|84|brishtihocche
+খুব গরম|84|khubgorom
+খুব ঠান্ডা|84|khubthanda
+অনেক শীত|84|onekshit
+আজকে রোদ|83|ajkerod
+আকাশ মেঘলা|83|akashmeghla
+বাতাস বইছে|83|batasboiche
+ওয়েদার|87|weather,oyedar
+রোমান্টিক|86|romantic
+সুন্দর আবহাওয়া|83|sundorabohawa
+আজকের দিন|83|ajkerdin
+শুভ সকাল|84|shuvosokal
+শুভ বিকাল|84|shuvobikal
+শুভ সন্ধ্যা|84|shuvosondha
+শুভ রাত্রি|84|shuvoratri
+শুভ বিবাহ|83|shuvobibaho
+শুভ নববর্ষ|84|shuvonoboborsho
+ঈদ মোবারক|86|eidmobarok
+রমজান মোবারক|84|romjanmobarok
+জুম্মা মোবারক|85|jummamobarok
+ভালো থেকো বন্ধু|83|valothekobondhu
+ভালো থাকবেন সবাই|82|valothakbensobai
+সবার জন্য দোয়া|82|sobarjonnodoa
+আমার জন্য দোয়া|82|amarjonnodoa
+আল্লাহ ভরসা|84|allahvorosa
+ভরসা|88|vorosa,bhorosha
+তাকদির|85|takdir
+দয়া করে|84|doyakore
+অনুগ্রহ করে|83|onugrohokore
+মাফ করবেন|84|mafkorben
+ক্ষমা করবেন|84|khomakorben
+সরি বলছি|84|soribolchi
+ভুল হয়েছে|84|vulhoyeche
+আমার ভুল|84|amarvul
+আর হবে না|84|arhobena
+একবার মাফ|83|ekbarmaf
+ভালোবাসি মা|84|valobashima
+ভালোবাসি বাবা|84|valobashibaba
+আম্মু ডাকে|83|ammudake
+আব্বু ডাকে|83|abbudake
+বাসায় যাচ্ছি|84|basayjacchi
+বাড়ি যাচ্ছি এখন|83|barijacchiekhon
+অফিস থেকে বের|83|ofisthekeber
+জ্যামে আটকে|84|jameatke
+আটকে|87|atke
+গেছি জ্যামে|83|gesijame
+পৌঁছাতে দেরি|83|pouchatederi
+আর একটু|84|arektu
+পাঁচ মিনিট|84|pachminit
+দশ মিনিট|84|doshminit
+আধা ঘণ্টা|84|adhaghonta
+এক ঘণ্টা|84|ekghonta
+আসছি ভাইয়া|84|aschivaiya
+যাচ্ছি আপু|84|jacchiapu
+কেমন আছো আপু|83|kemonacoapu
+কেমন আছেন ভাইয়া|83|kemonachenvaiya
+ভালো আছি আপু|83|valoaciapu
+অবস্থা ভালো না|83|obosthavalona
+শরীরটা ভালো না|83|shorirtavalona
+মনটা ভালো না|83|montavalona
+সময়টা ভালো না|83|somoytavalona
+কিছু ভালো লাগছে না|82|kichuvalolagchena
+কেন ভালো লাগছে না|82|kenovalolagchena
+ঘুম আসছে না|83|ghumaschena
+ভালো লাগতেছে না|83|valolagtesena
+অনেক কাজ আছে|83|onekkajace
+সময় পাচ্ছি না|83|somoypacchina
+কথা বলতে পারছি না|82|kothabolteparchina
+বুঝতে পারতেছি না|83|bujhtepartesina
+মনে করতে পারছি না|82|monekorteprcina
+চিনতে পারছি না|83|chinteparchina
+খুঁজে পাচ্ছি না|83|khujepacchina
+দেখতে পাচ্ছি না|83|dekhtepacchina
+শুনতে পাচ্ছি না|83|shuntepacchina
+আসতে পারছি না|83|asteparchina
+যেতে পারছি না|83|jeteparchina
+করতে পারছি না|83|korteparchina
+থাকতে পারছি না|83|thakteparchina
+হতে পারছে না|83|hoteparchena
+বলতে পারছি না|83|bolteparchina
+লিখতে পারছি না|83|likhteparchina
+পড়তে পারছি না|83|porteparchina
+খেতে পারছি না|83|kheteparchina
+ঘুমাতে পারছি না|83|ghumateparchina
+বিশ্বাস হচ্ছে না|83|bishwashocchena
+মনে হচ্ছে না|83|monehocchena
+লাগছে না|84|lagchena
+হচ্ছে না|84|hocchena
+চলছে না|84|cholchena
+মিলছে না|84|milchena
+আসছে না|84|aschena
+যাচ্ছে না|84|jacchena
+খুলছে না|84|khulchena
+লোড হচ্ছে না|83|loadhocchena
+নেট নাই|84|netnai
+নেট স্লো|84|netslo
+চার্জ নাই|84|chargenai
+কারেন্ট নাই|84|currentnai
+পানি নাই|84|paninai
+গ্যাস নাই|84|gasnai
+টাকা নাই|84|takanai
+সময় নাই|84|somoynai
+কথা নাই|84|kothanai
+উপায় নাই|84|upaynai
+চিন্তা নাই|84|chintanai
+দরকার নাই|84|dorkarnai
+প্রয়োজন নাই|84|proyojonnai
+কোনো আপত্তি নাই|83|konoapottinai
+আপত্তি|86|apotti
+কোনো সন্দেহ নাই|83|konosondehonai
+সব ঠিক আছে|84|sobthikace
+সবকিছু ঠিক আছে|83|sobkichuthikace
+অবশ্যই ঠিক আছে|83|obosshoithikace
+কোনো চিন্তা করো না|83|konochintakorona
+আমি আছি তো|83|amiacito
+আমরা আছি তো|83|amraacito
+পাশে আছি ভাই|83|pasheacivai
+সাথে আছি বন্ধু|83|satheacibondhu
+ভালো থাকো ভাই|83|valothakovai
+আল্লাহ হাফেজ ভাই|83|allahhafezvai
+আসসালামু আলাইকুম ভাই|83|assalamualaikumvai
+ওয়ালাইকুম আসসালাম ভাই|82|walaikumassalamvai
+ধন্যবাদ ভাইয়া|84|dhonnobadvaiya
+অনেক ধন্যবাদ|85|onekdhonnobad
+অনেক ভালোবাসা|84|onekvalobasha
+খুব খুশি হলাম|84|khubkhushiholam
+অনেক ভালো লাগলো|83|onekvalolaglo
+তাহলে আজকে আসি|82|taholeajkeasi
+পরে কথা বলবো|83|porekothabolbo
+রাতে কথা হবে|83|ratekothahobe
+সকালে কথা হবে|83|sokalekothahobe
+বিকেলে দেখা হবে|83|bikeledekhahobe
+সন্ধ্যায় দেখা হবে|83|sondhaydekhahobe
+কালকে দেখা হবে|83|kalkedekhahobe
+ইনশাআল্লাহ দেখা হবে|83|inshallahdekhahobe
+ইনশাআল্লাহ কথা হবে|83|inshallahkothahobe
+ভালোভাবে যেও|83|valovabejeo
+সাবধানে যেও|84|sabdhanejeo
+সাবধানে এসো|84|sabdhaneeso
+পৌঁছে মেসেজ দিও|83|pouchemesejdio
+পৌঁছে কল দিও|83|pouchekoldio
+বাসায় পৌঁছে|84|basaypouche
+অফিসে পৌঁছে|84|ofisepouche
+দোয়া রাখবেন|84|doarakhben
+ভালো থাকবেন আপু|83|valothakbenapu
+আবার কথা হবে|83|abarkothahobe
+খুশি থেকো|84|khushitheko
+হাসিখুশি|87|hasikhushi
+সুস্থ থেকো|84|susthotheko
+নিরাপদে থেকো|83|nirapodetheko
+শুভকামনা রইলো|83|shuvokamanaroilo
+সবাই ভালো থেকো|83|sobaivalotheko
+বাংলাদেশ জিন্দাবাদ|83|bangladeshjindabad
+বাংলা আমার ভাষা|83|banglaamarbhasha
+মায়ের ভাষা|84|mayerbhasha
+ভালোবাসার বাংলাদেশ|83|valobasharbangladesh
+সবুজ বাংলা|84|sobujbangla
+সোনার বাংলা|85|sonarbangla
+জয় বাংলা|84|joybangla
+আমার সোনার বাংলা|83|amarsonarbangla
+নতুন বছর|84|notunbochor
+নতুন দিন|84|notundin
+নতুন স্বপ্ন|84|notunshopno
+নতুন আশা|84|notunasha
+নতুন শুরু|84|notunshuru
+পুরনো স্মৃতি|84|puronosmriti
+মিষ্টি স্মৃতি|84|mishtismriti
+ভালো সময়|84|valosomoy
+কঠিন সময়|84|kothinsomoy
+সুখের দিন|84|sukherdin
+হাসির কথা|84|hasirkotha
+মনের কথা|84|monerkotha
+মনের মানুষ|84|monermanush
+প্রাণের বন্ধু|84|pranerbondhu
+হৃদয়ের কথা|83|hridoyerkotha
+ভালোবাসার মানুষ|83|valobasharmanush
+আপন মানুষ|84|aponmanush
+প্রিয়জন|88|priyojon
+প্রিয় বন্ধু|84|priyobondhu
+প্রিয় মানুষ|84|priyomanush
+সহজ কথা|84|sohojkotha
+কাজের কথা|84|kajerkotha
+আসল ব্যাপার|84|asolbepar
+মূল কথা|84|mulkotha
+শেষ কথা|84|sheshkotha
+এক কথা|84|ekkotha
+দুই কথা|83|duikotha
+সারা জীবন|84|sarajibon
+পুরো জীবন|84|purojibon
+অনেক স্বপ্ন|84|onekshopno
+অনেক আশা|84|onekasha
+অনেক স্মৃতি|84|oneksmriti
+অনেক মজা|84|onekmoja
+অনেক আনন্দ|84|onekanondo
+অনেক শান্তি|84|onekshanti
+খুব শান্তি|84|khubshanti
+খুব আরাম|84|khubaram
+আরাম|88|aram
+শান্ত|87|shanto
+নিরিবিলি|86|niribili
+চুপচাপ|87|chupchap
+হালকা|87|halka
+মিষ্টি|89|mishti
+স্নিগ্ধ|85|snigdho
+নির্মল|85|nirmol
+স্বচ্ছ|86|swaccho
+শুভ্র|85|shuvro
+রঙিন|87|rongin
+বর্ণিল|85|bornil
+সোনালি|86|sonali
+রুপালি|85|rupali
+নীলাভ|84|nilav
+সবুজাভ|84|sobujav
+লালিমা|84|lalima
+আলোছায়া|84|alochaya
+গোধূলি|85|godhuli
+সন্ধ্যাতারা|84|sondhatara
+শুকতারা|84|shuktara
+ধ্রুবতারা|84|dhrubotara
+অরুণোদয়|83|orunodoy
+প্রভাত|86|provat
+নিশি|85|nishi
+রজনী|85|rojoni
+তিমির|84|timir
+বিভাবরী|83|bibhabori
+যামিনী|84|jamini
+কলতান|84|kolotan
+গুঞ্জন|85|gunjon
+ঝংকার|84|jhongkar
+স্পন্দন|85|spondon
+তরঙ্গ|85|torongo
+প্রবাহ|85|probaho
+স্রোত|85|srot
+মোহনা|85|mohona
+সাগর|87|sagor
+সৈকত|86|soikot
+বেলাভূমি|84|belavumi
+দ্বীপ|86|dwip
+উপকূল|85|upokul
+বনভূমি|84|bonovumi
+অরণ্য|85|oronno
+জঙ্গল|86|jongol
+ঝরনা|86|jhorna
+প্রপাত|84|propat
+উপত্যকা|84|upottoka
+গিরিপথ|84|giripoth
+শৃঙ্গ|84|sringo
+চূড়া|86|chura
+মালভূমি|84|malovumi
+দিগন্ত|86|digonto
+সীমান্ত|86|simanto
+প্রান্তর|85|prantor
+শস্য|85|shossho
+ফসল|86|fosol
+নবান্ন|85|nobanno
+কিশোর|86|kishor
+কিশোরী|85|kishori
+দুরন্ত|86|duronto
+চঞ্চল|86|chonchol
+মাতাল|85|matal
+পাগল|87|pagol
+দেওয়ানা|85|deowana
+মুগ্ধ|86|mugdho
+বিভোর|85|bivor
+তন্ময়|85|tonmoy
+উদাসীন|85|udasin
+নিরাশ|85|nirash
+হতাশ|87|hotash
+বিস্মিত|85|bismito
+আশাবাদী|86|ashabadi
+স্বপ্নদ্রষ্টা|84|shopnodroshta
+সাহসীকতা|83|sahosikota
+দৃঢ়সংকল্প|84|drirhosongkolpo
+অবিচল|84|obichol
+অদম্য|85|odommo
+অপরাজেয়|84|oporajeyo
+বিজয়ী|86|bijoyi
+চ্যাম্পিয়ন|86|champion
+শ্রেষ্ঠত্ব|84|shreshthotto
+উৎকর্ষ|84|utkorsho
+সতর্কীকরণ|83|sotorkikoron
+নির্দেশিকা|85|nirdeshika
+নীতিমালা|85|nitimala
+সংবিধান|85|songbidhan
+অধ্যাদেশ|83|odhyadesh
+পরিপত্র|84|poripotro
+প্রজ্ঞাপন|84|proggapon
+বিজ্ঞপ্তি|86|biggopti
+ঘোষণা|87|ghoshona
+বিবৃতি|85|bibriti
+সংবাদ|87|songbad
+প্রতিবেদন|86|protibedon
+সাক্ষাৎকার|86|sakkhatkar
+সম্পাদকীয়|84|sompadokiyo
+মতামত কলাম|82|motamotkolam
+জরিপ|85|jorip
+তথ্যচিত্র|84|totthochitro
+ডকুমেন্টারি|85|documentary
+অভিযাত্রা|84|ovijatra
+অন্বেষণ|84|onweshon
+আবিষ্কার|86|abishkar
+উদ্ভাবন|86|udvabon
+প্রয়োগ|86|proyog
+ব্যবহারিক|85|beboharik
+তাত্ত্বিক|84|tattik
+মৌলিক|86|moulik
+যৌগিক|84|jougik
+গাণিতিক|85|ganitik
+রাসায়নিক|85|rasayonik
+ভৌত|85|vouto
+জৈব|85|joibo
+প্রাকৃতিক|87|prakritik
+কৃত্রিম|86|kritrim
+ভার্চুয়াল|86|virtual
+ডিজিটাল|88|digital
+অ্যানালগ|84|analog
+বৈদ্যুতিক|86|boiddutik
+ইলেকট্রনিক|86|electronic
+যান্ত্রিক|85|jantrik
+স্বয়ংচালিত|84|swoyongchalito
+রোবোটিক্স|85|robotics
+মহাকাশযান|84|mohakashjan
+উপগ্রহ|85|upogroho
+স্যাটেলাইট|85|satellite
+ইন্টারনেটে|87|internete
+সামাজিক যোগাযোগ|83|samajikjogajog
+প্ল্যাটফর্মে|85|platforme
+ডিজিটাল বাংলাদেশ|83|digitalbangladesh
+স্মার্ট|87|smart
+স্মার্টফোন|87|smartphone
+ট্যাবলেট|85|tablet
+কম্পিউটারে|85|computere
+ল্যাপটপে|86|laptope
+কিবোর্ডে|86|kiborde
+সফটওয়্যারে|85|softwaree
+অ্যাপে|86|appe
+গেম|88|game
+গেমিং|86|gaming
+টুর্নামেন্ট|86|tournament
+চ্যাম্পিয়নশিপ|84|championship
+পদক|86|podok
+ট্রফি|86|trophy
+জয়লাভ|85|joylav
+গোল|87|goal
+সেঞ্চুরি|86|century
+উইকেট|86|wicket
+ওভার|86|over
+ম্যাচ|88|match
+সিরিজ|87|series
+বিশ্বকাপ|87|bishwokap
+অলিম্পিক|85|olympic
+এশিয়াড|84|asiad
+সাফ|85|saff
+বাংলাদেশ ক্রিকেট|83|bangladeshcricket
+টাইগার|87|tiger
+মাশরাফি|86|mashrafe
+সাকিব|87|sakib
+তামিম|86|tamim
+মুশফিক|86|mushfiq
+রিয়াদ|86|riyad
+মুস্তাফিজ|86|mustafiz
+তাসকিন|86|taskin
+লিটন|86|liton
+মিরাজ|86|miraz
+রবীন্দ্রনাথ|86|robindronath
+নজরুল|87|nozrul
+জসীমউদ্দীন|84|josimuddin
+জীবনানন্দ|85|jibonanondo
+হুমায়ূন|87|humayun
+মুহম্মদ|86|muhammad
+জাফর|86|jafar
+সত্যজিৎ|86|sottojit
+জহির|86|johir
+তানভীর|86|tanvir
+তারেক|86|tarek
+মাহমুদ|86|mahmud
+আহমেদ|87|ahmed
+রহমান|87|rahman
+ইসলাম|88|islam
+হোসেন|87|hosen,hossain
+খান|87|khan
+চৌধুরী|87|chowdhury
+সরকার|88|sorkar
+বিশ্বাস|89|bishwas
+মজুমদার|85|mojumdar
+তালুকদার|85|talukdar
+ভুঁইয়া|85|bhuiyan
+পাটোয়ারী|84|patwari
+মোল্লা|85|molla
+মিয়াজী|84|miyaji
+সিকদার|85|sikdar
+মণ্ডল|85|mondol
+দাস|86|das
+সেন|86|sen
+রায়|86|roy
+বসু|85|bosu
+ঘোষ|85|ghosh
+মুখার্জি|85|mukherjee
+চ্যাটার্জি|85|chatterjee
+ব্যানার্জি|85|banerjee
+ভট্টাচার্য|84|bhattacharjee
+চক্রবর্তী|85|chokroborti
+আকতার|86|aktar
+বেগম|87|begum
+খাতুন|86|khatun
+সুলতানা|86|sultana
+পারভীন|86|parvin
+জান্নাত|87|jannat
+ফাতিমা|87|fatima
+আয়েশা|87|ayesha
+মারিয়া|86|maria
+নুসরাত|86|nusrat
+তাসনিম|86|tasnim
+সানজিদা|86|sanjida
+ফারহানা|86|farhana
+সাদিয়া|87|sadia
+মীম|86|mim
+তানিয়া|86|tania
+সুমাইয়া|86|sumaiya
+রাইসা|86|raisa
+জারিফ|85|jarif
+আরিফ|86|arif
+শরিফ|86|shorif
+তানজিম|85|tanjim
+রাফি|86|rafi
+সাকিবুল|85|sakibul
+হাসিব|86|hasib
+রাকিব|87|rakib
+নাঈম|86|naim
+ফাহিম|87|fahim
+সিয়াম|86|siam
+সাজিদ|86|sajid
+মেহেদী|87|mehedi
+ইমরান|87|imran
+কামরুল|86|kamrul
+নজরুল|87|nazrul
+মাসুদ|86|masud
+রিপন|86|ripon
+সুমন|87|sumon
+লিমন|86|limon
+শিমুল|86|shimul
+মামুন|87|mamun
+রানা|87|rana
+রাজু|87|raju
+বাবু|87|babu
+সোহেল|87|sohel
+জুয়েল|87|jewel
+রাসেল|87|rasel
+বাপ্পি|86|bappi
+শান্ত|87|shanto
+হৃদয়|86|hridoy
+সাগর|87|sagor
+আকাশ|88|akash
+নদী|88|nodi
+বর্ষা|85|borsha
+মেঘনা|86|meghna
+পদ্মা|87|podma
+যমুনা|87|jomuna
+সুরমা|86|surma
+কর্ণফুলী|86|kornofuli
+তিস্তা|86|tista
+বুড়িগঙ্গা|86|burigonga
+শীতলক্ষ্যা|85|shitolokkha
+হালদা|85|halda
+সুন্দরবন|88|sundorbon
+সেন্টমার্টিন|87|saintmartin
+বান্দরবান|87|bandorban
+রাঙ্গামাটি|87|rangamati
+খাগড়াছড়ি|86|khagrachori
+সাজেক|87|sajek
+কুয়াকাটা|87|kuakata
+শ্রীমঙ্গল|87|sreemangal
+জাফলং|87|jaflong
+বিছানাকান্দি|85|bichanakandi
+রাতারগুল|86|ratargul
+টাঙ্গুয়ার|85|tanguar
+মহাস্থানগড়|85|mohasthangor
+পাহাড়পুর|85|paharpur
+লালবাগ|86|lalbagh
+আহসান|86|ahsan
+মঞ্জিল|86|monjil
+শহীদ|88|shohid
+মিনার|87|minar
+স্মৃতিসৌধ|86|smritisoudho
+সংসদ|87|songsod
+ভবন|85|vhobon
+সচিবালয়|85|sochibaloy
+হাইকোর্ট|86|highcourt
+সুপ্রিমকোর্ট|85|supremecourt
+বিশ্ববিদ্যালয়|87|bishwabidyaloy
+মেডিকেল|88|medical
+বুয়েট|87|buet
+ঢাবি|87|du,dhabi
+চবি|85|cu,chobi
+রাবি|85|ru,rabi
+জাবি|85|ju,jabi
+নর্থসাউথ|85|nsu
+ব্র্যাক|86|brac
+ড্যাফোডিল|85|daffodil
+জাতীয় বিশ্ববিদ্যালয়|83|nationaluniversity
+পলিটেকনিক|85|polytechnic
+কারিগরি|85|karigori
+মাদরাসা|85|madrasa
+কওমি|85|qawmi
+আলিয়া|85|alia
+এসএসসি|86|ssc
+এইচএসসি|86|hsc
+বিসিএস|87|bcs
+আইইএলটিএস|86|ielts
+স্কলারশিপ|86|scholarship
+ভিসা|87|visa
+পাসপোর্ট|88|passport
+এনআইডি|87|nid
+জন্মনিবন্ধন|86|jonmonibondhon
+পাসপোর্ট অফিস|83|passportoffice
+দূতাবাস|85|dutabas
+প্রবাসী|87|probasi
+সৌদি|87|saudi
+দুবাই|87|dubai
+কাতার|86|qatar
+কুয়েত|86|kuwait
+ওমান|86|oman
+মালয়েশিয়া|87|malaysia
+সিঙ্গাপুর|87|singapore
+আমেরিকা|88|america
+লন্ডন|87|london
+কানাডা|87|canada
+অস্ট্রেলিয়া|87|australia
+ইউরোপ|86|europe
+ভারত|88|bharot,india
+পাকিস্তান|86|pakistan
+নেপাল|86|nepal
+ভুটান|86|vutan
+শ্রীলঙ্কা|85|srilanka
+মালদ্বীপ|85|maldives
+চীন|87|chin
+জাপান|87|japan
+কোরিয়া|86|korea
+তুরস্ক|86|turosko
+মিশর|86|mishor
+মক্কা|87|makka
+মদিনা|87|modina
+হজ|87|hajj
+ওমরাহ|87|omrah
+জান্নাতুল|84|jannatul
+মাগফিরাত|85|magfirat
+তওবা|86|towba
+শুকরিয়া|88|shukriya
+আলহামদুলিল্লাহ|94|alhamdulillah
+মাশাআল্লাহ|92|mashallah
+জাযাকাল্লাহু|86|jazakallahu
+খায়রান|86|khairan
+বারাকাল্লাহ|86|barakallah
+ফি আমানিল্লাহ|84|fiamanillah
+আসসালামুআলাইকুম|88|assalamualaikum
+ওয়ালাইকুমআসসালাম|86|walaikumassalam
+রমাদান|87|ramadan
+ক্বদর|85|qadr
+শবে|86|shobe
+বরাত|86|borat
+মেরাজ|85|meraj
+আশুরা|85|ashura
+মহররম|85|mohorrom
+ঈদে মিলাদুন্নবী|83|eidemiladunnabi
+বিসমিল্লাহ|90|bismillah
+সুবহানাল্লাহ|90|subhanallah
+আস্তাগফিরুল্লাহ|88|astagfirullah
+লা ইলাহা ইল্লাল্লাহ|83|lailahaillallah
+আল্লাহু আকবার|86|allahuakbar
+মাগরিবের|86|magriber
+ফজরের|86|fojorer
+জোহরের|85|johorer
+আসরের|85|asorer
+এশার|85|eshar
+জুমার|87|jumar
+খুতবা|85|khutba
+ওয়াজ|86|waj
+মাহফিল|86|mahfil
+তাবলীগ|85|tablig
+ইজতেমা|85|ijtema
+হাদিস|87|hadis
+কুরআন|88|quran
+সূরা|86|sura
+আয়াত|86|ayat
+তফসীর|85|tofsir
+দরুদ|86|dorud
+ইস্তেগফার|86|istegfar
+তাহাজ্জুদ|86|tahajjud
+সুন্নত|86|sunnot
+ফরজ|87|foroj
+ওয়াজিব|85|wajib
+হালাল|88|halal
+হারাম|87|haram
+জায়েজ|86|jayej
+সদকা|86|sodka
+যাকাত|87|zakat
+ফিতরা|86|fitra
+এতিম|86|etim
+গরিব|88|gorib
+দুঃখী|86|dukkhi
+অসহায়|88|osohay
+সাহায্যার্থে|84|sahajjarthe
+অনুদান|86|onudan
+ত্রাণসামগ্রী|84|transamogri
+মানবসেবা|85|manobseba
+ভালো কাজ|84|valokaj
+সৎকাজ|85|sotkaj
+নেকি|86|neki
+সওয়াব|87|sowab
+গুনাহ|87|gunah
+পাপমুক্তি|84|papmukti
+শান্তিময়|85|shantimoy
+সুখী|87|sukhi
+সমৃদ্ধ|86|somriddho
+আদর্শ|87|adorsho
+স্বপ্নীল|85|shopnil
+রঙধনু|86|rongdhonu
+নীলিমায়|84|nilimay
+তারার|86|tarar
+জোছনা|86|jochona
+চাঁদনী|86|chadni
+মায়াবী|86|mayabi
+মিষ্টি হাসি|84|mishtihasi
+অপরূপ|85|oporup
+অনন্য|87|ononyo
+অবর্ণনীয়|84|obornoniyo
+সুরেলা|85|surela
+মধুময়|85|modhumoy
+প্রাণপ্রিয়|86|pranpriyo
+স্নেহময়ী|85|snehomoyi
+মমতাময়ী|85|momotamoyi
+শ্রদ্ধাভাজন|84|sroddhavajon
+সম্মানিত|87|sommanito
+মাননীয়|86|manoniyo
+প্রিয়তম|85|priyotomo
+প্রিয়তমা|85|priyotoma
+হৃদয়স্পর্শী|84|hridoysporshi
+আবেগঘন|85|abegghono
+স্মৃতিময়|85|smritimoy
+স্মরণীয়|86|smoroniyo
+ভালোবাসা দিলাম|83|valobashadilam
+শুভ হোক|84|shuvohok
+মঙ্গল হোক|84|mongolhok
+সফল হোক|84|sofolhok
+সুন্দর হোক|84|sundorhok
+ভালো হোক|84|valohok
+জয় হোক|84|joyhok
+কল্যাণ হোক|84|kollanhok
+শান্তি আসুক|84|shantiasuk
+খুশি থাকুক|84|khushithakuk
+হাসি থাকুক|84|hasithakuk
+সবাই মিলেমিশে|83|sobaimilemishe
+থেকো পাশে|84|thekopashe
+ভালোবেসে|87|valobese
+আগলে|87|agle
+রেখো মনে|84|rekhomone
+ছেড়ে যেও না|83|cherejeona
+হাত ধরো|84|hatdhoro
+ধরো|88|dhoro
+ছাড়ো না|84|charona
+কথা দাও|84|kothadao
+পাশে থাকবে|84|pashethakbe
+চিরকাল|86|chirokal
+চিরদিন|87|chirodin
+সারাজীবন|88|sarajibon
+প্রতিটি মুহূর্ত|83|protitimuhurto
+প্রতিটা দিন|83|protitadin
+অনেক আদর|84|onekador
+আদর|88|ador
+সোহাগ|85|sohag
+যত্নে|86|jotne
+ভালো থেকো সোনামণি|82|valothekosonamoni
+সোনামণি|86|sonamoni
+বাবুটা|86|babuta
+লক্ষ্মী|86|lokkhi
+মণি|86|moni
+মানিক|85|manik
+রতন|85|roton
+বন্ধুত্বের|86|bondhutter
+ভালোবাসাটা|86|valobashata
+সম্পর্কটা|86|somporkota
+বিশ্বাসটা|86|bishwasta
+সম্মানটা|85|sommanta
+অভিমানটা|85|ovimanta
+কষ্টটা|86|koshtota
+হাসিটা|87|hasita
+মুখটা|87|mukhta
+চোখটা|86|chokhta
+মনটা|89|monta
+দিনটা|88|dinta
+রাতটা|87|ratta
+সময়টা|89|somoyta
+কাজটা|89|kajta
+কথাটা|90|kothata
+ব্যাপারটা|88|beparta
+সমস্যাটা|88|somossata
+অবস্থাটা|87|obosthata
+জিনিসটা|88|jinista
+খাবারটা|87|khabarta
+জায়গাটা|88|jaygata
+জায়গা|90|jayga,jaiga
+জায়গায়|88|jaygay
+বাসাটা|87|basata
+বাড়িটা|87|barita
+রুমটা|87|roomta
+ফোনটা|89|fonta,phoneta
+ল্যাপটপটা|86|laptopta
+গাড়িটা|87|garita
+বইটা|88|boita
+খাতাটা|86|khatata
+কলমটা|86|kolomta
+ছবিটা|89|chobita
+ভিডিওটা|88|videota
+গানটা|88|ganta
+মুভিটা|87|movieta
+মুভি|89|movie,mubi
+নাটকটা|86|natokta
+খেলাটা|87|khelata
+ম্যাচটা|87|matchta
+পোস্টটা|88|postta
+কমেন্টটা|87|commentta
+মেসেজটা|88|mesejta
+লিংকটা|87|linkta
+অ্যাপটা|87|appta
+গেমটা|87|gameta
+রংটা|86|rongta
+জামাটা|87|jamata
+শার্টটা|86|shirtta
+জুতাটা|86|jutata
+ব্যাগটা|87|bagta
+চশমাটা|86|choshmata
+ঘড়িটা|86|ghorita
+চাবিটা|87|chabita
+দরজাটা|87|dorjata
+জানালাটা|86|janalata
+লাইটটা|87|lightta
+ফ্যানটা|87|fanta
+এসিটা|86|acita
+চার্জারটা|86|chargerta
+হেডফোনটা|86|headphoneta
+টিভিটা|86|tvta
+ফ্রিজটা|86|fridgeta
+খাওয়াটা|86|khaowata
+ঘুমটা|87|ghumta
+পড়াটা|86|porata
+লেখাটা|87|lekhata
+আইডিয়াটা|87|ideata
+প্ল্যানটা|87|planta
+ডিজাইনটা|87|designta
+প্রজেক্টটা|87|projectta
+মিটিংটা|87|meetingta
+রিপোর্টটা|86|reportta
+ফাইলটা|87|fileta
+ক্লাসটা|87|classta
+পরীক্ষাটা|87|porikkhata
+রেজাল্টটা|87|resultta
+সাজেশনটা|86|suggestionta
+আপডেটটা|87|updateta
+ভালোবাসাগুলো|85|valobashagulo
+কথাগুলো|88|kothagulo
+কাজগুলো|88|kajgulo
+ছবিগুলো|87|chobigulo
+দিনগুলো|88|dingulo
+স্মৃতিগুলো|87|smritigulo
+মানুষগুলো|87|manushgulo
+বন্ধুগুলো|87|bondhugulo
+জিনিসগুলো|87|jinisgulo
+সমস্যাগুলো|87|somossagulo
+প্ল্যানগুলো|85|plangulo
+প্রশ্নগুলো|87|proshnogulo
+উত্তরগুলো|86|uttorgulo
+বইগুলো|87|boigulo
+গানগুলো|87|gangulo
+মুভিগুলো|86|moviegulo
+জায়গাগুলো|86|jaygagulo
+ফাইলগুলো|86|filegulo
+মেসেজগুলো|86|mesejgulo
+পোস্টগুলো|86|postgulo
+কমেন্টগুলো|86|commentgulo
+লোকজন|88|lokjon
+বন্ধুমহল|85|bondhumohol
+পরিবারবর্গ|84|poribarbargo
+সহকর্মীরা|85|sohokormira
+শিক্ষার্থীরা|86|shikkharthira
+শিক্ষার্থী|87|shikkharthi
+ছাত্রছাত্রী|86|chatrochatri
+অভিভাবক|86|ovivabok
+শিক্ষকমণ্ডলী|84|shikkhokmondoli
+কর্মীরা|86|kormira
+নাগরিকরা|85|nagorikra
+দেশবাসী|86|deshbasi
+বিশ্ববাসী|85|bishwobasi
+মানবজাতি|86|manobjati
+প্রজন্ম|87|projonmo
+তরুণসমাজ|85|torunsomaj
+নতুন প্রজন্ম|84|notunprojonmo
+আগামী প্রজন্ম|84|agamiprojonmo
+সবকিছুতেই|86|sobkichutei
+কাজে কর্মে|84|kajekorme
+সুখে দুঃখে|84|sukhedukkhe
+বিপদে আপদে|84|bipodeapode
+ভালো মন্দে|84|valomonde
+দিন রাতে|84|dinrate
+সকাল সন্ধ্যা|84|sokalsondha
+রোজ|89|roj,roz
+প্রতিনিয়ত|87|protiniyoto
+সববেলা|84|sobbela
+বেলা|87|bela
+সময়কাল|85|somoykal
+ইদানিং|89|idaning,idaning
+সাম্প্রতিক|86|samprotik
+গতবার|86|gotobar
+এবারের|87|ebarer
+আগামীবার|86|agamibar
+পরবর্তী|87|poroborti
+পূর্ববর্তী|85|purboborti
+আগেরবার|86|agerbar
+পরেরবার|87|porerbar
+শেষবারের|85|sheshbarer
+প্রথমবারের|86|prothombarer
+মতো|91|moto,mto
+মত|89|mot,moto
+মতন|88|moton
+একই|90|eki,ekoi
+ভিন্ন|88|vhinno,bhinno
+সমান|88|soman
+সমানভাবে|85|somanvabe
+অসমান|85|osoman
+বিপরীত|87|biporit
+মুখী|85|mukhi
+ধর্মী|85|dhormi
+বান্ধব|86|bandhob
+উপযোগী|86|upojogi
+ব্যবহারযোগ্য|84|beboharjoggo
+গ্রহণযোগ্য|86|grohonjoggo
+অগ্রহণযোগ্য|84|ogrohonjoggo
+বিশ্বাসযোগ্য|85|bishwasjoggo
+সন্দেহজনক|85|sondehojonok
+বিবেচ্য|84|bibeccho
+প্রশংসনীয়|85|proshongshoniyo
+নিন্দনীয়|84|nindoniyo
+অনুকরণীয়|84|onukoroniyo
+অনুসরণ|86|onusoron
+ফলো|88|follow,folo
+আনফলো|85|unfollow
+ব্লক|87|block,blok
+আনব্লক|85|unblock
+রিপোর্ট|88|report
+মেনশন|87|mention,menshon
+ট্যাগ|87|tag
+হ্যাশট্যাগ|85|hashtag
+ভাইরাল|88|viral,bhairal
+ট্রেন্ডিং|86|trending
+ট্রেন্ড|86|trend
+মিম|87|meme,mim
+ট্রল|86|troll,trol
+রোস্ট|85|roast
+রিভিউ|88|review
+রেটিং|87|rating
+ফিডব্যাক|87|feedback
+সাজেশন|87|suggestion
+রিকোয়েস্ট|87|request
+অ্যাক্সেপ্ট|87|accept
+রিজেক্ট|86|reject
+কনফার্ম|88|confirm
+ক্যানসেল|88|cancel
+পেন্ডিং|87|pending
+ডান|89|done,dan
+সাকসেস|87|success
+ফেইল|87|fail
+এরর|87|error
+ইস্যু|87|issue
+সলভ|88|solve,solv
+ফিক্সড|86|fixed
+টেস্ট|88|test
+চেকিং|86|checking
+লোডিং|87|loading
+বাফারিং|86|buffering
+ডিসকানেক্ট|86|disconnect
+কানেক্ট|87|connect
+কানেকশন|86|connection
+সিঙ্ক|86|sync
+সেটিং|87|setting
+প্রোফাইল|88|profile
+বায়ো|86|bio
+কভার|87|cover
+ডিপি|87|dp
+স্টোরি|88|story
+রিলস|87|reels
+শর্টস|86|shorts
+লাইভ|88|live
+স্ট্রিম|86|stream
+চ্যাট|89|chat
+চ্যাটিং|87|chatting
+ভয়েস|88|voice
+রেকর্ড|87|record
+স্ক্রিনশট|88|screenshot
+ফরোয়ার্ড|86|forward
+ডিলিটেড|86|deleted
+পিন|87|pin
+আনপিন|85|unpin
+মিউট|87|mute
+আনমিউট|85|unmute
+আর্কাইভ|85|archive
+হাইড|86|hide
+শো|87|show
+অন|89|on
+অফ|89|off
+স্টার্ট|88|start
+স্টপ|88|stop
+পজ|86|pause
+প্লে|88|play
+নেক্সট|88|next
+ব্যাক|88|back
+হোম|89|home
+মেনু|87|menu
+সার্চবার|85|searchbar
+ক্লিক|88|click
+ট্যাপ|87|tap
+সোয়াইপ|86|swipe
+স্ক্রল|87|scroll
+জুম|87|zoom
+শেয়ার্ড|85|shared
+পাবলিক|87|public
+প্রাইভেট|87|private
+অনলিমি|85|onlyme
+ফ্রেন্ডস|87|friends
+ফলোয়ার|86|follower
+ফলোয়িং|86|following
+ভিউ|88|view
+রিচ|86|reach
+এনগেজমেন্ট|85|engagement
+মনিটাইজেশন|84|monetization
+কপিরাইট|85|copyright
+স্ট্রাইক|86|strike
+ওয়ার্নিং|86|warning
+সাসপেন্ড|85|suspend
+রিমুভ|87|remove
+অ্যাড|88|add
+ক্রিয়েট|87|create
+এডিট|88|edit
+ডাউনলোডেড|85|downloaded
+আপলোড|88|upload
+ইন্সটল|88|install
+আনইন্সটল|86|uninstall
+রিস্টার্ট|87|restart
+রিবুট|86|reboot
+শাটডাউন|86|shutdown
+লগইন|88|login
+লগআউট|87|logout
+সাইনআপ|86|signup
+রেজিস্টার|86|register
+ভেরিফাই|87|verify
+ওটিপি|88|otp
+কোডটা|86|codeta
+লিঙ্ক|87|link
+ইউআরএল|85|url
+ডোমেইন|85|domain
+হোস্টিং|85|hosting
+সার্ভারে|85|servere
+অ্যাকাউন্টে|86|accounte
+ইমেইলে|86|emaile
+জিমেইলে|86|gmaile
+ড্রাইভ|87|drive
+গুগলড্রাইভ|85|googledrive
+প্ল্যাস্টোর|86|playstore
+অ্যাপস্টোর|85|appstore
+এপিকে|87|apk
+বিল্ড|87|build
+ভার্সনটা|85|versionta
+হ্যালো|92|hello,helo,hlo,hlw
+হাই|91|hi,hai
+বাই|90|bye,bai
+টাটা|87|tata
+গুডবাই|86|goodbye
+গুড মর্নিং|84|goodmorning
+গুড নাইট|84|goodnight
+গুড ইভিনিং|83|goodevening
+থ্যাংক ইউ|85|thankyou
+ইউ আর ওয়েলকাম|82|youarewelcome
+নো প্রবলেম|84|noproblem
+টেক কেয়ার|84|takecare
+সি ইউ|84|seeyou
+মিস ইউ|84|missyou
+লাভ ইউ|84|loveyou
+স্যরি|88|sorry
+এক্সকিউজ মি|83|excuseme
+প্লিজ হেল্প|83|pleasehelp
+গড ব্লেস ইউ|82|godblessyou
+আল্লাহ হাফেজ|88|allahhafez
+খোদা হাফেজ|87|khodahafez
+টাটা বাই বাই|83|tatabyebye
+আবার আসিব|83|abarasibo
+ফিরে|90|fire,phire
+এলাম|88|elam
+গেল|88|gelo
+এলো|88|elo
+বললো|89|bollo
+করলো|89|korlo
+দিলো|88|dilo
+নিলো|88|nilo
+পেলো|87|pelo
+খেলো|87|khelo
+দেখলো|88|dekhlo
+শুনলো|87|shunlo
+বুঝলো|87|bujhlo
+জানলো|87|janlo
+ভাবলো|87|vablo
+হাসলো|87|haslo
+কাঁদলো|85|kadlo
+চললো|86|chollo
+বসলো|86|boslo
+উঠলো|86|uthlo
+থামলো|86|thamlo
+হইলো|87|hoilo
+গেলো|89|gelo
+আসলো|88|aslo
+রাখলো|87|rakhlo
+খুললো|86|khullo
+বন্ধ করলো|83|bondhokorlo
+চালু করলো|83|chalukorlo
+শুরু করলো|83|shurukorlo
+শেষ করলো|83|sheshkorlo
+সাহায্য করলো|83|sahajjokorlo
+চেষ্টা করলো|83|chestakorlo
+অপেক্ষা করলো|83|opekkhakorlo
+ফোন করলো|84|fonekorlo
+মেসেজ করলো|83|mesejkorlo
+কল করলো|84|kolkorlo
+রিপ্লাই দিলো|83|riplaidilo
+দাওয়াত দিলো|83|daowatdilo
+উত্তর দিলো|83|uttordilo
+সাজেশন দিলো|83|suggestiondilo
+সময় দিলো|83|somoydilo
+কথা বললো|84|kothabollo
+দেখা করলো|84|dekhakorlo
+কাজ করলো|84|kajkorlo
+ভুল করলো|84|vulkorlo
+ঠিক করলো|84|thikkorlo
+নষ্ট করলো|83|noshtokorlo
+সেভ করলো|83|savekorlo
+শেয়ার করলো|83|sharekorlo
+পোস্ট করলো|83|postkorlo
+কমেন্ট করলো|83|commentkorlo
+লাইক করলো|83|likekorlo
+কপি করলো|83|copykorlo
+ডাউনলোড করলো|83|downloadkorlo
+ইনস্টল করলো|83|installkorlo
+আপডেট করলো|83|updatekorlo
+রিসেট করলো|83|resetkorlo
+ফিক্স করলো|83|fixkorlo
+চেক করলো|83|checkkorlo
+টেস্ট করলো|83|testkorlo
+হুম বুঝছি|84|hmmbujhchi
+হুম ঠিক আছে|83|hmmthikase
+হুম বলো|84|hmmbolo
+হুম তাইতো|83|hmmtaito
+আচ্ছা ঠিক আছে|84|acchathikase
+আচ্ছা বলো|84|acchabolo
+আচ্ছা দেখছি|84|acchadekhchi
+আচ্ছা আসি|84|acchaasi
+ওকে ডান|84|okedone
+ওকে ভাই|85|okevai
+ওকে আপু|84|okeapu
+ওকে বন্ধু|84|okebondhu
+হ্যাঁ ভাই|85|havai
+হ্যাঁ ঠিক|84|hathik
+হ্যাঁ আমি|84|haami
+হ্যাঁ আছে|84|haace
+হ্যাঁ করছি|84|hakorchi
+না ভাই|85|navai
+না রে|85|nare
+না তেমন|84|natemon
+না এখনো|84|naekhono
+না মানে|84|namane
+কেন রে|84|kenore
+কি রে|85|kire
+কই রে|84|koire
+হ্যালো ভাই|84|helovai
+সরি দোস্ত|84|soridosto
+থ্যাংকস ভাই|84|tnxvai
+থ্যাংকস ব্রো|84|tnxbro
+ভালো থেকো রে|83|valothekore
+বাইরে যাচ্ছি|84|bairejacchi
+ঘরে আছি|84|ghoreaci
+ছাদে|87|chade,sade
+ছাদ|87|chad,sad
+বারান্দায়|86|baranday
+দরজায়|86|dorjay
+গেটে|86|gete
+সিঁড়িতে|85|sirite
+লিফটে|86|lifte
+পার্কে|86|parke
+মাঠে|87|mathe
+ঘাটে|85|ghate
+নদীর পাড়ে|84|nodirpare
+পাড়ে|86|pare
+তীরে|86|tire
+সৈকতে|85|soikote
+পাহাড়ে|86|pahare
+গ্রামে|88|grame
+শহরে|88|shohore
+ঢাকা থেকে|84|dhakatheke
+চট্টগ্রাম থেকে|83|ctgtheke
+সিলেট থেকে|83|sylhettheke
+বাসা থেকে|84|basatheke
+অফিস থেকে|84|ofistheke
+স্কুল থেকে|84|skultheke
+কলেজ থেকে|84|kolejtheke
+বাজার থেকে|84|bajartheke
+গ্রাম থেকে|84|gramtheke
+বিদেশ থেকে|84|bideshtheke
+দোকান থেকে|84|dokantheke
+অনলাইন থেকে|84|onlinetheke
+ইউটিউব থেকে|83|youtubetheke
+ফেসবুক থেকে|83|facebooktheke
+গুগল থেকে|83|googletheke
+কার কাছ থেকে|83|karkachtheke
+আমার কাছ থেকে|83|amarkachtheke
+তোমার কাছ থেকে|83|tomarkachtheke
+কাছ|88|kach,kas
+দূর|89|dur
+কাছাকাছিই|84|kachakachii
+অবশ্যই অবশ্যই|82|obosshoiobosshoi
+ভালোবাসা অবিরাম|83|valobashaobiram
+অবিরাম|86|obiram
+নিরন্তর|85|nirontor
+অনন্ত|86|ononto
+অসীম ভালোবাসা|83|oshimvalobasha
+ভালবাসা|84|valobasa
+ভালবাসি|85|valobasii
+কান্দে|85|kande
+হাসে|87|hase
+খুশিতে|87|khushite
+দুঃখে|87|dukkhe
+রাগে|87|rage
+অভিমানে|86|ovimane
+আদরে|86|adore
+যত্নে|86|jotne
+ভালোবেসেই|85|valobesei
+ভালোথাকা|85|valothaka
+সুখী হওয়া|84|sukhihowa
+ভালো আছি তো|83|valoacito
+কেমন আছো বলো|83|kemonacobolo
+সব খবর বলো|83|sobkhoborbolo
+নতুন কী খবর|83|notunkikhobor
+আর কী বলবো|83|arkibolbo
+কিছু বলো|84|kichubolo
+কথা বলো|84|kothabolo
+চুপ কেন|84|chupkeno
+রাগ করেছো|84|ragkorecho
+মন খারাপ নাকি|83|monkharapnaki
+কী হয়েছে বলো|83|kihoyechebolo
+সমস্যা কী|84|somossaki
+সব ঠিক হবে|84|sobthikhobe
+চিন্তা কোরো না|84|chintakorona
+আমি তো আছি|84|amitoaci
+সব ঠিকঠাক|84|sobthikthak
+হ্যাঁ সব ভালো|83|hasobvalo
+একটু ব্যস্ত|84|ektubyasto
+পরে কথা বলছি|83|porekothabolchi
+কল দিচ্ছি একটু পর|82|koldicchiektupor
+ফ্রি হয়ে কল দেবো|82|frihoyekoldebo
+রাতে ফ্রি হবো|83|ratefrihobo
+সকালে কল দিও|83|sokalekoldio
+বাসায় এসে কল দিও|82|basayesekoldio
+সাবধানে থেকো|84|sabdhanetheko
+আল্লাহ হাফেজ দোস্ত|82|allahhafezdosto
+ভালো থেকো ভাইয়া|83|valothekovaiya
+ভালো থেকো আপু|83|valothekoapu
+আসসালামু আলাইকুম আপু|82|assalamualaikumapu
+ওয়ালাইকুম আসসালাম আপু|82|walaikumassalamapu
+ধন্যবাদ আপু|84|dhonnobadapu
+খুব সুন্দর হয়েছে|83|khubsundorhoyeche
+অনেক ভালো লাগলো|83|onekvalolaglo
+ভবিষ্যতে আরও ভালো|82|vobishotearovalo
+শুভকামনা রইল|83|shuvokamanaroilo
+সবাইকে জানাই|83|sobaikejanai
+আন্তরিক শুভেচ্ছা|83|antorikshuvechha
+অভিনন্দন জানাচ্ছি|83|ovinondonjanacchi
+ধন্যবাদ জানাচ্ছি|83|dhonnobadjanacchi
+কৃতজ্ঞতা প্রকাশ|83|kritoggotaprokash
+অশেষ|86|oshesh
+অশেষ ধন্যবাদ|83|osheshdhonnobad
+পুনরায়|86|punoray
+পুনশ্চ|84|punoshcho
+বিশেষভাবে|86|bisheshvabe
+সাদরে|85|sadore
+বিনীতভাবে|84|binitovabe
+নম্রভাবে|84|nomrovabe
+ভালোবাসা সহকারে|82|valobashasohokare
+সম্মানপূর্বক|84|sommanpurbok
+আশা রাখি|84|asharakhi
+ভালো থাকবেন ইনশাআল্লাহ|82|valothakbeninshallah
+ইনশাআল্লাহ সব ঠিক|82|inshallahsobthik
+আলহামদুলিল্লাহ ভালো আছি|82|alhamdulillahvaloaci
+মাশাআল্লাহ খুব সুন্দর|82|mashallahkhubsundor
+সুবহানাল্লাহ কত সুন্দর|82|subhanallahkotosundor
+জাযাকাল্লাহ খায়র|83|jazakallahkhair
+আমিন সুম্মা আমিন|83|aminsummaamin
+সুম্মা|85|summa
+খায়র|86|khair
+রহমত|87|rohmot
+বরকত|87|borkot
+মাগফিরাত|85|magfirat
+নাজাত|86|najat
+হেদায়েত|86|hedayot
+তৌফিক|86|toufik
+রিজিক|86|rijik
+হায়াত|86|hayat
+নেক|86|nek
+নেক আমল|84|nekamol
+আমল|86|amol
+ইবাদত|86|ibadot
+সিজদা|86|sijda
+রুকু|85|ruku
+কিয়াম|85|kiyam
+ইতেকাফ|85|itekaf
+যিকির|86|jikir
+তাসবিহ|85|tasbih
+জানাজা|86|janaja
+কবর|86|kobor
+আখিরাত|86|akhirat
+দুনিয়া|88|duniya,dunia
+জান্নাত|88|jannat
+জাহান্নাম|85|jahannam
+পুলসিরাত|84|pulsirat
+মিজান|85|mizan
+হাশর|85|hashor
+কিয়ামত|86|kiyamot
+ফেরেশতা|86|fereshta
+নবী|87|nobi
+রাসূল|87|rasul
+সাহাবী|86|sahabi
+ইমাম|87|imam
+মুয়াজ্জিন|85|muazzin
+খতিব|85|khotib
+আলেম|86|alem
+হাফেজ|86|hafez
+মাওলানা|86|maolana
+মুফতি|86|mufti
+শায়খ|85|shaykh
+ওস্তাদ|86|ostad
+শিক্ষার্থী|87|shikkharthi
+ছাত্রজীবন|85|chatrojibon
+কর্মজীবন|86|kormojibon
+পারিবারিক জীবন|83|paribarikjibon
+দাম্পত্য|85|dampotto
+বিবাহ|86|bibaho
+বিয়ে|89|biye
+গায়ে হলুদ|84|gayeholud
+বৌভাত|85|bouvat
+আকদ|85|aqd
+মোহরানা|84|mohorana
+বর|86|bor
+কনে|86|kone
+বরযাত্রী|85|borjatri
+জামাই|87|jamai
+বউ|88|bou
+ননদ|85|nonod
+দেবর|85|debor
+ভাতিজা|86|vatija
+ভাতিজি|85|vatiji
+ভাগ্নে|86|vagne
+ভাগ্নি|85|vagni
+নাতি|86|nati
+নাতনি|85|natni
+পুত্র|86|putro
+কন্যা|86|konna
+সন্তান|88|sontan
+মাতা পিতা|84|matapita
+পিতামাতা|85|pitamata
+ভাইবোন|87|vaibon
+আত্মীয়স্বজন|86|attiyoswojon
+পাড়াপড়শি|85|paraporshi
+গ্রামবাসী|85|grambasi
+শহরবাসী|84|shohorbasi
+এলাকাবাসী|85|elakabasi
+প্রবাসী ভাই|83|probasivai
+দেশপ্রেম|86|deshprem
+মাতৃভূমি|86|matrivumi
+জন্মভূমি|86|jonmovumi
+বঙ্গোপসাগর|85|bongoposagor
+হিমালয়|85|himaloy
+এভারেস্ট|85|everest
+পৃথিবীজুড়ে|84|prithibijure
+দেশজুড়ে|85|deshjure
+সারাদেশে|86|saradeshe
+বিশ্বজুড়ে|85|bishwojure
+সর্বত্র|86|sorbotro
+কোথাও|89|kothao,kothaw
+যেথা|84|jetha
+সেথা|84|setha
+এখনো পর্যন্ত|83|ekhonoporjonto
+আজ পর্যন্ত|83|ajporjonto
+সকাল থেকে|84|sokaltheke
+দুপুর থেকে|83|dupurtheke
+বিকেল থেকে|83|bikeltheke
+সন্ধ্যা থেকে|83|sondhatheke
+রাত থেকে|84|rattheke
+ভোর থেকে|83|vortheke
+গতকাল থেকে|83|gotokaltheke
+আগামীকাল থেকে|83|agamikaltheke
+আজকে থেকে|84|ajketheke
+এখন থেকে|84|ekhontheke
+তখন থেকে|84|tokhontheke
+শুরু থেকে|84|shurutheke
+শেষ পর্যন্ত|84|sheshporjonto
+প্রথম থেকে|84|prothomtheke
+সবসময় থেকে|82|sobsomoytheke
+একটানা|86|ektana
+বিরতিহীন|84|birotihin
+ক্রমাগত|85|kromasho
+ক্রমান্বয়ে|84|kromanwoye
+ধাপে ধাপে|84|dhapedhape
+ধাপ|86|dhap
+স্তর|86|stor
+পর্যায়|86|porjay
+পর্ব|86|porbo
+অধ্যায়|85|odhyay
+পরিচ্ছেদ|84|poricched
+অনুশীলন|86|onushilon
+প্র্যাকটিস|87|practice
+রিভিশন|86|revision
+প্রস্তাবিত|85|prostabito
+নির্বাচিত|86|nirbachito
+মনোনীত|85|mononito
+ঘোষিত|85|ghoshito
+প্রমাণিত|86|promanito
+স্বীকৃত|86|swikrito
+অনুমোদিত|85|onumodito
+নিষিদ্ধ|86|nishiddho
+বাতিল|87|batil
+স্থগিত|86|sthogito
+সচল|86|sochol
+বন্ধ|91|bondho
+উন্মুক্ত|86|unmukto
+সংরক্ষিত|85|songrokkhito
+ব্যবহৃত|86|bebohrito
+অব্যবহৃত|84|obebhrito
+পুনর্ব্যবহার|84|punorbebohar
+নবায়ন|85|nobayon
+পরিবর্ধন|83|poribordhon
+সংযোজন|85|songjojon
+বিয়োজন|84|biyojoy
+সমন্বিত|85|somonnito
+একত্রিত|86|ekotrito
+বিভক্ত|86|bivokto
+বণ্টনকৃত|83|bontonkrito
+আয়োজিত|86|ayojito
+উদযাপিত|85|udjapito
+পালিত|86|palito
+স্মরণকৃত|83|smoronkrito
+উপলক্ষ্যে|86|upolokkhe
+উপলক্ষে|86|upolokkhe
+আয়োজনে|86|ayojone
+সৌজন্যে|86|soujonne
+সহযোগিতায়|85|sohojogitay
+তত্ত্বাবধানে|84|tottabodhane
+পরিচালনায়|85|porichalonay
+উপস্থাপনায়|84|uposthaponay
+সম্পাদনায়|84|sompadonay
+প্রযোজনায়|84|projojonay
+নির্দেশনায়|84|nirdeshonay
+রচনায়|85|rochonay
+সুরে|86|sure
+কণ্ঠে|86|konthe
+অভিনয়ে|86|ovinoye
+নৃত্যে|84|nritte
+চিত্রে|85|chitre
+কথায়|87|kothay
+ছন্দে|85|chonde
+তালে|85|tale
+লয়ে|85|loye
+গানে|87|gane
+কবিতায়|85|kobitay
+গল্পে|86|golpe
+উপন্যাসে|85|uponnase
+নাটকে|86|natoke
+চলচ্চিত্রে|85|cholocchitre
+সিনেমায়|86|sinemay
+মঞ্চে|85|monche
+পর্দায়|86|porday
+প্রদর্শনী|85|prodorshoni
+উদ্বোধন|86|udbodhon
+সমাপনী|85|somaponi
+পুরস্কার বিতরণী|83|puroskarbitoroni
+সংবর্ধনা|85|songbordhona
+বিদায়ী|85|bidayi
+বিদায়|88|biday
+স্বাগত|87|swagoto
+অভিবাদন|85|ovibadon
+শুভযাত্রা|86|shuvojatra
+নিরাপদ ভ্রমণ|83|nirapodbhromon
+সুস্থ জীবন|84|susthojibon
+সুন্দর মন|84|sundormon
+সৎ সঙ্গ|84|sotsongo
+ভালো চিন্তা|84|valochinta
+উন্নত জীবন|83|unnotojibon
+উজ্জ্বল ভবিষ্যৎ|83|ujjolvobishot
+সফল জীবন|84|sofoljibon
+শান্তিপূর্ণ সমাজ|83|shantipurnosomaj
+সমৃদ্ধ বাংলাদেশ|83|somriddhobangladesh

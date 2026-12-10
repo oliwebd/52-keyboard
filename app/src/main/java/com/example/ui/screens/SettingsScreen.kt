@@ -20,17 +20,25 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +54,7 @@ import com.example.data.prefs.ThemeMode
 @Composable
 fun SettingsScreen(
     settings: KeyboardSettings,
+    learnedItemCount: Int = 0,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetLanguage: (KeyboardLanguage) -> Unit,
     onSetBanglaAutoCorrect: (Boolean) -> Unit,
@@ -56,8 +65,11 @@ fun SettingsScreen(
     onSetShowKeyPopup: (Boolean) -> Unit,
     onSetHapticFeedback: (Boolean) -> Unit,
     onSetClipboardEnabled: (Boolean) -> Unit,
+    onClearLearnedDictionary: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    var showClearConfirm by remember { mutableStateOf(false) }
+
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
@@ -173,6 +185,44 @@ fun SettingsScreen(
                         testTag = "toggle_double_space_dari",
                         onCheckedChange = onSetDoubleSpaceDari,
                     )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Personal Typing Dictionary",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = if (learnedItemCount > 0) {
+                                    "$learnedItemCount learned words & habit patterns stored locally"
+                                } else {
+                                    "Learns frequent words, names, and phrasing automatically"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { showClearConfirm = true },
+                            enabled = learnedItemCount > 0,
+                            modifier = Modifier.testTag("clear_learned_dictionary_btn"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DeleteOutline,
+                                contentDescription = "Clear learned data",
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text("Clear")
+                        }
+                    }
                 }
             }
 
@@ -221,6 +271,34 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text("Clear Learned Data?") },
+            text = {
+                Text(
+                    "This removes all auto-learned words, names, and next-word typing habits while keeping your manually saved shortcuts."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onClearLearnedDictionary()
+                        showClearConfirm = false
+                    },
+                    modifier = Modifier.testTag("confirm_clear_learned_btn"),
+                ) {
+                    Text("Clear", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
     }
 }
 

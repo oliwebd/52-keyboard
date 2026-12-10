@@ -6,6 +6,7 @@ import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
 import com.example.engine.BornoSuggestionEngine
 import com.example.engine.EngineOutput
+import com.example.engine.PersonalWordEntry
 import com.example.engine.SuggestionCandidate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,7 @@ class KeyboardSessionController(
     private val onIncrementPhraseUsage: (Int) -> Unit = {},
     private val onPersistLanguage: (KeyboardLanguage) -> Unit = {},
     private val onObserveCommittedPhrase: (rawShortcut: String, expansion: String, language: KeyboardLanguage) -> Unit = { _, _, _ -> },
+    private val onObserveCommittedWord: (word: String, recentContextWords: List<String>, language: KeyboardLanguage) -> Unit = { _, _, _ -> },
     private val onToggleClipboardPinCallback: (Long) -> Unit = {},
     private val onDeleteClipboardEntryCallback: (Long) -> Unit = {},
     private val onBatchDeleteClipboardCallback: (Set<Long>) -> Unit = {},
@@ -48,6 +50,8 @@ class KeyboardSessionController(
     private var recentRawTokens: List<String> = emptyList()
     private var lastSpaceMs: Long = 0L
     private var lastOutput: EngineOutput = EngineOutput("", emptyList(), null)
+    private var personalWords: Map<String, PersonalWordEntry> = emptyMap()
+    private var personalBigrams: Map<String, List<Pair<String, Int>>> = emptyMap()
 
     fun updateSettings(settings: KeyboardSettings) {
         _state.update { it.copy(settings = settings) }
@@ -61,6 +65,15 @@ class KeyboardSessionController(
 
     fun updateClipboardEntries(entries: List<ClipboardEntry>) {
         _state.update { it.copy(clipboardEntries = entries) }
+    }
+
+    fun updatePersonalDictionary(
+        words: Map<String, PersonalWordEntry>,
+        bigrams: Map<String, List<Pair<String, Int>>>,
+    ) {
+        personalWords = words
+        personalBigrams = bigrams
+        recomputeSuggestions()
     }
 
     fun resetComposing() {
@@ -102,11 +115,21 @@ class KeyboardSessionController(
             return
         }
 
-        // Punctuation keys (. / । / ,)
-        if (key == "." || key == "।" || key == ",") {
+        // Punctuation keys (. / । / , / ? / !)
+        if (key == "." || key == "।" || key == "," || key == "?" || key == "!") {
             commitCurrentComposingIfAny(target)
             val out = if (key == "." && activeLang == KeyboardLanguage.BANGLA_PHONETIC) "।" else key
             target.commitText(out)
+            if (out == "." || out == "?" || out == "!" || out == "।") {
+                _state.update { state ->
+                    val updated = if (state.recentCommittedWords.isNotEmpty()) {
+                        state.recentCommittedWords.dropLast(1) + (state.recentCommittedWords.last() + out)
+                    } else {
+                        state.recentCommittedWords
+                    }
+                    state.copy(recentCommittedWords = updated)
+                }
+            }
             recomputeSuggestions()
             return
         }
@@ -407,8 +430,12 @@ class KeyboardSessionController(
 
     private fun recordCommitted(word: String, raw: String) {
         val cleanWord = word.trim()
-        val updatedWords = (_state.value.recentCommittedWords + cleanWord).takeLast(6)
+        val priorWords = _state.value.recentCommittedWords
+        val updatedWords = (priorWords + cleanWord).takeLast(6)
         recentRawTokens = (recentRawTokens + raw.trim().lowercase()).takeLast(6)
+        if (cleanWord.isNotEmpty()) {
+            onObserveCommittedWord(cleanWord, priorWords, _state.value.settings.activeLanguage)
+        }
         _state.update {
             it.copy(
                 composingToken = "",
@@ -443,6 +470,8 @@ class KeyboardSessionController(
         customPhrases = phrases,
         banglaAutoCorrect = settings.banglaAutoCorrect,
         englishAutoCorrect = settings.englishAutoCorrect,
+        personalWords = personalWords,
+        personalBigrams = personalBigrams,
     )
 
     private fun countCharsForLastWords(beforeCursor: String, wordCount: Int): Int {

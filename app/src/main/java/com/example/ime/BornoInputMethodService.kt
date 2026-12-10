@@ -37,6 +37,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -128,6 +129,11 @@ class BornoInputMethodService :
                     app.phraseRepository.observeCommittedPhrase(rawShortcut, expansion, cat)
                 }
             },
+            onObserveCommittedWord = { word, priorContext, _ ->
+                serviceScope.launch(Dispatchers.IO) {
+                    app.personalDictionaryRepository.observeCommittedWord(word, priorContext)
+                }
+            },
             onToggleClipboardPinCallback = { id ->
                 app.clipboardRepository.togglePin(id)
             },
@@ -173,6 +179,14 @@ class BornoInputMethodService :
         serviceScope.launch {
             app.clipboardRepository.entries.collect { entries ->
                 controller.updateClipboardEntries(entries)
+            }
+        }
+        serviceScope.launch {
+            combine(
+                app.personalDictionaryRepository.personalWordsMap,
+                app.personalDictionaryRepository.personalBigramsMap,
+            ) { words, bigrams -> words to bigrams }.collect { (words, bigrams) ->
+                controller.updatePersonalDictionary(words, bigrams)
             }
         }
     }

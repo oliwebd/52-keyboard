@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,12 +43,20 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as BornoKeyApplication
     private val prefsRepo = app.preferencesRepository
     private val phraseRepo = app.phraseRepository
+    private val personalRepo = app.personalDictionaryRepository
 
     val settings: StateFlow<KeyboardSettings> = prefsRepo.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), KeyboardSettings())
 
     val customPhrases: StateFlow<List<CustomPhraseEntity>> = phraseRepo.allPhrases
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val learnedItemCount: StateFlow<Int> = combine(
+        personalRepo.personalWordCount,
+        customPhrases,
+    ) { wordCount, phrases ->
+        wordCount + phrases.count { it.isAutoLearned }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     private val _imeStatus = MutableStateFlow(ImeSetupStatus())
     val imeStatus: StateFlow<ImeSetupStatus> = _imeStatus.asStateFlow()
@@ -74,6 +83,11 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
             val cat = if (lang == KeyboardLanguage.BANGLA_PHONETIC) "Bangla" else "English"
             viewModelScope.launch(Dispatchers.IO) {
                 phraseRepo.observeCommittedPhrase(rawShortcut, expansion, cat)
+            }
+        },
+        onObserveCommittedWord = { word, priorContext, _ ->
+            viewModelScope.launch(Dispatchers.IO) {
+                personalRepo.observeCommittedWord(word, priorContext)
             }
         },
         onToggleClipboardPinCallback = { id ->
@@ -160,6 +174,14 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             clipboardRepo.entries.collect { entries ->
                 playgroundController.updateClipboardEntries(entries)
+            }
+        }
+        viewModelScope.launch {
+            combine(
+                personalRepo.personalWordsMap,
+                personalRepo.personalBigramsMap,
+            ) { words, bigrams -> words to bigrams }.collect { (words, bigrams) ->
+                playgroundController.updatePersonalDictionary(words, bigrams)
             }
         }
     }
@@ -328,6 +350,12 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
     fun deletePhrase(id: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             phraseRepo.deletePhrase(id)
+        }
+    }
+
+    fun clearLearnedDictionary() {
+        viewModelScope.launch(Dispatchers.IO) {
+            personalRepo.clearAllLearnedData()
         }
     }
 }

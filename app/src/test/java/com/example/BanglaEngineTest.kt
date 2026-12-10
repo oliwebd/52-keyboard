@@ -297,5 +297,14 @@ class BanglaEngineTest {
         override suspend fun upsertObservation(observation: PhraseObservationEntity) {
             observations[observation.normalizedPhrase] = observation
         }
+
+        override suspend fun clearAutoLearnedPhrases() {
+            phrases.removeAll { it.isAutoLearned }
+            flow.value = phrases.toList()
+        }
+
+        override suspend fun clearAllObservations() {
+            observations.clear()
+        }
     }
 }

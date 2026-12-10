@@ -36,6 +36,8 @@ class BornoSuggestionEngine {
         customPhrases: List<CustomPhraseEntity>,
         banglaAutoCorrect: Boolean,
         englishAutoCorrect: Boolean,
+        personalWords: Map<String, PersonalWordEntry> = emptyMap(),
+        personalBigrams: Map<String, List<Pair<String, Int>>> = emptyMap(),
     ): EngineOutput {
         // 1. Match Custom User Dictionary phrases (by shortcut OR expansion prefix, single or multi-word)
         val customMatches = findCustomPhraseMatches(
@@ -45,26 +47,29 @@ class BornoSuggestionEngine {
         )
 
         if (language == KeyboardLanguage.ENGLISH) {
-            val prevWord = recentCommittedWords.lastOrNull()
             val en = EnglishSuggestionEngine.suggest(
                 token = composingToken,
-                previousWord = prevWord,
+                recentCommittedWords = recentCommittedWords,
                 autoCorrectEnabled = englishAutoCorrect,
+                personalWords = personalWords,
+                personalBigrams = personalBigrams,
             )
-            val combined = buildList {
+            val combined = buildList<SuggestionCandidate> {
                 customMatches.filter { it.exactMatch }.forEach { match ->
-                    add(
-                        SuggestionCandidate(
-                            text = match.phrase.expansion,
-                            isPrimaryAutoCorrect = match.phrase.shortcut.equals(composingToken, ignoreCase = true),
-                            isCustomPhrase = true,
-                            customPhraseId = match.phrase.id,
-                            replaceRecentWordCount = match.replaceRecentCount,
+                    if (none { it.text.equals(match.phrase.expansion, ignoreCase = true) }) {
+                        add(
+                            SuggestionCandidate(
+                                text = match.phrase.expansion,
+                                isPrimaryAutoCorrect = match.phrase.shortcut.equals(composingToken, ignoreCase = true),
+                                isCustomPhrase = true,
+                                customPhraseId = match.phrase.id,
+                                replaceRecentWordCount = match.replaceRecentCount,
+                            )
                         )
-                    )
+                    }
                 }
                 en.candidates.forEachIndexed { idx, word ->
-                    if (none { it.text == word }) {
+                    if (none { it.text.equals(word, ignoreCase = true) }) {
                         add(
                             SuggestionCandidate(
                                 text = word,
@@ -74,7 +79,7 @@ class BornoSuggestionEngine {
                     }
                 }
                 customMatches.filter { !it.exactMatch }.forEach { match ->
-                    if (none { it.text == match.phrase.expansion }) {
+                    if (none { it.text.equals(match.phrase.expansion, ignoreCase = true) }) {
                         add(
                             SuggestionCandidate(
                                 text = match.phrase.expansion,
@@ -101,18 +106,13 @@ class BornoSuggestionEngine {
             )
         }
 
-        // 2. Bangla Phonetic Mode
+        // 2. Bangla Phonetic Mode (powered by BanglaPhoneticEngine + BanglaContextModel)
         if (composingToken.isEmpty()) {
-            val prev = recentCommittedWords.lastOrNull()
-            val twoWords = if (recentCommittedWords.size >= 2) {
-                recentCommittedWords.takeLast(2).joinToString(" ")
-            } else null
-
-            val predictions = (twoWords?.let { BanglaLexicon.nextWordPredictions[it] }
-                ?: prev?.let { BanglaLexicon.nextWordPredictions[it] }
-                ?: listOf("আমি", "কেমন", "ভালো"))
-                .take(3)
-                .map { SuggestionCandidate(text = it) }
+            val predictions = BanglaContextModel.predictNextWords(
+                recentCommittedWords = recentCommittedWords,
+                personalBigrams = personalBigrams,
+                limit = 3,
+            ).map { SuggestionCandidate(text = it) }
 
             return EngineOutput(
                 composingBanglaPreview = "",
@@ -121,79 +121,49 @@ class BornoSuggestionEngine {
             )
         }
 
-        val lower = composingToken.lowercase()
-        val phoneticExact = BanglaPhoneticTransliterator.transliterate(composingToken)
-        val prevCommitted = recentCommittedWords.lastOrNull()
+        val bnResult = BanglaPhoneticEngine.suggest(
+            token = composingToken,
+            recentCommittedWords = recentCommittedWords,
+            recentRawTokens = recentRawTokens,
+            autoCorrectEnabled = banglaAutoCorrect,
+            personalWords = personalWords,
+            personalBigrams = personalBigrams,
+            maxCandidates = 5,
+        )
 
-        val contextualMatch = BanglaLexicon.contextualOverride(prevCommitted, lower)
-        val aliasMatches = BanglaLexicon.aliasIndex[lower].orEmpty()
-
-        // Prefix predictions from 1+ characters (ranks high-frequency Bangla words matching current prefix)
-        val prefixMatches = BanglaLexicon.entries
-            .asSequence()
-            .filter { entry ->
-                entry.aliases.any { it.startsWith(lower) && it != lower }
-            }
-            .sortedByDescending { entry ->
-                val startsPrimary = entry.aliases.firstOrNull()?.startsWith(lower) == true
-                val contextBoost = if (prevCommitted != null &&
-                    BanglaLexicon.nextWordPredictions[prevCommitted]?.contains(entry.bangla) == true
-                ) 30 else 0
-                entry.weight + (if (startsPrimary) 15 else 0) + contextBoost
-            }
-            .map { it.bangla }
-            .distinct()
-            .take(4)
-            .toList()
-
-        // Consonant skeleton fuzzy match (e.g. "khbr", "obsta", "vlo", "sndr")
-        val skeleton = BanglaLexicon.consonantSkeleton(lower)
-        val skeletonMatches = if (skeleton.length >= 2) {
-            BanglaLexicon.skeletonIndex[skeleton].orEmpty().map { it.bangla }
-        } else {
-            emptyList()
-        }
-
-        // Damerau-Levenshtein edit-distance auto-correct fallback
-        val fuzzyMatch = if (aliasMatches.isEmpty() && lower.length >= 3) {
-            findBestFuzzyBangla(lower)
-        } else {
-            null
-        }
-
-        val orderedBangla = LinkedHashSet<String>()
-        if (contextualMatch != null) orderedBangla.add(contextualMatch)
-        aliasMatches.forEach { orderedBangla.add(it.bangla) }
-        if (phoneticExact.isNotBlank() && aliasMatches.none { it.bangla == phoneticExact }) {
-            if (aliasMatches.isEmpty() && skeletonMatches.isEmpty() && lower.length >= 2) {
-                orderedBangla.add(phoneticExact)
-            }
-        }
-        skeletonMatches.forEach { orderedBangla.add(it) }
-        if (fuzzyMatch != null) orderedBangla.add(fuzzyMatch)
-        prefixMatches.forEach { orderedBangla.add(it) }
-        if (phoneticExact.isNotBlank()) orderedBangla.add(phoneticExact)
-
-        val candidateList = buildList {
+        val candidateList = buildList<SuggestionCandidate> {
             customMatches.filter { it.exactMatch }.forEach { match ->
+                if (none { it.text == match.phrase.expansion }) {
+                    add(
+                        SuggestionCandidate(
+                            text = match.phrase.expansion,
+                            isPrimaryAutoCorrect = true,
+                            isCustomPhrase = true,
+                            customPhraseId = match.phrase.id,
+                            replaceRecentWordCount = match.replaceRecentCount,
+                        )
+                    )
+                }
+            }
+
+            // Contextual 2-word corrective phrase (e.g. "ke ovsta" -> "কি অবস্থা")
+            val corrective = bnResult.correctivePhrase
+            if (corrective != null && customMatches.none { it.exactMatch } && none { it.text == corrective }) {
                 add(
                     SuggestionCandidate(
-                        text = match.phrase.expansion,
+                        text = corrective,
                         isPrimaryAutoCorrect = true,
-                        isCustomPhrase = true,
-                        customPhraseId = match.phrase.id,
-                        replaceRecentWordCount = match.replaceRecentCount,
+                        replaceRecentWordCount = 1,
                     )
                 )
             }
 
-            orderedBangla.forEachIndexed { idx, bn ->
+            bnResult.candidates.forEachIndexed { idx, bn ->
                 if (none { it.text == bn }) {
                     add(
                         SuggestionCandidate(
                             text = bn,
-                            isPrimaryAutoCorrect = idx == 0 && customMatches.none { it.exactMatch } &&
-                                (contextualMatch != null || aliasMatches.isNotEmpty() || skeletonMatches.isNotEmpty() || fuzzyMatch != null),
+                            isPrimaryAutoCorrect = idx == 0 && corrective == null && customMatches.none { it.exactMatch },
                         )
                     )
                 }
@@ -213,22 +183,17 @@ class BornoSuggestionEngine {
             }
         }.take(3)
 
-        val topNonMultiCustom = candidateList.firstOrNull { !it.isCustomPhrase || it.replaceRecentWordCount == 0 }
+        val singleCustom = customMatches.firstOrNull { it.exactMatch && it.replaceRecentCount == 0 }
         val autoSpace = if (banglaAutoCorrect) {
-            val singleCustom = customMatches.firstOrNull { it.exactMatch && it.replaceRecentCount == 0 }
             when {
                 singleCustom != null -> singleCustom.phrase.expansion
-                contextualMatch != null -> contextualMatch
-                aliasMatches.isNotEmpty() -> aliasMatches.first().bangla
-                skeletonMatches.isNotEmpty() -> skeletonMatches.first()
-                fuzzyMatch != null -> fuzzyMatch
-                else -> phoneticExact.ifBlank { topNonMultiCustom?.text }
+                else -> bnResult.autoCorrect
             }
         } else {
-            phoneticExact
+            BanglaPhoneticTransliterator.transliterate(composingToken)
         }
 
-        val preview = autoSpace ?: phoneticExact
+        val preview = autoSpace ?: bnResult.previewBangla
 
         return EngineOutput(
             composingBanglaPreview = preview,
@@ -283,49 +248,5 @@ class BornoSuggestionEngine {
                 .thenByDescending { it.replaceRecentCount }
                 .thenByDescending { it.phrase.usageCount }
         )
-    }
-
-    private fun findBestFuzzyBangla(inputLower: String): String? {
-        var bestScore = Int.MIN_VALUE
-        var bestBangla: String? = null
-        val maxAllowed = if (inputLower.length <= 4) 1 else 2
-
-        for (entry in BanglaLexicon.entries) {
-            for (alias in entry.aliases) {
-                if (kotlin.math.abs(alias.length - inputLower.length) > maxAllowed) continue
-                if (alias.firstOrNull() != inputLower.firstOrNull()) continue
-                val dist = damerauLevenshtein(inputLower, alias)
-                if (dist in 1..maxAllowed) {
-                    val score = entry.weight - dist * 40
-                    if (score > bestScore) {
-                        bestScore = score
-                        bestBangla = entry.bangla
-                    }
-                }
-            }
-        }
-        return bestBangla
-    }
-
-    private fun damerauLevenshtein(a: String, b: String): Int {
-        val m = a.length
-        val n = b.length
-        val dp = Array(m + 1) { IntArray(n + 1) }
-        for (i in 0..m) dp[i][0] = i
-        for (j in 0..n) dp[0][j] = j
-        for (i in 1..m) {
-            for (j in 1..n) {
-                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
-                dp[i][j] = minOf(
-                    dp[i - 1][j] + 1,
-                    dp[i][j - 1] + 1,
-                    dp[i - 1][j - 1] + cost,
-                )
-                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
-                    dp[i][j] = minOf(dp[i][j], dp[i - 2][j - 2] + 1)
-                }
-            }
-        }
-        return dp[m][n]
     }
 }
