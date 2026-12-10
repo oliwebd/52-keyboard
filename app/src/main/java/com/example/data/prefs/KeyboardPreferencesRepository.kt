@@ -27,8 +27,8 @@ enum class KeyboardLanguage(val shortLabel: String, val fullLabel: String) {
 data class KeyboardSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val activeLanguage: KeyboardLanguage = KeyboardLanguage.BANGLA_PHONETIC,
-    val banglaAutoCorrect: Boolean = true,
-    val englishAutoCorrect: Boolean = true,
+    val banglaAutoCorrect: Boolean = false,
+    val englishAutoCorrect: Boolean = false,
     val showNumberRow: Boolean = false,
     val showBanglaHints: Boolean = true,
     val showKeyPopup: Boolean = true,
@@ -59,8 +59,8 @@ class KeyboardPreferencesRepository(private val context: Context) {
             activeLanguage = prefs[Keys.ACTIVE_LANGUAGE]?.let { name ->
                 KeyboardLanguage.entries.firstOrNull { it.name == name }
             } ?: KeyboardLanguage.BANGLA_PHONETIC,
-            banglaAutoCorrect = prefs[Keys.BANGLA_AUTOCORRECT] ?: true,
-            englishAutoCorrect = prefs[Keys.ENGLISH_AUTOCORRECT] ?: true,
+            banglaAutoCorrect = prefs[Keys.BANGLA_AUTOCORRECT] ?: false,
+            englishAutoCorrect = prefs[Keys.ENGLISH_AUTOCORRECT] ?: false,
             showNumberRow = prefs[Keys.SHOW_NUMBER_ROW] ?: false,
             showBanglaHints = prefs[Keys.SHOW_BANGLA_HINTS] ?: true,
             showKeyPopup = prefs[Keys.SHOW_KEY_POPUP] ?: true,

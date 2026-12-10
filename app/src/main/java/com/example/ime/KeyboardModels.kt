@@ -2,6 +2,7 @@ package com.example.ime
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import com.example.data.clipboard.ClipboardEntry
 import com.example.data.db.CustomPhraseEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
@@ -20,6 +21,7 @@ enum class KeyboardLayer {
     SYMBOLS_2,
     EMOJI,
     PHRASES,
+    CLIPBOARD,
 }
 
 @Immutable
@@ -32,6 +34,7 @@ data class KeyboardUiState(
     val settings: KeyboardSettings = KeyboardSettings(),
     val customPhrases: List<CustomPhraseEntity> = emptyList(),
     val recentCommittedWords: List<String> = emptyList(),
+    val clipboardEntries: List<ClipboardEntry> = emptyList(),
 )
 
 @Immutable

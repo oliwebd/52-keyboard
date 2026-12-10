@@ -1,5 +1,6 @@
 package com.example.ime
 
+import com.example.data.clipboard.ClipboardEntry
 import com.example.data.db.CustomPhraseEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
@@ -33,6 +34,9 @@ class KeyboardSessionController(
     private val onIncrementPhraseUsage: (Int) -> Unit = {},
     private val onPersistLanguage: (KeyboardLanguage) -> Unit = {},
     private val onObserveCommittedPhrase: (rawShortcut: String, expansion: String, language: KeyboardLanguage) -> Unit = { _, _, _ -> },
+    private val onToggleClipboardPinCallback: (Long) -> Unit = {},
+    private val onDeleteClipboardEntryCallback: (Long) -> Unit = {},
+    private val onClearClipboardCallback: () -> Unit = {},
 ) {
     private val _state = MutableStateFlow(KeyboardUiState())
     val state: StateFlow<KeyboardUiState> = _state.asStateFlow()
@@ -49,6 +53,10 @@ class KeyboardSessionController(
     fun updateCustomPhrases(phrases: List<CustomPhraseEntity>) {
         _state.update { it.copy(customPhrases = phrases) }
         recomputeSuggestions()
+    }
+
+    fun updateClipboardEntries(entries: List<ClipboardEntry>) {
+        _state.update { it.copy(clipboardEntries = entries) }
     }
 
     fun resetComposing() {
@@ -139,15 +147,23 @@ class KeyboardSessionController(
         val now = System.currentTimeMillis()
 
         if (current.composingToken.isNotEmpty()) {
-            val topCustomSingle = current.suggestions.firstOrNull {
-                it.isCustomPhrase && it.replaceRecentWordCount == 0 && it.isPrimaryAutoCorrect
+            val isAutoCorrectActive = when (current.settings.activeLanguage) {
+                KeyboardLanguage.BANGLA_PHONETIC -> current.settings.banglaAutoCorrect
+                KeyboardLanguage.ENGLISH -> current.settings.englishAutoCorrect
+            }
+            val topCustomSingle = if (isAutoCorrectActive) {
+                current.suggestions.firstOrNull {
+                    it.isCustomPhrase && it.replaceRecentWordCount == 0 && it.isPrimaryAutoCorrect
+                }
+            } else {
+                null
             }
             val commitWord = when {
                 topCustomSingle != null -> {
                     topCustomSingle.customPhraseId?.let(onIncrementPhraseUsage)
                     topCustomSingle.text
                 }
-                lastOutput.autoCommitTextOnSpace != null -> lastOutput.autoCommitTextOnSpace!!
+                isAutoCorrectActive && lastOutput.autoCommitTextOnSpace != null -> lastOutput.autoCommitTextOnSpace!!
                 current.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC ->
                     current.composingPreview.ifEmpty { current.composingToken }
                 else -> current.composingToken
@@ -215,6 +231,38 @@ class KeyboardSessionController(
         phraseId?.let(onIncrementPhraseUsage)
         recordCommitted(word = text, raw = text)
         recomputeSuggestions()
+    }
+
+    fun onPasteClipboardText(text: String, target: KeyboardInputTarget) {
+        if (text.isEmpty()) return
+        commitCurrentComposingIfAny(target)
+        target.commitText(text)
+        _state.update {
+            it.copy(
+                composingToken = "",
+                composingPreview = "",
+                activeLayer = KeyboardLayer.LETTERS,
+            )
+        }
+        recomputeSuggestions()
+    }
+
+    fun onPasteLatestClipboard(target: KeyboardInputTarget): Boolean {
+        val latest = _state.value.clipboardEntries.firstOrNull()?.text ?: return false
+        onPasteClipboardText(latest, target)
+        return true
+    }
+
+    fun onToggleClipboardPin(id: Long) {
+        onToggleClipboardPinCallback(id)
+    }
+
+    fun onDeleteClipboardEntry(id: Long) {
+        onDeleteClipboardEntryCallback(id)
+    }
+
+    fun onClearClipboard() {
+        onClearClipboardCallback()
     }
 
     fun onBackspace(target: KeyboardInputTarget) {

@@ -53,6 +53,8 @@
     <string name="cd_enter">Enter</string>
     <string name="cd_emoji">Emoji &amp; reactions</string>
     <string name="cd_phrases">Quick phrases</string>
+    <string name="cd_clipboard">Clipboard &amp; paste</string>
+    <string name="cd_paste_clip">Paste latest clipboard item</string>
     <string name="cd_settings">Keyboard settings</string>
     <string name="cd_globe">Change keyboard</string>
     <string name="cd_delete_phrase">Delete phrase</string>

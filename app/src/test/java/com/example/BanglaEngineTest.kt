@@ -1,18 +1,22 @@
 package com.example
 
+import com.example.data.clipboard.ClipboardEntry
 import com.example.data.db.CustomPhraseDao
 import com.example.data.db.CustomPhraseEntity
 import com.example.data.db.PhraseObservationEntity
 import com.example.data.prefs.KeyboardLanguage
+import com.example.data.prefs.KeyboardSettings
 import com.example.data.repository.PhraseRepository
 import com.example.engine.BanglaPhoneticTransliterator
 import com.example.engine.BornoSuggestionEngine
 import com.example.ime.KeyboardInputTarget
+import com.example.ime.KeyboardLayer
 import com.example.ime.KeyboardSessionController
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -79,6 +83,7 @@ class BanglaEngineTest {
         )
         val buffer = FakeTarget()
         val controller = KeyboardSessionController(engine = engine)
+        controller.updateSettings(KeyboardSettings(banglaAutoCorrect = true))
         controller.updateCustomPhrases(phrases)
 
         "Ami vlo aci".forEach { ch ->
@@ -91,6 +96,21 @@ class BanglaEngineTest {
 
         controller.onSpace(buffer)
         assertEquals("আমি ভালো আছি ", buffer.committed)
+    }
+
+    @Test
+    fun `default settings have auto complete off while still showing suggestions`() {
+        val defaultSettings = KeyboardSettings()
+        assertFalse(defaultSettings.banglaAutoCorrect)
+        assertFalse(defaultSettings.englishAutoCorrect)
+
+        val buffer = FakeTarget()
+        val controller = KeyboardSessionController(engine = engine)
+        controller.updateSettings(defaultSettings.copy(activeLanguage = KeyboardLanguage.ENGLISH))
+        "wrold".forEach { ch -> controller.onKeyPress(ch.toString(), buffer) }
+        assertTrue(controller.state.value.suggestions.any { it.text == "world" })
+        controller.onSpace(buffer)
+        assertEquals("wrold ", buffer.committed)
     }
 
     @Test
@@ -132,6 +152,29 @@ class BanglaEngineTest {
         assertEquals(1, fakeDao.phrases.size)
         assertTrue(fakeDao.phrases.first().isAutoLearned)
         assertEquals("বাড়ি যাচ্ছি", fakeDao.phrases.first().expansion)
+    }
+
+    @Test
+    fun `clipboard paste commits copied text and returns to letters layer`() {
+        val buffer = FakeTarget()
+        val controller = KeyboardSessionController(engine = engine)
+        controller.updateClipboardEntries(
+            listOf(
+                ClipboardEntry(id = 1L, text = "https://github.com/oliwebd/52-keyboard"),
+                ClipboardEntry(id = 2L, text = "কেমন আছেন?"),
+            )
+        )
+
+        controller.setLayer(KeyboardLayer.CLIPBOARD)
+        assertEquals(KeyboardLayer.CLIPBOARD, controller.state.value.activeLayer)
+
+        val pasted = controller.onPasteLatestClipboard(buffer)
+        assertTrue(pasted)
+        assertEquals("https://github.com/oliwebd/52-keyboard", buffer.committed)
+        assertEquals(KeyboardLayer.LETTERS, controller.state.value.activeLayer)
+
+        controller.onPasteClipboardText(" কেমন আছেন?", buffer)
+        assertEquals("https://github.com/oliwebd/52-keyboard কেমন আছেন?", buffer.committed)
     }
 
     private class FakeTarget : KeyboardInputTarget {

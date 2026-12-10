@@ -1,29 +1,35 @@
 package com.example.ime
 
-import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,51 +39,60 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.KeyboardCapslock
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.North
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SpaceBar
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
+import com.example.data.clipboard.ClipboardEntry
 import com.example.data.db.CustomPhraseEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.ThemeMode
 import com.example.engine.SuggestionCandidate
 import com.example.ui.theme.HindSiliguriFamily
 import com.example.ui.theme.PlusJakartaSansFamily
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 @Composable
 fun GboardKeyboardView(
@@ -97,10 +112,12 @@ fun GboardKeyboardView(
         ThemeMode.SYSTEM -> systemDark
     }
     val view = LocalView.current
+    val context = LocalContext.current
+    val hapticHelper = remember(context) { KeyboardHapticHelper(context) }
 
-    fun performHaptic() {
+    val triggerTouchDownHaptic: () -> Unit = {
         if (state.settings.hapticFeedback) {
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            hapticHelper.triggerKeyDown(view)
         }
     }
 
@@ -111,36 +128,45 @@ fun GboardKeyboardView(
             .padding(bottom = 8.dp)
             .testTag("gboard_keyboard_root"),
     ) {
-        // Top Gboard-style Suggestion + Quick Toolbar Strip
+        // Top Gboard-style Paste/Clipboard + Animated Suggestions + Quick Toolbar Strip
         KeyboardTopStrip(
             state = state,
             palette = palette,
             isDarkResolved = isDarkResolved,
             showSettingsButton = showSettingsButton,
             onSuggestionClick = { candidate ->
-                performHaptic()
+                triggerTouchDownHaptic()
                 controller.onSuggestionSelected(candidate, target)
             },
-            onToggleLanguage = {
-                performHaptic()
-                controller.onLanguageToggle(target)
+            onOpenClipboard = {
+                triggerTouchDownHaptic()
+                val next = if (state.activeLayer == KeyboardLayer.CLIPBOARD) {
+                    KeyboardLayer.LETTERS
+                } else {
+                    KeyboardLayer.CLIPBOARD
+                }
+                controller.setLayer(next)
+            },
+            onQuickPasteLatest = {
+                triggerTouchDownHaptic()
+                controller.onPasteLatestClipboard(target)
             },
             onOpenPhrases = {
-                performHaptic()
+                triggerTouchDownHaptic()
                 val next = if (state.activeLayer == KeyboardLayer.PHRASES) KeyboardLayer.LETTERS else KeyboardLayer.PHRASES
                 controller.setLayer(next)
             },
             onOpenEmoji = {
-                performHaptic()
+                triggerTouchDownHaptic()
                 val next = if (state.activeLayer == KeyboardLayer.EMOJI) KeyboardLayer.LETTERS else KeyboardLayer.EMOJI
                 controller.setLayer(next)
             },
             onToggleTheme = {
-                performHaptic()
+                triggerTouchDownHaptic()
                 onToggleThemeQuick()
             },
             onOpenSettings = {
-                performHaptic()
+                triggerTouchDownHaptic()
                 onOpenSettings()
             },
         )
@@ -148,22 +174,47 @@ fun GboardKeyboardView(
         Spacer(modifier = Modifier.height(4.dp))
 
         when (state.activeLayer) {
+            KeyboardLayer.CLIPBOARD -> {
+                ClipboardPanel(
+                    entries = state.clipboardEntries,
+                    palette = palette,
+                    onPasteEntry = { entry ->
+                        triggerTouchDownHaptic()
+                        controller.onPasteClipboardText(entry.text, target)
+                    },
+                    onTogglePin = { id ->
+                        triggerTouchDownHaptic()
+                        controller.onToggleClipboardPin(id)
+                    },
+                    onDeleteEntry = { id ->
+                        triggerTouchDownHaptic()
+                        controller.onDeleteClipboardEntry(id)
+                    },
+                    onClearAll = {
+                        triggerTouchDownHaptic()
+                        controller.onClearClipboard()
+                    },
+                    onBackToLetters = {
+                        triggerTouchDownHaptic()
+                        controller.setLayer(KeyboardLayer.LETTERS)
+                    },
+                )
+            }
+
             KeyboardLayer.EMOJI -> {
                 EmojiAndReactionsPanel(
                     palette = palette,
+                    onPressHaptic = triggerTouchDownHaptic,
                     onEmojiClick = { emoji ->
-                        performHaptic()
+                        triggerTouchDownHaptic()
                         controller.onQuickInsertText(emoji, target)
                     },
                     onReactionClick = { reaction ->
-                        performHaptic()
+                        triggerTouchDownHaptic()
                         controller.onQuickInsertText(reaction, target)
                     },
                     onBackToLetters = { controller.setLayer(KeyboardLayer.LETTERS) },
-                    onBackspace = {
-                        performHaptic()
-                        controller.onBackspace(target)
-                    },
+                    onBackspace = { controller.onBackspace(target) },
                 )
             }
 
@@ -172,10 +223,13 @@ fun GboardKeyboardView(
                     phrases = state.customPhrases,
                     palette = palette,
                     onPhraseClick = { phrase ->
-                        performHaptic()
+                        triggerTouchDownHaptic()
                         controller.onQuickInsertText(phrase.expansion, target, phrase.id)
                     },
-                    onBackToLetters = { controller.setLayer(KeyboardLayer.LETTERS) },
+                    onBackToLetters = {
+                        triggerTouchDownHaptic()
+                        controller.setLayer(KeyboardLayer.LETTERS)
+                    },
                     onOpenSettings = onOpenSettings,
                 )
             }
@@ -186,36 +240,18 @@ fun GboardKeyboardView(
                     palette = palette,
                     isBangla = state.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC,
                     showPopup = state.settings.showKeyPopup,
-                    onKey = { key ->
-                        performHaptic()
-                        controller.onKeyPress(key, target)
-                    },
+                    onPressHaptic = triggerTouchDownHaptic,
+                    onKey = { key -> controller.onKeyPress(key, target) },
                     onTogglePage = {
-                        performHaptic()
                         controller.setLayer(
                             if (state.activeLayer == KeyboardLayer.SYMBOLS_1) KeyboardLayer.SYMBOLS_2 else KeyboardLayer.SYMBOLS_1
                         )
                     },
-                    onBackToLetters = {
-                        performHaptic()
-                        controller.setLayer(KeyboardLayer.LETTERS)
-                    },
-                    onBackspace = {
-                        performHaptic()
-                        controller.onBackspace(target)
-                    },
-                    onBackspaceLong = {
-                        performHaptic()
-                        controller.onBackspaceWord(target)
-                    },
-                    onSpace = {
-                        performHaptic()
-                        controller.onSpace(target)
-                    },
-                    onEnter = {
-                        performHaptic()
-                        controller.onEnter(target)
-                    },
+                    onBackToLetters = { controller.setLayer(KeyboardLayer.LETTERS) },
+                    onBackspace = { controller.onBackspace(target) },
+                    onBackspaceRepeat = { controller.onBackspace(target) },
+                    onSpace = { controller.onSpace(target) },
+                    onEnter = { controller.onEnter(target) },
                 )
             }
 
@@ -223,41 +259,16 @@ fun GboardKeyboardView(
                 LettersKeyboardGrid(
                     state = state,
                     palette = palette,
-                    onKey = { key ->
-                        performHaptic()
-                        controller.onKeyPress(key, target)
-                    },
-                    onShift = {
-                        performHaptic()
-                        controller.onShiftToggle()
-                    },
-                    onBackspace = {
-                        performHaptic()
-                        controller.onBackspace(target)
-                    },
-                    onBackspaceLong = {
-                        performHaptic()
-                        controller.onBackspaceWord(target)
-                    },
-                    onSwitchSymbols = {
-                        performHaptic()
-                        controller.setLayer(KeyboardLayer.SYMBOLS_1)
-                    },
-                    onSwitchLanguage = {
-                        performHaptic()
-                        controller.onLanguageToggle(target)
-                    },
-                    onSpace = {
-                        performHaptic()
-                        controller.onSpace(target)
-                    },
-                    onSpaceLong = {
-                        target.switchSystemKeyboard()
-                    },
-                    onEnter = {
-                        performHaptic()
-                        controller.onEnter(target)
-                    },
+                    onPressHaptic = triggerTouchDownHaptic,
+                    onKey = { key -> controller.onKeyPress(key, target) },
+                    onShift = { controller.onShiftToggle() },
+                    onBackspace = { controller.onBackspace(target) },
+                    onBackspaceRepeat = { controller.onBackspace(target) },
+                    onSwitchSymbols = { controller.setLayer(KeyboardLayer.SYMBOLS_1) },
+                    onSwitchLanguage = { controller.onLanguageToggle(target) },
+                    onSpace = { controller.onSpace(target) },
+                    onSpaceLong = { target.switchSystemKeyboard() },
+                    onEnter = { controller.onEnter(target) },
                 )
             }
         }
@@ -271,141 +282,211 @@ private fun KeyboardTopStrip(
     isDarkResolved: Boolean,
     showSettingsButton: Boolean,
     onSuggestionClick: (SuggestionCandidate) -> Unit,
-    onToggleLanguage: () -> Unit,
+    onOpenClipboard: () -> Unit,
+    onQuickPasteLatest: () -> Unit,
     onOpenPhrases: () -> Unit,
     onOpenEmoji: () -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    val isBangla = state.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC
+    val isComposing = state.composingToken.isNotEmpty()
+    val latestClip = state.clipboardEntries.firstOrNull()
 
-    Row(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(42.dp)
             .background(palette.stripBackground)
             .padding(horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        // Language Pill (BN / EN) - always 1 tap away like Gboard
-        Surface(
-            color = palette.pillActiveBackground,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier
-                .height(32.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .clickable(onClick = onToggleLanguage)
-                .testTag("keyboard_lang_toggle"),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = if (isBangla) "অ" else "A",
-                    fontFamily = HindSiliguriFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    color = palette.pillActiveText,
-                )
-                Text(
-                    text = if (isBangla) "BN" else "EN",
-                    fontFamily = PlusJakartaSansFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    color = palette.pillActiveText,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(6.dp))
-
-        if (state.composingToken.isNotEmpty() || state.suggestions.isNotEmpty() && state.recentCommittedWords.isNotEmpty() && state.activeLayer == KeyboardLayer.LETTERS) {
-            // Suggestions Row (up to 3 candidates)
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                val showQuickIconsOnRight = state.composingToken.isEmpty()
-                val visibleCandidates = if (showQuickIconsOnRight) {
-                    state.suggestions.take(2)
-                } else {
-                    state.suggestions.take(3)
-                }
-
-                visibleCandidates.forEachIndexed { index, candidate ->
-                    if (index > 0) {
-                        Box(
+        AnimatedContent(
+            targetState = isComposing,
+            transitionSpec = {
+                (fadeIn(tween(140)) + slideInVertically(tween(140)) { it / 4 }) togetherWith
+                    (fadeOut(tween(100)) + slideOutVertically(tween(100)) { -it / 4 })
+            },
+            label = "top_strip_mode",
+        ) { typingMode ->
+            if (typingMode) {
+                // Full-width animated Top 3 Predictive / Auto-Correct Suggestions
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val visibleCandidates = state.suggestions.take(3)
+                    visibleCandidates.forEachIndexed { index, candidate ->
+                        if (index > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .width(1.dp)
+                                    .height(20.dp)
+                                    .background(palette.divider),
+                            )
+                        }
+                        SuggestionChipItem(
+                            candidate = candidate,
+                            palette = palette,
                             modifier = Modifier
-                                .width(1.dp)
-                                .height(20.dp)
-                                .background(palette.divider),
+                                .weight(1f)
+                                .testTag("suggestion_chip_$index"),
+                            onClick = { onSuggestionClick(candidate) },
                         )
                     }
-                    SuggestionChipItem(
-                        candidate = candidate,
+                    if (visibleCandidates.isEmpty()) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Top-Left: Clipboard + 1-tap Paste chip
+                    StripIconButton(
+                        icon = Icons.Filled.ContentPaste,
+                        contentDesc = "Clipboard & paste",
+                        active = state.activeLayer == KeyboardLayer.CLIPBOARD,
                         palette = palette,
+                        testTag = "keyboard_clipboard_btn",
+                        onClick = onOpenClipboard,
+                    )
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .testTag("suggestion_chip_$index"),
-                        onClick = { onSuggestionClick(candidate) },
-                    )
-                }
-                if (visibleCandidates.isEmpty()) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        } else {
-            Spacer(modifier = Modifier.weight(1f))
-        }
+                            .fillMaxHeight(),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = latestClip != null && state.activeLayer != KeyboardLayer.CLIPBOARD,
+                            enter = fadeIn(tween(150)) + scaleIn(initialScale = 0.94f, animationSpec = tween(150)),
+                            exit = fadeOut(tween(100)),
+                        ) {
+                            if (latestClip != null) {
+                                val clipLabel = if (latestClip.isSensitive) {
+                                    "Paste ••••"
+                                } else {
+                                    latestClip.text.replace('\n', ' ').trim()
+                                }
+                                Surface(
+                                    color = palette.pillBackground,
+                                    shape = RoundedCornerShape(16.dp),
+                                    modifier = Modifier
+                                        .height(30.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .clickable(onClick = onQuickPasteLatest)
+                                        .testTag("keyboard_quick_paste_chip"),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    ) {
+                                        Text(
+                                            text = "Paste",
+                                            fontFamily = PlusJakartaSansFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            color = palette.pillActiveText,
+                                            maxLines = 1,
+                                        )
+                                        Text(
+                                            text = clipLabel,
+                                            fontFamily = HindSiliguriFamily,
+                                            fontWeight = FontWeight.Medium,
+                                            fontSize = 12.sp,
+                                            color = palette.keyText,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
 
-        // Quick Action Tools when not actively composing a word
-        AnimatedVisibility(
-            visible = state.composingToken.isEmpty(),
-            enter = fadeIn(),
-            exit = fadeOut(),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                StripIconButton(
-                    icon = Icons.Filled.Bolt,
-                    contentDesc = "Quick phrases",
-                    active = state.activeLayer == KeyboardLayer.PHRASES,
-                    palette = palette,
-                    testTag = "keyboard_phrases_btn",
-                    onClick = onOpenPhrases,
-                )
-                StripIconButton(
-                    icon = Icons.Filled.EmojiEmotions,
-                    contentDesc = "Emoji",
-                    active = state.activeLayer == KeyboardLayer.EMOJI,
-                    palette = palette,
-                    testTag = "keyboard_emoji_btn",
-                    onClick = onOpenEmoji,
-                )
-                StripIconButton(
-                    icon = if (isDarkResolved) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                    contentDesc = "Toggle dark mode",
-                    active = false,
-                    palette = palette,
-                    testTag = "keyboard_theme_btn",
-                    onClick = onToggleTheme,
-                )
-                if (showSettingsButton) {
-                    StripIconButton(
-                        icon = Icons.Filled.Settings,
-                        contentDesc = "Keyboard settings",
-                        active = false,
-                        palette = palette,
-                        testTag = "keyboard_settings_btn",
-                        onClick = onOpenSettings,
-                    )
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = latestClip == null &&
+                                state.recentCommittedWords.isNotEmpty() &&
+                                state.suggestions.isNotEmpty() &&
+                                state.activeLayer == KeyboardLayer.LETTERS,
+                            enter = fadeIn(tween(140)),
+                            exit = fadeOut(tween(100)),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                state.suggestions.take(2).forEachIndexed { index, candidate ->
+                                    if (index > 0) {
+                                        Box(
+                                            modifier = Modifier
+                                                .width(1.dp)
+                                                .height(18.dp)
+                                                .background(palette.divider),
+                                        )
+                                    }
+                                    SuggestionChipItem(
+                                        candidate = candidate,
+                                        palette = palette,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .testTag("suggestion_chip_$index"),
+                                        onClick = { onSuggestionClick(candidate) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Right Quick Toolbar (Language switch moved exclusively to bottom Globe key)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        StripIconButton(
+                            icon = Icons.Filled.Bolt,
+                            contentDesc = "Quick phrases",
+                            active = state.activeLayer == KeyboardLayer.PHRASES,
+                            palette = palette,
+                            testTag = "keyboard_phrases_btn",
+                            onClick = onOpenPhrases,
+                        )
+                        StripIconButton(
+                            icon = Icons.Filled.EmojiEmotions,
+                            contentDesc = "Emoji",
+                            active = state.activeLayer == KeyboardLayer.EMOJI,
+                            palette = palette,
+                            testTag = "keyboard_emoji_btn",
+                            onClick = onOpenEmoji,
+                        )
+                        StripIconButton(
+                            icon = if (isDarkResolved) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                            contentDesc = "Toggle dark mode",
+                            active = false,
+                            palette = palette,
+                            testTag = "keyboard_theme_btn",
+                            onClick = onToggleTheme,
+                        )
+                        if (showSettingsButton) {
+                            StripIconButton(
+                                icon = Icons.Filled.Settings,
+                                contentDesc = "Keyboard settings",
+                                active = false,
+                                palette = palette,
+                                testTag = "keyboard_settings_btn",
+                                onClick = onOpenSettings,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -419,46 +500,65 @@ private fun SuggestionChipItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val bg = when {
+    val targetBg = when {
         candidate.isCustomPhrase -> palette.pillActiveBackground
         candidate.isPrimaryAutoCorrect -> palette.pillBackground
         else -> Color.Transparent
     }
-    val textColor = when {
+    val targetTextColor = when {
         candidate.isCustomPhrase || candidate.isPrimaryAutoCorrect -> palette.pillActiveText
         else -> palette.keyText
     }
+    val animatedBg by animateColorAsState(
+        targetValue = targetBg,
+        animationSpec = tween(120),
+        label = "suggestion_bg",
+    )
+    val animatedText by animateColorAsState(
+        targetValue = targetTextColor,
+        animationSpec = tween(120),
+        label = "suggestion_text",
+    )
 
     Box(
         modifier = modifier
             .height(34.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(bg)
+            .background(animatedBg)
             .clickable(onClick = onClick)
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            if (candidate.isCustomPhrase) {
-                Icon(
-                    imageVector = Icons.Filled.Bolt,
-                    contentDescription = null,
-                    tint = palette.pillActiveText,
-                    modifier = Modifier.size(13.dp),
+        AnimatedContent(
+            targetState = candidate.text,
+            transitionSpec = {
+                (fadeIn(tween(115)) + scaleIn(initialScale = 0.94f, animationSpec = tween(115))) togetherWith
+                    fadeOut(tween(80))
+            },
+            label = "suggestion_word",
+        ) { displayWord ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                if (candidate.isCustomPhrase) {
+                    Icon(
+                        imageVector = Icons.Filled.Bolt,
+                        contentDescription = null,
+                        tint = palette.pillActiveText,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+                Text(
+                    text = displayWord,
+                    fontFamily = HindSiliguriFamily,
+                    fontWeight = if (candidate.isPrimaryAutoCorrect || candidate.isCustomPhrase) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 15.sp,
+                    color = animatedText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                text = candidate.text,
-                fontFamily = HindSiliguriFamily,
-                fontWeight = if (candidate.isPrimaryAutoCorrect || candidate.isCustomPhrase) FontWeight.Bold else FontWeight.Medium,
-                fontSize = 15.sp,
-                color = textColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
@@ -474,7 +574,7 @@ private fun StripIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(34.dp)
             .clip(CircleShape)
             .background(if (active) palette.pillActiveBackground else Color.Transparent)
             .clickable(onClick = onClick)
@@ -494,10 +594,11 @@ private fun StripIconButton(
 private fun LettersKeyboardGrid(
     state: KeyboardUiState,
     palette: KeyboardPalette,
+    onPressHaptic: () -> Unit,
     onKey: (String) -> Unit,
     onShift: () -> Unit,
     onBackspace: () -> Unit,
-    onBackspaceLong: () -> Unit,
+    onBackspaceRepeat: () -> Unit,
     onSwitchSymbols: () -> Unit,
     onSwitchLanguage: () -> Unit,
     onSpace: () -> Unit,
@@ -526,11 +627,11 @@ private fun LettersKeyboardGrid(
                     LetterKey(
                         label = if (isBangla) (hint ?: digit) else digit,
                         subHint = if (isBangla) digit else null,
-                        popupText = if (isBangla) (hint ?: digit) else digit,
                         palette = palette,
                         showPopup = showPopup,
                         height = 38.dp,
                         modifier = Modifier.weight(1f),
+                        onPressDown = onPressHaptic,
                         onClick = { onKey(digit) },
                     )
                 }
@@ -553,12 +654,12 @@ private fun LettersKeyboardGrid(
                 LetterKey(
                     label = label,
                     subHint = hint,
-                    popupText = if (hint != null && showHints) "$label · $hint" else label,
                     palette = palette,
                     showPopup = showPopup,
                     modifier = Modifier
                         .weight(1f)
                         .testTag("key_$raw"),
+                    onPressDown = onPressHaptic,
                     onClick = { onKey(raw) },
                 )
             }
@@ -580,12 +681,12 @@ private fun LettersKeyboardGrid(
                 LetterKey(
                     label = label,
                     subHint = hint,
-                    popupText = if (hint != null) "$label · $hint" else label,
                     palette = palette,
                     showPopup = showPopup,
                     modifier = Modifier
                         .weight(1f)
                         .testTag("key_$raw"),
+                    onPressDown = onPressHaptic,
                     onClick = { onKey(raw) },
                 )
             }
@@ -605,6 +706,7 @@ private fun LettersKeyboardGrid(
                 modifier = Modifier
                     .weight(1.45f)
                     .testTag("key_shift"),
+                onPressDown = onPressHaptic,
                 onClick = onShift,
             )
 
@@ -617,12 +719,12 @@ private fun LettersKeyboardGrid(
                 LetterKey(
                     label = label,
                     subHint = hint,
-                    popupText = if (hint != null) "$label · $hint" else label,
                     palette = palette,
                     showPopup = showPopup,
                     modifier = Modifier
                         .weight(1f)
                         .testTag("key_$raw"),
+                    onPressDown = onPressHaptic,
                     onClick = { onKey(raw) },
                 )
             }
@@ -635,8 +737,9 @@ private fun LettersKeyboardGrid(
                 modifier = Modifier
                     .weight(1.45f)
                     .testTag("key_backspace"),
+                onPressDown = onPressHaptic,
                 onClick = onBackspace,
-                onLongClick = onBackspaceLong,
+                onRepeat = onBackspaceRepeat,
             )
         }
 
@@ -645,6 +748,7 @@ private fun LettersKeyboardGrid(
             leftModeLabel = "?123",
             isBangla = isBangla,
             palette = palette,
+            onPressHaptic = onPressHaptic,
             onLeftModeClick = onSwitchSymbols,
             onComma = { onKey(",") },
             onGlobe = onSwitchLanguage,
@@ -662,11 +766,12 @@ private fun SymbolsKeyboardGrid(
     palette: KeyboardPalette,
     isBangla: Boolean,
     showPopup: Boolean,
+    onPressHaptic: () -> Unit,
     onKey: (String) -> Unit,
     onTogglePage: () -> Unit,
     onBackToLetters: () -> Unit,
     onBackspace: () -> Unit,
-    onBackspaceLong: () -> Unit,
+    onBackspaceRepeat: () -> Unit,
     onSpace: () -> Unit,
     onEnter: () -> Unit,
 ) {
@@ -688,10 +793,10 @@ private fun SymbolsKeyboardGrid(
                 LetterKey(
                     label = sym,
                     subHint = null,
-                    popupText = sym,
                     palette = palette,
                     showPopup = showPopup,
                     modifier = Modifier.weight(1f),
+                    onPressDown = onPressHaptic,
                     onClick = { onKey(sym) },
                 )
             }
@@ -705,10 +810,10 @@ private fun SymbolsKeyboardGrid(
                 LetterKey(
                     label = sym,
                     subHint = null,
-                    popupText = sym,
                     palette = palette,
                     showPopup = showPopup,
                     modifier = Modifier.weight(1f),
+                    onPressDown = onPressHaptic,
                     onClick = { onKey(sym) },
                 )
             }
@@ -722,6 +827,7 @@ private fun SymbolsKeyboardGrid(
                 label = if (isPage2) "?123" else "=\\<",
                 palette = palette,
                 modifier = Modifier.weight(1.45f),
+                onPressDown = onPressHaptic,
                 onClick = onTogglePage,
             )
 
@@ -729,10 +835,10 @@ private fun SymbolsKeyboardGrid(
                 LetterKey(
                     label = sym,
                     subHint = null,
-                    popupText = sym,
                     palette = palette,
                     showPopup = showPopup,
                     modifier = Modifier.weight(1f),
+                    onPressDown = onPressHaptic,
                     onClick = { onKey(sym) },
                 )
             }
@@ -742,8 +848,9 @@ private fun SymbolsKeyboardGrid(
                 contentDesc = "Backspace",
                 palette = palette,
                 modifier = Modifier.weight(1.45f),
+                onPressDown = onPressHaptic,
                 onClick = onBackspace,
-                onLongClick = onBackspaceLong,
+                onRepeat = onBackspaceRepeat,
             )
         }
 
@@ -751,6 +858,7 @@ private fun SymbolsKeyboardGrid(
             leftModeLabel = "ABC",
             isBangla = isBangla,
             palette = palette,
+            onPressHaptic = onPressHaptic,
             onLeftModeClick = onBackToLetters,
             onComma = { onKey(",") },
             onGlobe = onBackToLetters,
@@ -762,12 +870,12 @@ private fun SymbolsKeyboardGrid(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BottomSpaceRow(
     leftModeLabel: String,
     isBangla: Boolean,
     palette: KeyboardPalette,
+    onPressHaptic: () -> Unit,
     onLeftModeClick: () -> Unit,
     onComma: () -> Unit,
     onGlobe: () -> Unit,
@@ -788,19 +896,20 @@ private fun BottomSpaceRow(
             modifier = Modifier
                 .weight(1.4f)
                 .testTag("key_symbols"),
+            onPressDown = onPressHaptic,
             onClick = onLeftModeClick,
         )
 
         LetterKey(
             label = ",",
             subHint = null,
-            popupText = ",",
             palette = palette,
             showPopup = false,
             isActionTone = true,
             cornerRadius = 23.dp,
             height = 46.dp,
             modifier = Modifier.weight(0.85f),
+            onPressDown = onPressHaptic,
             onClick = onComma,
         )
 
@@ -813,20 +922,28 @@ private fun BottomSpaceRow(
             modifier = Modifier
                 .weight(0.95f)
                 .testTag("key_globe"),
+            onPressDown = onPressHaptic,
             onClick = onGlobe,
         )
 
-        // Spacebar
+        // Spacebar with instant touch-down haptic + zero-lag release commit
+        var isSpacePressed by remember { mutableStateOf(false) }
         Box(
             modifier = Modifier
                 .weight(4.25f)
                 .height(46.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(palette.keySurface)
-                .combinedClickable(
-                    onClick = onSpace,
-                    onLongClick = onSpaceLong,
+                .background(if (isSpacePressed) palette.pillActiveBackground else palette.keySurface)
+                .fastKeyboardLongPressTap(
+                    onPressDown = onPressHaptic,
+                    onTap = onSpace,
+                    onLongPress = onSpaceLong,
+                    onPressedChange = { isSpacePressed = it },
                 )
+                .semantics {
+                    contentDescription = "Space"
+                    onClick { onSpace(); true }
+                }
                 .testTag("key_space"),
             contentAlignment = Alignment.Center,
         ) {
@@ -843,7 +960,6 @@ private fun BottomSpaceRow(
         LetterKey(
             label = if (isBangla) "।" else ".",
             subHint = if (isBangla) "." else null,
-            popupText = if (isBangla) "।" else ".",
             palette = palette,
             showPopup = false,
             isActionTone = true,
@@ -852,18 +968,30 @@ private fun BottomSpaceRow(
             modifier = Modifier
                 .weight(0.85f)
                 .testTag("key_period"),
+            onPressDown = onPressHaptic,
             onClick = onPeriod,
         )
 
         // Gboard Primary Blue Enter / Search / Send Key
+        var isEnterPressed by remember { mutableStateOf(false) }
         Box(
             modifier = Modifier
                 .weight(1.55f)
                 .height(46.dp)
                 .clip(RoundedCornerShape(23.dp))
-                .background(palette.accentKeySurface)
-                .clickable(onClick = onEnter)
-                .semantics { contentDescription = "Enter" }
+                .background(
+                    if (isEnterPressed) palette.accentKeySurface.copy(alpha = 0.82f)
+                    else palette.accentKeySurface
+                )
+                .fastKeyboardTap(
+                    onPressDown = onPressHaptic,
+                    onReleaseTap = onEnter,
+                    onPressedChange = { isEnterPressed = it },
+                )
+                .semantics {
+                    contentDescription = "Enter"
+                    onClick { onEnter(); true }
+                }
                 .testTag("key_enter"),
             contentAlignment = Alignment.Center,
         ) {
@@ -880,6 +1008,7 @@ private fun BottomSpaceRow(
 @Composable
 private fun EmojiAndReactionsPanel(
     palette: KeyboardPalette,
+    onPressHaptic: () -> Unit,
     onEmojiClick: (String) -> Unit,
     onReactionClick: (String) -> Unit,
     onBackToLetters: () -> Unit,
@@ -956,6 +1085,7 @@ private fun EmojiAndReactionsPanel(
                 label = "ABC",
                 palette = palette,
                 modifier = Modifier.width(72.dp),
+                onPressDown = onPressHaptic,
                 onClick = onBackToLetters,
             )
             ActionKey(
@@ -963,7 +1093,9 @@ private fun EmojiAndReactionsPanel(
                 contentDesc = "Backspace",
                 palette = palette,
                 modifier = Modifier.width(64.dp),
+                onPressDown = onPressHaptic,
                 onClick = onBackspace,
+                onRepeat = onBackspace,
             )
         }
     }
@@ -1071,89 +1203,280 @@ private fun QuickPhrasesPanel(
 }
 
 @Composable
+private fun ClipboardPanel(
+    entries: List<ClipboardEntry>,
+    palette: KeyboardPalette,
+    onPasteEntry: (ClipboardEntry) -> Unit,
+    onTogglePin: (Long) -> Unit,
+    onDeleteEntry: (Long) -> Unit,
+    onClearAll: () -> Unit,
+    onBackToLetters: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(216.dp)
+            .padding(horizontal = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ContentPaste,
+                    contentDescription = null,
+                    tint = palette.pillActiveText,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = "Paste Clipboard",
+                    fontFamily = PlusJakartaSansFamily,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.hintText,
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (entries.any { !it.isPinned }) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(palette.pillBackground)
+                            .clickable(onClick = onClearAll)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .testTag("clipboard_clear_btn"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.DeleteSweep,
+                            contentDescription = "Clear unpinned clipboard items",
+                            tint = palette.hintText,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = "Clear",
+                            fontFamily = PlusJakartaSansFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = palette.hintText,
+                        )
+                    }
+                }
+                Text(
+                    text = "ABC",
+                    fontFamily = PlusJakartaSansFamily,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.pillActiveText,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(palette.pillActiveBackground)
+                        .clickable(onClick = onBackToLetters)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .testTag("clipboard_abc_btn"),
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        if (entries.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ContentPaste,
+                        contentDescription = null,
+                        tint = palette.hintText.copy(alpha = 0.7f),
+                        modifier = Modifier.size(28.dp),
+                    )
+                    Text(
+                        text = "Copy text anywhere to paste with 1 tap",
+                        fontFamily = PlusJakartaSansFamily,
+                        fontSize = 13.sp,
+                        color = palette.hintText,
+                    )
+                }
+            }
+        } else {
+            val rows = remember(entries) { entries.chunked(2) }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(rows) { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        pair.forEach { entry ->
+                            ClipboardClipCard(
+                                entry = entry,
+                                palette = palette,
+                                modifier = Modifier.weight(1f),
+                                onPaste = { onPasteEntry(entry) },
+                                onTogglePin = { onTogglePin(entry.id) },
+                                onDelete = { onDeleteEntry(entry.id) },
+                            )
+                        }
+                        if (pair.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClipboardClipCard(
+    entry: ClipboardEntry,
+    palette: KeyboardPalette,
+    modifier: Modifier = Modifier,
+    onPaste: () -> Unit,
+    onTogglePin: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(palette.keySurface)
+            .border(
+                width = if (entry.isPinned) 1.dp else 0.dp,
+                color = if (entry.isPinned) palette.pillActiveText.copy(alpha = 0.55f) else Color.Transparent,
+                shape = RoundedCornerShape(12.dp),
+            )
+            .clickable(onClick = onPaste)
+            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 10.dp)
+            .testTag("clipboard_item_${entry.id}"),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onTogglePin),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (entry.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                    contentDescription = if (entry.isPinned) "Unpin clip" else "Pin clip",
+                    tint = if (entry.isPinned) palette.pillActiveText else palette.hintText,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onDelete),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = "Delete clip",
+                    tint = palette.hintText,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        Text(
+            text = if (entry.isSensitive) "•••• (Sensitive clip)" else entry.text,
+            fontFamily = HindSiliguriFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            lineHeight = 17.sp,
+            color = palette.keyText,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
 private fun LetterKey(
     label: String,
     subHint: String?,
-    popupText: String,
     palette: KeyboardPalette,
     showPopup: Boolean,
     modifier: Modifier = Modifier,
     height: Dp = 47.dp,
     cornerRadius: Dp = 7.dp,
     isActionTone: Boolean = false,
+    onPressDown: () -> Unit,
     onClick: () -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
+    var isPressed by remember { mutableStateOf(false) }
     val surfaceColor = if (isActionTone) palette.actionKeySurface else palette.keySurface
 
     Box(
-        modifier = modifier.height(height),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (isPressed && showPopup) {
-            Popup(
-                alignment = Alignment.TopCenter,
-                offset = IntOffset(0, -135),
-                properties = PopupProperties(focusable = false),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .shadow(6.dp, RoundedCornerShape(10.dp))
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(palette.popupBackground)
-                        .border(0.5.dp, palette.divider, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = popupText,
-                        fontFamily = HindSiliguriFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp,
-                        color = palette.popupText,
-                    )
+        modifier = modifier
+            .height(height)
+            .graphicsLayer {
+                if (isPressed && showPopup) {
+                    scaleX = 1.07f
+                    scaleY = 1.07f
+                    translationY = -4f
                 }
             }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(cornerRadius))
-                .background(if (isPressed) palette.pillActiveBackground else surfaceColor)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = ripple(bounded = true),
-                    onClick = onClick,
-                ),
-        ) {
-            Text(
-                text = label,
-                fontFamily = HindSiliguriFamily,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Normal,
-                color = palette.keyText,
-                modifier = Modifier.align(Alignment.Center),
+            .clip(RoundedCornerShape(cornerRadius))
+            .background(if (isPressed) palette.pillActiveBackground else surfaceColor)
+            .fastKeyboardTap(
+                onPressDown = onPressDown,
+                onReleaseTap = onClick,
+                onPressedChange = { isPressed = it },
             )
-            if (subHint != null) {
-                Text(
-                    text = subHint,
-                    fontFamily = HindSiliguriFamily,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = palette.hintText,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 2.5.dp, end = 4.dp),
-                )
-            }
+            .semantics {
+                contentDescription = label
+                onClick { onClick(); true }
+            },
+    ) {
+        Text(
+            text = label,
+            fontFamily = HindSiliguriFamily,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Normal,
+            color = if (isPressed && showPopup) palette.pillActiveText else palette.keyText,
+            modifier = Modifier.align(Alignment.Center),
+        )
+        if (subHint != null) {
+            Text(
+                text = subHint,
+                fontFamily = HindSiliguriFamily,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Medium,
+                color = palette.hintText,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 2.5.dp, end = 4.dp),
+            )
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ActionKey(
     icon: ImageVector,
@@ -1163,22 +1486,42 @@ private fun ActionKey(
     height: Dp = 47.dp,
     cornerRadius: Dp = 7.dp,
     isHighlighted: Boolean = false,
+    onPressDown: () -> Unit,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
+    onRepeat: (() -> Unit)? = null,
 ) {
-    val bg = if (isHighlighted) palette.pillActiveBackground else palette.actionKeySurface
-    val tint = if (isHighlighted) palette.pillActiveText else palette.keyText
+    var isPressed by remember { mutableStateOf(false) }
+    val bg = when {
+        isPressed || isHighlighted -> palette.pillActiveBackground
+        else -> palette.actionKeySurface
+    }
+    val tint = if (isPressed || isHighlighted) palette.pillActiveText else palette.keyText
+
+    val touchModifier = if (onRepeat != null) {
+        Modifier.fastKeyboardRepeat(
+            onPressDown = onPressDown,
+            onTap = onClick,
+            onRepeat = onRepeat,
+            onPressedChange = { isPressed = it },
+        )
+    } else {
+        Modifier.fastKeyboardTap(
+            onPressDown = onPressDown,
+            onReleaseTap = onClick,
+            onPressedChange = { isPressed = it },
+        )
+    }
 
     Box(
         modifier = modifier
             .height(height)
             .clip(RoundedCornerShape(cornerRadius))
             .background(bg)
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
-            .semantics { contentDescription = contentDesc },
+            .then(touchModifier)
+            .semantics {
+                contentDescription = contentDesc
+                onClick { onClick(); true }
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -1197,14 +1540,24 @@ private fun ActionTextKey(
     modifier: Modifier = Modifier,
     height: Dp = 46.dp,
     cornerRadius: Dp = 7.dp,
+    onPressDown: () -> Unit,
     onClick: () -> Unit,
 ) {
+    var isPressed by remember { mutableStateOf(false) }
     Box(
         modifier = modifier
             .height(height)
             .clip(RoundedCornerShape(cornerRadius))
-            .background(palette.actionKeySurface)
-            .clickable(onClick = onClick),
+            .background(if (isPressed) palette.pillActiveBackground else palette.actionKeySurface)
+            .fastKeyboardTap(
+                onPressDown = onPressDown,
+                onReleaseTap = onClick,
+                onPressedChange = { isPressed = it },
+            )
+            .semantics {
+                contentDescription = label
+                onClick { onClick(); true }
+            },
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -1212,7 +1565,103 @@ private fun ActionTextKey(
             fontFamily = PlusJakartaSansFamily,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            color = palette.keyText,
+            color = if (isPressed) palette.pillActiveText else palette.keyText,
         )
+    }
+}
+
+private fun Modifier.fastKeyboardTap(
+    onPressDown: () -> Unit,
+    onReleaseTap: () -> Unit,
+    onPressedChange: (Boolean) -> Unit,
+): Modifier = composed {
+    val currentPressDown by rememberUpdatedState(onPressDown)
+    val currentReleaseTap by rememberUpdatedState(onReleaseTap)
+    val currentPressedChange by rememberUpdatedState(onPressedChange)
+    pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            currentPressedChange(true)
+            currentPressDown()
+            val up = waitForUpOrCancellation()
+            currentPressedChange(false)
+            if (up != null) {
+                up.consume()
+                currentReleaseTap()
+            }
+        }
+    }
+}
+
+private fun Modifier.fastKeyboardRepeat(
+    onPressDown: () -> Unit,
+    onTap: () -> Unit,
+    onRepeat: () -> Unit,
+    onPressedChange: (Boolean) -> Unit,
+): Modifier = composed {
+    val currentPressDown by rememberUpdatedState(onPressDown)
+    val currentTap by rememberUpdatedState(onTap)
+    val currentRepeat by rememberUpdatedState(onRepeat)
+    val currentPressedChange by rememberUpdatedState(onPressedChange)
+    pointerInput(Unit) {
+        coroutineScope {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                currentPressedChange(true)
+                currentPressDown()
+                var repeated = false
+                val repeatJob = launch {
+                    delay(330L)
+                    repeated = true
+                    while (isActive) {
+                        currentPressDown()
+                        currentRepeat()
+                        delay(55L)
+                    }
+                }
+                val up = waitForUpOrCancellation()
+                repeatJob.cancel()
+                currentPressedChange(false)
+                if (up != null && !repeated) {
+                    up.consume()
+                    currentTap()
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.fastKeyboardLongPressTap(
+    onPressDown: () -> Unit,
+    onTap: () -> Unit,
+    onLongPress: () -> Unit,
+    onPressedChange: (Boolean) -> Unit,
+): Modifier = composed {
+    val currentPressDown by rememberUpdatedState(onPressDown)
+    val currentTap by rememberUpdatedState(onTap)
+    val currentLongPress by rememberUpdatedState(onLongPress)
+    val currentPressedChange by rememberUpdatedState(onPressedChange)
+    pointerInput(Unit) {
+        coroutineScope {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                currentPressedChange(true)
+                currentPressDown()
+                var longPressed = false
+                val longJob = launch {
+                    delay(500L)
+                    longPressed = true
+                    currentPressDown()
+                    currentLongPress()
+                }
+                val up = waitForUpOrCancellation()
+                longJob.cancel()
+                currentPressedChange(false)
+                if (up != null && !longPressed) {
+                    up.consume()
+                    currentTap()
+                }
+            }
+        }
     }
 }

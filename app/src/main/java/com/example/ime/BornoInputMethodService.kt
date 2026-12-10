@@ -128,6 +128,15 @@ class BornoInputMethodService :
                     app.phraseRepository.observeCommittedPhrase(rawShortcut, expansion, cat)
                 }
             },
+            onToggleClipboardPinCallback = { id ->
+                app.clipboardRepository.togglePin(id)
+            },
+            onDeleteClipboardEntryCallback = { id ->
+                app.clipboardRepository.removeEntry(id)
+            },
+            onClearClipboardCallback = {
+                app.clipboardRepository.clearUnpinned()
+            },
         )
 
         serviceScope.launch {
@@ -138,6 +147,11 @@ class BornoInputMethodService :
         serviceScope.launch {
             app.phraseRepository.allPhrases.collect { phrases ->
                 controller.updateCustomPhrases(phrases)
+            }
+        }
+        serviceScope.launch {
+            app.clipboardRepository.entries.collect { entries ->
+                controller.updateClipboardEntries(entries)
             }
         }
     }
@@ -194,7 +208,14 @@ class BornoInputMethodService :
         super.onStartInputView(info, restarting)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-        controller.resetComposing()
+        val app = application as BornoKeyApplication
+        app.clipboardRepository.refreshFromSystemClipboard()
+        if (!restarting) {
+            controller.clearSessionHistory()
+            controller.setLayer(KeyboardLayer.LETTERS)
+        } else {
+            controller.resetComposing()
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {

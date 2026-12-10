@@ -57,6 +57,8 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
 
     private var sessionRawDraftTokens = mutableListOf<String>()
 
+    private val clipboardRepo = app.clipboardRepository
+
     val playgroundController = KeyboardSessionController(
         onIncrementPhraseUsage = { phraseId ->
             viewModelScope.launch(Dispatchers.IO) {
@@ -73,6 +75,15 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch(Dispatchers.IO) {
                 phraseRepo.observeCommittedPhrase(rawShortcut, expansion, cat)
             }
+        },
+        onToggleClipboardPinCallback = { id ->
+            clipboardRepo.togglePin(id)
+        },
+        onDeleteClipboardEntryCallback = { id ->
+            clipboardRepo.removeEntry(id)
+        },
+        onClearClipboardCallback = {
+            clipboardRepo.clearUnpinned()
         },
     )
 
@@ -122,6 +133,7 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         refreshImeStatus()
+        refreshClipboard()
         viewModelScope.launch {
             settings.collect { s ->
                 playgroundController.updateSettings(s)
@@ -132,6 +144,15 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
                 playgroundController.updateCustomPhrases(list)
             }
         }
+        viewModelScope.launch {
+            clipboardRepo.entries.collect { entries ->
+                playgroundController.updateClipboardEntries(entries)
+            }
+        }
+    }
+
+    fun refreshClipboard() {
+        clipboardRepo.refreshFromSystemClipboard()
     }
 
     fun refreshImeStatus() {

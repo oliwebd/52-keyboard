@@ -1,6 +1,7 @@
 package com.example
 
 import android.app.Application
+import com.example.data.clipboard.ClipboardHistoryRepository
 import com.example.data.db.BornoDatabase
 import com.example.data.prefs.KeyboardPreferencesRepository
 import com.example.data.repository.PhraseRepository
@@ -16,6 +17,9 @@ class BornoKeyApplication : Application() {
     val phraseRepository: PhraseRepository by lazy { PhraseRepository(database.customPhraseDao()) }
     val preferencesRepository: KeyboardPreferencesRepository by lazy {
         KeyboardPreferencesRepository(this)
+    }
+    val clipboardRepository: ClipboardHistoryRepository by lazy {
+        ClipboardHistoryRepository(this)
     }
 
     override fun onCreate() {
