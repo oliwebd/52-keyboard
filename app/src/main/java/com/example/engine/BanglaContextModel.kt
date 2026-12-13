@@ -149,8 +149,9 @@ object BanglaContextModel {
         val prev1 = clauseWords.lastOrNull() ?: return 0.0
         val prev2 = if (clauseWords.size >= 2) clauseWords[clauseWords.size - 2] else ""
         val window = if (prev2.isNotEmpty()) "$prev2 $prev1" else prev1
+        val grammarBoost = BanglaGrammarEngine.grammarVerbScoreAdjustment(clauseWords, candidateBangla)
 
-        return when (romanLower) {
+        val lexicalDisambig = when (romanLower) {
             "aso", "asho", "aco", "acho" -> when {
                 prev1 in setOf("কেমন", "কই", "কোথায়", "ভালো", "কত") ->
                     if (candidateBangla == "আছো") 55.0 else if (candidateBangla == "আসো") -20.0 else 0.0
@@ -273,26 +274,23 @@ object BanglaContextModel {
             }
             else -> 0.0
         }
+        return lexicalDisambig + grammarBoost
     }
 
     /**
      * Detects 2-word corrective merges where the previous committed word + current Roman token
-     * was meant as a phrase with a better first word (e.g. typed "ke" -> committed "কে", then typed "ovsta" -> "কি অবস্থা").
+     * was meant as a phrase with a better spelling, bibhokti, verb agreement, or first word.
      */
     fun detectPhraseCorrection(
         prevCommittedWord: String?,
         prevRawToken: String?,
         currentCandidates: List<String>,
     ): String? {
-        if (prevCommittedWord == null || currentCandidates.isEmpty()) return null
-        val prevRaw = prevRawToken?.lowercase()
-        val topCur = currentCandidates.firstOrNull() ?: return null
-        if (prevCommittedWord == "কে" && (prevRaw == "ke" || prevRaw == null) &&
-            topCur in setOf("অবস্থা", "খবর", "করছো", "করতেছো", "ব্যাপার", "হয়েছে", "হলো")
-        ) {
-            return "কি $topCur"
-        }
-        return null
+        return BanglaGrammarEngine.detectInteractivePhraseCorrection(
+            prevCommittedWord = prevCommittedWord,
+            prevRawToken = prevRawToken,
+            currentCandidates = currentCandidates,
+        )
     }
 
     /**
@@ -318,13 +316,27 @@ object BanglaContextModel {
     }
 
     private fun loadNgrams(): NgramTables {
-        val trigrams = HashMap<String, List<Pair<String, Double>>>(128)
-        val bigrams = HashMap<String, List<Pair<String, Double>>>(384)
+        val trigrams = HashMap<String, MutableList<Pair<String, Double>>>(256)
+        val bigrams = HashMap<String, MutableList<Pair<String, Double>>>(640)
         var sentenceStarters = listOf("আমি", "কি", "কেমন", "তুমি", "ভালো", "আসসালামু")
         var questionStarters = listOf("হ্যাঁ", "আমি", "ভালো", "না", "আলহামদুলিল্লাহ", "একটু")
 
         val stream = BanglaContextModel::class.java.classLoader?.getResourceAsStream("bangla_ngrams.txt")
             ?: return NgramTables(trigrams, bigrams, sentenceStarters, questionStarters)
+
+        fun mergeInto(map: HashMap<String, MutableList<Pair<String, Double>>>, key: String, items: List<Pair<String, Double>>) {
+            val existing = map[key]
+            if (existing == null) {
+                map[key] = items.toMutableList()
+            } else {
+                for ((word, w) in items) {
+                    val idx = existing.indexOfFirst { it.first == word }
+                    if (idx < 0) existing.add(word to w)
+                    else if (w > existing[idx].second) existing[idx] = word to w
+                }
+                existing.sortByDescending { it.second }
+            }
+        }
 
         stream.bufferedReader().useLines { lines ->
             for (raw in lines) {
@@ -345,8 +357,8 @@ object BanglaContextModel {
                 when {
                     ctx == "_START_" -> sentenceStarters = targets.map { it.first }
                     ctx == "_Q_START_" -> questionStarters = targets.map { it.first }
-                    ' ' in ctx -> trigrams[ctx] = targets
-                    else -> bigrams[ctx] = targets
+                    ' ' in ctx -> mergeInto(trigrams, ctx, targets)
+                    else -> mergeInto(bigrams, ctx, targets)
                 }
             }
         }

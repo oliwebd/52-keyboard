@@ -23,7 +23,8 @@ echo "Building Debug APK..."
 
 APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
 mkdir -p apk
-cp "$APK_PATH" "apk/BornoKey-debug.apk"
+rm -f "apk/BornoKey-debug.apk"
+cp "$APK_PATH" "apk/52Keyboard-debug.apk"
 
-echo "APK built and copied to: apk/BornoKey-debug.apk"
-ls -lh "$APK_PATH" "apk/BornoKey-debug.apk"
+echo "APK built and copied to: apk/52Keyboard-debug.apk"
+ls -lh "$APK_PATH" "apk/52Keyboard-debug.apk"

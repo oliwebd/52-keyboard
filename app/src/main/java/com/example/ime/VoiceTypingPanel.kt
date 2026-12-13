@@ -65,6 +65,7 @@ fun VoiceTypingPanel(
     onStartOrRetry: () -> Unit,
     onStopListening: () -> Unit,
     onToggleLanguage: () -> Unit,
+    onToggleSoftVoiceBoost: () -> Unit = {},
     onGrantPermission: () -> Unit,
     onSwitchSystemKeyboard: () -> Unit,
     onInsertPunctuation: (String) -> Unit,
@@ -175,28 +176,43 @@ fun VoiceTypingPanel(
                 }
             }
 
+            // 1-tap Soft Voice Boost toggle pill
             Surface(
-                color = palette.keySurface,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.height(28.dp),
+                color = if (voiceState.softVoiceBoost) palette.pillActiveBackground else palette.keySurface,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable {
+                        onPressHaptic()
+                        onToggleSoftVoiceBoost()
+                    }
+                    .testTag("voice_soft_boost_toggle"),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 9.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.GraphicEq,
-                        contentDescription = null,
-                        tint = if (isListening) palette.accentKeySurface else palette.hintText,
+                        contentDescription = "Toggle low voice boost",
+                        tint = if (voiceState.softVoiceBoost) {
+                            palette.accentKeySurface
+                        } else {
+                            palette.hintText
+                        },
                         modifier = Modifier.size(14.dp),
                     )
                     Text(
-                        text = "Free Voice",
+                        text = stringResource(
+                            if (voiceState.softVoiceBoost) R.string.voice_soft_boost_on
+                            else R.string.voice_soft_boost_off
+                        ),
                         fontFamily = PlusJakartaSansFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 10.sp,
-                        color = palette.hintText,
+                        fontWeight = if (voiceState.softVoiceBoost) FontWeight.Bold else FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        color = if (voiceState.softVoiceBoost) palette.pillActiveText else palette.hintText,
                     )
                 }
             }
@@ -292,7 +308,7 @@ fun VoiceTypingPanel(
                         )
                         val micTint = if (isListening) palette.onAccentKey else palette.pillActiveText
                         val ringScale = if (isListening) {
-                            (idlePulse + animatedRms * 0.42f).coerceAtMost(1.55f)
+                            (idlePulse + animatedRms * 0.48f).coerceAtMost(1.60f)
                         } else {
                             1.0f
                         }
@@ -342,6 +358,10 @@ fun VoiceTypingPanel(
 
                         val statusText = when {
                             voiceState.partialText.isNotBlank() -> voiceState.partialText
+                            isListening && voiceState.softVoiceBoost && isBangla ->
+                                stringResource(R.string.voice_listening_soft_bn)
+                            isListening && voiceState.softVoiceBoost ->
+                                stringResource(R.string.voice_listening_soft_en)
                             isListening && isBangla -> stringResource(R.string.voice_listening_bn)
                             isListening -> stringResource(R.string.voice_listening_en)
                             voiceState.status == VoiceTypingStatus.PROCESSING ->

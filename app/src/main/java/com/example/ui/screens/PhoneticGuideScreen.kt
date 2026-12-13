@@ -43,6 +43,15 @@ private val shorthandTips = listOf(
     PhoneticPair("ajk kbe", "আজকে কবে"),
 )
 
+private val grammarTips = listOf(
+    PhoneticPair("ami kase -> আমার কাছে", "বিভক্তি সংশোধন"),
+    PhoneticPair("tmi aci -> তুমি আছো", "পুরুষ-ক্রিয়া সঙ্গতি"),
+    PhoneticPair("apni koro -> আপনি করেন", "সম্মানসূচক ক্রিয়া"),
+    PhoneticPair("koresi na -> করিনি", "অতীত নেতিবাচক"),
+    PhoneticPair("val aci -> ভালো আছি", "প্রমিত বানান"),
+    PhoneticPair("kmn aco। -> কেমন আছো?", "প্রশ্নবোধক চিহ্ন"),
+)
+
 private val vowelPairs = listOf(
     PhoneticPair("o", "অ"),
     PhoneticPair("a / A", "আ / া"),
@@ -166,6 +175,45 @@ fun PhoneticGuideScreen(modifier: Modifier = Modifier) {
                                     fontSize = 17.sp,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                GuideSectionCard(
+                    title = "Smart Spelling & Grammar Check",
+                    subtitle = "Detects Bangla spelling, verb agreement, bibhokti, and punctuation automatically",
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        grammarTips.forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = pair.key,
+                                    fontFamily = HindSiliguriFamily,
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = RoundedCornerShape(8.dp),
+                                ) {
+                                    Text(
+                                        text = pair.bangla,
+                                        fontFamily = HindSiliguriFamily,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
                             }
                         }
                     }

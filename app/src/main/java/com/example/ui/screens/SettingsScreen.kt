@@ -59,12 +59,14 @@ fun SettingsScreen(
     onSetLanguage: (KeyboardLanguage) -> Unit,
     onSetBanglaAutoCorrect: (Boolean) -> Unit,
     onSetEnglishAutoCorrect: (Boolean) -> Unit,
+    onSetBanglaSpellingGrammarCheck: (Boolean) -> Unit = {},
     onSetDoubleSpaceDari: (Boolean) -> Unit,
     onSetShowNumberRow: (Boolean) -> Unit,
     onSetShowBanglaHints: (Boolean) -> Unit,
     onSetShowKeyPopup: (Boolean) -> Unit,
     onSetHapticFeedback: (Boolean) -> Unit,
     onSetClipboardEnabled: (Boolean) -> Unit,
+    onSetVoiceSoftBoost: (Boolean) -> Unit = {},
     onClearLearnedDictionary: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -179,6 +181,14 @@ fun SettingsScreen(
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     SettingsToggleRow(
+                        title = "Bangla Spelling & Grammar Check",
+                        subtitle = "Detect Bangla spelling, verb agreement, case, and question punctuation fixes",
+                        checked = settings.banglaSpellingGrammarCheck,
+                        testTag = "toggle_bangla_spelling_grammar",
+                        onCheckedChange = onSetBanglaSpellingGrammarCheck,
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    SettingsToggleRow(
                         title = "Double-Space for Dari (।) / Period",
                         subtitle = "Tap Space twice quickly to end a Bangla sentence with ।",
                         checked = settings.doubleSpaceDari,
@@ -267,6 +277,14 @@ fun SettingsScreen(
                         checked = settings.clipboardEnabled,
                         testTag = "toggle_clipboard_enabled",
                         onCheckedChange = onSetClipboardEnabled,
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    SettingsToggleRow(
+                        title = "Low / Soft Voice Mic Boost",
+                        subtitle = "Amplify quiet or whispered speech and extend pause timeout in voice typing",
+                        checked = settings.voiceSoftBoost,
+                        testTag = "toggle_voice_soft_boost",
+                        onCheckedChange = onSetVoiceSoftBoost,
                     )
                 }
             }

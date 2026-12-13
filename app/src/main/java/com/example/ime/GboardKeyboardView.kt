@@ -42,6 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.KeyboardReturn
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -57,6 +58,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.North
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
@@ -195,6 +197,21 @@ fun GboardKeyboardView(
                     controller.openVoiceTyping(target)
                 }
             },
+            onOpenGrammar = {
+                triggerTouchDownHaptic()
+                if (state.activeLayer == KeyboardLayer.VOICE) {
+                    controller.closeVoiceTyping(target)
+                }
+                if (state.activeLayer == KeyboardLayer.GRAMMAR) {
+                    controller.setLayer(KeyboardLayer.LETTERS)
+                } else {
+                    controller.openGrammarAssistant(target)
+                }
+            },
+            onApplyLiveGrammarFix = {
+                triggerTouchDownHaptic()
+                controller.onApplyLiveGrammarFix(target)
+            },
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -302,6 +319,7 @@ fun GboardKeyboardView(
                     onStartOrRetry = { controller.startOrRetryVoiceTyping() },
                     onStopListening = { controller.stopVoiceTyping() },
                     onToggleLanguage = { controller.toggleVoiceLanguage() },
+                    onToggleSoftVoiceBoost = { controller.toggleVoiceSoftBoost() },
                     onGrantPermission = { controller.requestMicPermission() },
                     onSwitchSystemKeyboard = { target.switchSystemKeyboard() },
                     onInsertPunctuation = { p -> controller.onKeyPress(p, target) },
@@ -309,6 +327,17 @@ fun GboardKeyboardView(
                     onBackspace = { controller.onBackspace(target) },
                     onEnter = { controller.onEnter(target) },
                     onBackToLetters = { controller.closeVoiceTyping(target) },
+                )
+            }
+
+            KeyboardLayer.GRAMMAR -> {
+                GrammarAssistantPanel(
+                    proofread = state.grammarProofread,
+                    palette = palette,
+                    onPressHaptic = triggerTouchDownHaptic,
+                    onApplyFixes = { controller.applyFullGrammarCorrection(target) },
+                    onRefresh = { controller.refreshGrammarAssistant(target) },
+                    onBackToLetters = { controller.setLayer(KeyboardLayer.LETTERS) },
                 )
             }
 
@@ -346,6 +375,8 @@ private fun KeyboardTopStrip(
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenVoice: () -> Unit,
+    onOpenGrammar: () -> Unit,
+    onApplyLiveGrammarFix: () -> Unit,
 ) {
     val isComposing = state.composingToken.isNotEmpty()
     val latestClip = state.clipboardEntries.firstOrNull()
@@ -415,7 +446,12 @@ private fun KeyboardTopStrip(
 
                     Spacer(modifier = Modifier.width(4.dp))
 
-                    val showNextWordPredictions = state.activeLayer == KeyboardLayer.LETTERS &&
+                    val liveFix = state.liveGrammarFix
+                    val showLiveGrammarFix = liveFix != null &&
+                        state.settings.banglaSpellingGrammarCheck &&
+                        state.activeLayer == KeyboardLayer.LETTERS
+                    val showNextWordPredictions = !showLiveGrammarFix &&
+                        state.activeLayer == KeyboardLayer.LETTERS &&
                         state.recentCommittedWords.isNotEmpty() &&
                         state.suggestions.isNotEmpty()
 
@@ -426,7 +462,48 @@ private fun KeyboardTopStrip(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = !showNextWordPredictions &&
+                            visible = showLiveGrammarFix,
+                            enter = fadeIn(tween(140)) + scaleIn(initialScale = 0.94f, animationSpec = tween(140)),
+                            exit = fadeOut(tween(100)),
+                        ) {
+                            if (liveFix != null) {
+                                Surface(
+                                    color = palette.pillActiveBackground,
+                                    shape = RoundedCornerShape(16.dp),
+                                    modifier = Modifier
+                                        .height(30.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .clickable(onClick = onApplyLiveGrammarFix)
+                                        .testTag("keyboard_live_grammar_fix_chip"),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.AutoFixHigh,
+                                            contentDescription = null,
+                                            tint = palette.pillActiveText,
+                                            modifier = Modifier.size(13.dp),
+                                        )
+                                        Text(
+                                            text = liveFix.replacement.trim(),
+                                            fontFamily = HindSiliguriFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                            color = palette.pillActiveText,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = !showLiveGrammarFix &&
+                                !showNextWordPredictions &&
                                 state.settings.clipboardEnabled &&
                                 latestClip != null &&
                                 state.activeLayer != KeyboardLayer.CLIPBOARD,
@@ -509,13 +586,21 @@ private fun KeyboardTopStrip(
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
 
-                    // Right Quick Toolbar (Language switch moved exclusively to bottom Globe key)
+                    // Right Quick Toolbar (Language switch on bottom Globe key)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(1.dp),
                     ) {
+                        StripIconButton(
+                            icon = Icons.Filled.Spellcheck,
+                            contentDesc = "Bangla spelling & grammar check",
+                            active = state.activeLayer == KeyboardLayer.GRAMMAR,
+                            palette = palette,
+                            testTag = "keyboard_grammar_btn",
+                            onClick = onOpenGrammar,
+                        )
                         StripIconButton(
                             icon = Icons.Filled.Bolt,
                             contentDesc = "Quick phrases",
@@ -646,7 +731,8 @@ private fun StripIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(32.dp)
+            .width(30.dp)
+            .height(34.dp)
             .clip(CircleShape)
             .background(if (active) palette.pillActiveBackground else Color.Transparent)
             .clickable(onClick = onClick)
@@ -657,7 +743,7 @@ private fun StripIconButton(
             imageVector = icon,
             contentDescription = contentDesc,
             tint = if (active) palette.pillActiveText else palette.hintText,
-            modifier = Modifier.size(19.dp),
+            modifier = Modifier.size(18.dp),
         )
     }
 }

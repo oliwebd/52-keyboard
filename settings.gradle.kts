@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "BornoKey"
+rootProject.name = "52 Keyboard"
 
 include(":app")

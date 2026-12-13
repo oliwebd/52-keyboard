@@ -29,6 +29,7 @@ data class KeyboardSettings(
     val activeLanguage: KeyboardLanguage = KeyboardLanguage.BANGLA_PHONETIC,
     val banglaAutoCorrect: Boolean = false,
     val englishAutoCorrect: Boolean = false,
+    val banglaSpellingGrammarCheck: Boolean = true,
     val showNumberRow: Boolean = false,
     val showBanglaHints: Boolean = true,
     val showKeyPopup: Boolean = true,
@@ -36,6 +37,7 @@ data class KeyboardSettings(
     val soundFeedback: Boolean = false,
     val doubleSpaceDari: Boolean = true,
     val clipboardEnabled: Boolean = true,
+    val voiceSoftBoost: Boolean = true,
 )
 
 class KeyboardPreferencesRepository(private val context: Context) {
@@ -44,6 +46,7 @@ class KeyboardPreferencesRepository(private val context: Context) {
         val ACTIVE_LANGUAGE = stringPreferencesKey("active_language")
         val BANGLA_AUTOCORRECT = booleanPreferencesKey("bangla_autocorrect")
         val ENGLISH_AUTOCORRECT = booleanPreferencesKey("english_autocorrect")
+        val BANGLA_SPELLING_GRAMMAR = booleanPreferencesKey("bangla_spelling_grammar")
         val SHOW_NUMBER_ROW = booleanPreferencesKey("show_number_row")
         val SHOW_BANGLA_HINTS = booleanPreferencesKey("show_bangla_hints")
         val SHOW_KEY_POPUP = booleanPreferencesKey("show_key_popup")
@@ -51,6 +54,7 @@ class KeyboardPreferencesRepository(private val context: Context) {
         val SOUND_FEEDBACK = booleanPreferencesKey("sound_feedback")
         val DOUBLE_SPACE_DARI = booleanPreferencesKey("double_space_dari")
         val CLIPBOARD_ENABLED = booleanPreferencesKey("clipboard_enabled")
+        val VOICE_SOFT_BOOST = booleanPreferencesKey("voice_soft_boost")
     }
 
     val settingsFlow: Flow<KeyboardSettings> = context.dataStore.data.map { prefs ->
@@ -63,6 +67,7 @@ class KeyboardPreferencesRepository(private val context: Context) {
             } ?: KeyboardLanguage.BANGLA_PHONETIC,
             banglaAutoCorrect = prefs[Keys.BANGLA_AUTOCORRECT] ?: false,
             englishAutoCorrect = prefs[Keys.ENGLISH_AUTOCORRECT] ?: false,
+            banglaSpellingGrammarCheck = prefs[Keys.BANGLA_SPELLING_GRAMMAR] ?: true,
             showNumberRow = prefs[Keys.SHOW_NUMBER_ROW] ?: false,
             showBanglaHints = prefs[Keys.SHOW_BANGLA_HINTS] ?: true,
             showKeyPopup = prefs[Keys.SHOW_KEY_POPUP] ?: true,
@@ -70,6 +75,7 @@ class KeyboardPreferencesRepository(private val context: Context) {
             soundFeedback = prefs[Keys.SOUND_FEEDBACK] ?: false,
             doubleSpaceDari = prefs[Keys.DOUBLE_SPACE_DARI] ?: true,
             clipboardEnabled = prefs[Keys.CLIPBOARD_ENABLED] ?: true,
+            voiceSoftBoost = prefs[Keys.VOICE_SOFT_BOOST] ?: true,
         )
     }
 
@@ -87,6 +93,10 @@ class KeyboardPreferencesRepository(private val context: Context) {
 
     suspend fun setEnglishAutoCorrect(enabled: Boolean) {
         context.dataStore.edit { it[Keys.ENGLISH_AUTOCORRECT] = enabled }
+    }
+
+    suspend fun setBanglaSpellingGrammarCheck(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.BANGLA_SPELLING_GRAMMAR] = enabled }
     }
 
     suspend fun setShowNumberRow(enabled: Boolean) {
@@ -115,5 +125,9 @@ class KeyboardPreferencesRepository(private val context: Context) {
 
     suspend fun setClipboardEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.CLIPBOARD_ENABLED] = enabled }
+    }
+
+    suspend fun setVoiceSoftBoost(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.VOICE_SOFT_BOOST] = enabled }
     }
 }

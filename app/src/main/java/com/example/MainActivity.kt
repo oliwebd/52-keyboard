@@ -170,6 +170,7 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
     val learnedItemCount by viewModel.learnedItemCount.collectAsStateWithLifecycle()
     val imeStatus by viewModel.imeStatus.collectAsStateWithLifecycle()
     val editorState by viewModel.playgroundEditor.collectAsStateWithLifecycle()
+    val playgroundProofread by viewModel.playgroundProofread.collectAsStateWithLifecycle()
     val keyboardState by viewModel.playgroundController.state.collectAsStateWithLifecycle()
 
     fun navigateToTab(route: String) {
@@ -244,12 +245,14 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
                             PlaygroundScreen(
                                 imeStatus = imeStatus,
                                 editorState = editorState,
+                                playgroundProofread = playgroundProofread,
                                 keyboardState = keyboardState,
                                 controller = viewModel.playgroundController,
                                 inputTarget = viewModel.playgroundInputTarget,
                                 onSendMessage = viewModel::sendPlaygroundMessage,
                                 onSaveDraftPhrase = viewModel::savePlaygroundDraftToDictionary,
                                 onClearDraft = viewModel::clearPlaygroundDraft,
+                                onApplyGrammarFix = viewModel::applyPlaygroundProofreadFix,
                                 onSampleClick = viewModel::simulateSampleTyping,
                                 onToggleThemeQuick = viewModel::toggleThemeQuick,
                                 onOpenSettingsTab = { navigateToTab(AppRoutes.ROUTE_SETTINGS) },
@@ -274,12 +277,14 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
                                 onSetLanguage = viewModel::setActiveLanguage,
                                 onSetBanglaAutoCorrect = viewModel::setBanglaAutoCorrect,
                                 onSetEnglishAutoCorrect = viewModel::setEnglishAutoCorrect,
+                                onSetBanglaSpellingGrammarCheck = viewModel::setBanglaSpellingGrammarCheck,
                                 onSetDoubleSpaceDari = viewModel::setDoubleSpaceDari,
                                 onSetShowNumberRow = viewModel::setShowNumberRow,
                                 onSetShowBanglaHints = viewModel::setShowBanglaHints,
                                 onSetShowKeyPopup = viewModel::setShowKeyPopup,
                                 onSetHapticFeedback = viewModel::setHapticFeedback,
                                 onSetClipboardEnabled = viewModel::setClipboardEnabled,
+                                onSetVoiceSoftBoost = viewModel::setVoiceSoftBoost,
                                 onClearLearnedDictionary = viewModel::clearLearnedDictionary,
                             )
                         }

@@ -12,6 +12,8 @@ import com.example.data.db.CustomPhraseEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
 import com.example.data.prefs.ThemeMode
+import com.example.engine.BanglaGrammarEngine
+import com.example.engine.BanglaProofreadResult
 import com.example.ime.BornoInputMethodService
 import com.example.ime.KeyboardInputTarget
 import com.example.ime.KeyboardLayer
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -68,6 +71,21 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _playgroundEditor = MutableStateFlow(PlaygroundEditorState())
     val playgroundEditor: StateFlow<PlaygroundEditorState> = _playgroundEditor.asStateFlow()
+
+    val playgroundProofread: StateFlow<BanglaProofreadResult?> = combine(
+        _playgroundEditor,
+        settings,
+    ) { editor, currentSettings ->
+        if (!currentSettings.banglaSpellingGrammarCheck || editor.committedText.isBlank()) {
+            null
+        } else {
+            val result = BanglaGrammarEngine.proofread(
+                inputText = editor.committedText,
+                convertPhoneticRoman = true,
+            )
+            if (result.hasChanges) result else null
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private var sessionRawDraftTokens = mutableListOf<String>()
 
@@ -146,6 +164,10 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         onSetVoiceLanguageCallback = { tag ->
             voiceController.setLanguageTag(tag)
         },
+        onSetVoiceSoftBoostCallback = { enabled ->
+            voiceController.setSoftVoiceBoost(enabled, restartIfListening = true)
+            setVoiceSoftBoost(enabled)
+        },
         onRequestMicPermissionCallback = {
             _micPermissionRequests.tryEmit(Unit)
         },
@@ -201,6 +223,7 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             settings.collect { s ->
                 clipboardRepo.isEnabled = s.clipboardEnabled
+                voiceController.setSoftVoiceBoost(s.voiceSoftBoost, restartIfListening = false)
                 playgroundController.updateSettings(s)
             }
         }
@@ -311,6 +334,20 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         playgroundController.clearSessionHistory()
     }
 
+    fun applyPlaygroundProofreadFix() {
+        val committed = _playgroundEditor.value.committedText
+        if (committed.isBlank()) return
+        val proof = BanglaGrammarEngine.proofread(committed, convertPhoneticRoman = true)
+        if (!proof.hasChanges) return
+        _playgroundEditor.update {
+            it.copy(
+                committedText = proof.correctedText,
+                composingText = "",
+            )
+        }
+        playgroundController.resetComposing()
+    }
+
     fun simulateSampleTyping(sampleRoman: String) {
         clearPlaygroundDraft()
         sessionRawDraftTokens.addAll(sampleRoman.lowercase().split(" ").filter { it.isNotBlank() })
@@ -360,6 +397,10 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) { prefsRepo.setEnglishAutoCorrect(enabled) }
     }
 
+    fun setBanglaSpellingGrammarCheck(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) { prefsRepo.setBanglaSpellingGrammarCheck(enabled) }
+    }
+
     fun setShowNumberRow(enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) { prefsRepo.setShowNumberRow(enabled) }
     }
@@ -388,6 +429,11 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
             clipboardRepo.refreshFromSystemClipboard()
         }
         viewModelScope.launch(Dispatchers.IO) { prefsRepo.setClipboardEnabled(enabled) }
+    }
+
+    fun setVoiceSoftBoost(enabled: Boolean) {
+        voiceController.setSoftVoiceBoost(enabled, restartIfListening = true)
+        viewModelScope.launch(Dispatchers.IO) { prefsRepo.setVoiceSoftBoost(enabled) }
     }
 
     fun addPhrase(shortcut: String, expansion: String, category: String) {

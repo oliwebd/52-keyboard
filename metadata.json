@@ -1,6 +1,6 @@
 {
-  "name": "BornoKey",
-  "description": "Gboard-style Bangla phonetic and English keyboard with fast auto-correct, dark mode, and custom quick phrases.",
+  "name": "52 Keyboard",
+  "description": "Gboard-style 52 Keyboard for phonetic Bangla & English with spelling and grammar corrections, free voice typing, clipboard, and custom phrases.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

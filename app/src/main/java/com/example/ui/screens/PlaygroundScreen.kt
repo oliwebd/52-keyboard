@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
@@ -58,9 +59,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.engine.BanglaProofreadResult
 import com.example.ime.GboardKeyboardView
 import com.example.ime.KeyboardInputTarget
 import com.example.ime.KeyboardSessionController
@@ -81,12 +84,14 @@ private val sampleShortcuts = listOf(
 fun PlaygroundScreen(
     imeStatus: ImeSetupStatus,
     editorState: PlaygroundEditorState,
+    playgroundProofread: BanglaProofreadResult? = null,
     keyboardState: KeyboardUiState,
     controller: KeyboardSessionController,
     inputTarget: KeyboardInputTarget,
     onSendMessage: () -> Unit,
     onSaveDraftPhrase: () -> Unit,
     onClearDraft: () -> Unit,
+    onApplyGrammarFix: () -> Unit = {},
     onSampleClick: (String) -> Unit,
     onToggleThemeQuick: () -> Unit,
     onOpenSettingsTab: () -> Unit,
@@ -222,7 +227,72 @@ fun PlaygroundScreen(
                         }
                     }
 
-                    // Active Input Field connected directly to BornoKey Playground Controller
+                    // Live Spelling & Grammar Checker Strip for Playground Text
+                    AnimatedVisibility(visible = playgroundProofread?.hasChanges == true) {
+                        if (playgroundProofread != null && playgroundProofread.hasChanges) {
+                            val firstFix = playgroundProofread.corrections.firstOrNull()
+                            Surface(
+                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.78f),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 2.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable(onClick = onApplyGrammarFix)
+                                    .testTag("playground_grammar_fix_banner"),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.AutoFixHigh,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (firstFix != null) {
+                                                "${firstFix.kind.badgeBn}: ${firstFix.original} → ${firstFix.replacement}"
+                                            } else {
+                                                "${playgroundProofread.corrections.size}টি সংশোধন পাওয়া গেছে"
+                                            },
+                                            fontFamily = HindSiliguriFamily,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 12.sp,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = playgroundProofread.correctedText.trim(),
+                                            fontFamily = HindSiliguriFamily,
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shape = RoundedCornerShape(10.dp),
+                                    ) {
+                                        Text(
+                                            text = "Fix (${playgroundProofread.corrections.size})",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Active Input Field connected directly to 52 Keyboard Playground Controller
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

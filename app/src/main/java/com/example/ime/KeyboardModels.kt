@@ -7,6 +7,8 @@ import com.example.data.db.CustomPhraseEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
 import com.example.data.prefs.ThemeMode
+import com.example.engine.BanglaLiveFix
+import com.example.engine.BanglaProofreadResult
 import com.example.engine.SuggestionCandidate
 
 enum class ShiftState {
@@ -23,6 +25,7 @@ enum class KeyboardLayer {
     PHRASES,
     CLIPBOARD,
     VOICE,
+    GRAMMAR,
 }
 
 enum class VoiceTypingStatus {
@@ -42,6 +45,7 @@ data class VoiceTypingState(
     val partialText: String = "",
     val lastCommittedText: String = "",
     val errorMessage: String? = null,
+    val softVoiceBoost: Boolean = true,
 )
 
 @Immutable
@@ -56,6 +60,8 @@ data class KeyboardUiState(
     val recentCommittedWords: List<String> = emptyList(),
     val clipboardEntries: List<ClipboardEntry> = emptyList(),
     val voiceState: VoiceTypingState = VoiceTypingState(),
+    val liveGrammarFix: BanglaLiveFix? = null,
+    val grammarProofread: BanglaProofreadResult? = null,
 )
 
 @Immutable

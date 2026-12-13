@@ -189,6 +189,12 @@ class BornoInputMethodService :
             onSetVoiceLanguageCallback = { tag ->
                 voiceController.setLanguageTag(tag)
             },
+            onSetVoiceSoftBoostCallback = { enabled ->
+                voiceController.setSoftVoiceBoost(enabled, restartIfListening = true)
+                serviceScope.launch(Dispatchers.IO) {
+                    app.preferencesRepository.setVoiceSoftBoost(enabled)
+                }
+            },
             onRequestMicPermissionCallback = {
                 val intent = Intent(this@BornoInputMethodService, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -207,6 +213,7 @@ class BornoInputMethodService :
         serviceScope.launch {
             app.preferencesRepository.settingsFlow.collect { settings ->
                 app.clipboardRepository.isEnabled = settings.clipboardEnabled
+                voiceController.setSoftVoiceBoost(settings.voiceSoftBoost, restartIfListening = false)
                 controller.updateSettings(settings)
             }
         }

@@ -4,9 +4,12 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -18,7 +21,8 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Free, zero-API-key Bangla & English voice typing engine powered by Android's built-in
- * system SpeechRecognizer (supports both bn-BD and en-US with live partial results and RMS metering).
+ * system SpeechRecognizer, enhanced with adaptive Soft-Voice Mic Boost (API 33+ AudioRecord PCM
+ * pre-amp + AGC pipe with automatic OEM fallback) and generous silence/VAD tuning for quiet voices.
  */
 class VoiceRecognizerController(
     private val context: Context,
@@ -31,7 +35,14 @@ class VoiceRecognizerController(
     val voiceState: StateFlow<VoiceTypingState> = _voiceState.asStateFlow()
 
     private var speechRecognizer: SpeechRecognizer? = null
+    private var softVoicePipe: Any? = null // SoftVoiceAudioPipe on API 33+
     private var isActiveSession = false
+    private var usingAudioPipeForSession = false
+    private var pipeSupportedOnDevice = true
+    private var hadSpeechActivityInSession = false
+    private var maxRmsObserved = 0f
+    private var sessionStartMs = 0L
+    private var autoRetryUsed = false
 
     fun hasMicPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
@@ -40,87 +51,159 @@ class VoiceRecognizerController(
     fun isSpeechAvailable(): Boolean =
         SpeechRecognizer.isRecognitionAvailable(context)
 
+    fun setSoftVoiceBoost(enabled: Boolean, restartIfListening: Boolean = true) {
+        runOnMain {
+            val changed = _voiceState.value.softVoiceBoost != enabled
+            _voiceState.update { it.copy(softVoiceBoost = enabled) }
+            if (changed && restartIfListening && isActiveSession) {
+                val tag = _voiceState.value.languageTag
+                try {
+                    speechRecognizer?.cancel()
+                } catch (_: Throwable) {
+                }
+                isActiveSession = false
+                destroyRecognizerInternal()
+                startListeningInternal(tag, isInternalRetry = false)
+            }
+        }
+    }
+
     fun startListening(languageTag: String) {
         runOnMain {
-            if (!hasMicPermission()) {
-                _voiceState.update {
-                    it.copy(
-                        status = VoiceTypingStatus.NEEDS_PERMISSION,
-                        languageTag = languageTag,
-                        rmsLevel = 0f,
-                        partialText = "",
-                        errorMessage = null,
-                    )
-                }
-                return@runOnMain
-            }
+            autoRetryUsed = false
+            startListeningInternal(languageTag, isInternalRetry = false)
+        }
+    }
 
-            if (!isSpeechAvailable()) {
-                _voiceState.update {
-                    it.copy(
-                        status = VoiceTypingStatus.UNAVAILABLE,
-                        languageTag = languageTag,
-                        rmsLevel = 0f,
-                        partialText = "",
-                        errorMessage = "Speech recognition service is not installed or enabled on this device.",
-                    )
-                }
-                return@runOnMain
-            }
-
-            // Recreate cleanly if previously errored or switched language
-            destroyRecognizerInternal()
-
-            val recognizer = try {
-                SpeechRecognizer.createSpeechRecognizer(context).also {
-                    it.setRecognitionListener(createListener())
-                }
-            } catch (t: Throwable) {
-                _voiceState.update {
-                    it.copy(
-                        status = VoiceTypingStatus.ERROR,
-                        languageTag = languageTag,
-                        rmsLevel = 0f,
-                        errorMessage = "Could not start microphone: ${t.localizedMessage ?: "unknown error"}",
-                    )
-                }
-                return@runOnMain
-            }
-            speechRecognizer = recognizer
-
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageTag)
-                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
-                putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
-                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1600L)
-                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1300L)
-            }
-
-            isActiveSession = true
+    private fun startListeningInternal(languageTag: String, isInternalRetry: Boolean) {
+        if (!hasMicPermission()) {
             _voiceState.update {
                 it.copy(
-                    status = VoiceTypingStatus.LISTENING,
+                    status = VoiceTypingStatus.NEEDS_PERMISSION,
                     languageTag = languageTag,
-                    rmsLevel = 0.1f,
+                    rmsLevel = 0f,
                     partialText = "",
                     errorMessage = null,
                 )
             }
+            return
+        }
 
-            try {
-                recognizer.startListening(intent)
-            } catch (t: Throwable) {
-                isActiveSession = false
-                _voiceState.update {
-                    it.copy(
-                        status = VoiceTypingStatus.ERROR,
-                        rmsLevel = 0f,
-                        errorMessage = "Failed to listen: ${t.localizedMessage ?: "mic unavailable"}",
-                    )
-                }
+        if (!isSpeechAvailable()) {
+            _voiceState.update {
+                it.copy(
+                    status = VoiceTypingStatus.UNAVAILABLE,
+                    languageTag = languageTag,
+                    rmsLevel = 0f,
+                    partialText = "",
+                    errorMessage = "Speech recognition service is not installed or enabled on this device.",
+                )
+            }
+            return
+        }
+
+        // Recreate cleanly if previously errored or switched language
+        destroyRecognizerInternal()
+
+        val recognizer = try {
+            SpeechRecognizer.createSpeechRecognizer(context).also {
+                it.setRecognitionListener(createListener())
+            }
+        } catch (t: Throwable) {
+            _voiceState.update {
+                it.copy(
+                    status = VoiceTypingStatus.ERROR,
+                    languageTag = languageTag,
+                    rmsLevel = 0f,
+                    errorMessage = "Could not start microphone: ${t.localizedMessage ?: "unknown error"}",
+                )
+            }
+            return
+        }
+        speechRecognizer = recognizer
+
+        val boostEnabled = _voiceState.value.softVoiceBoost
+        val minSpeechMillis = if (boostEnabled) 5000L else 2500L
+        val completeSilenceMillis = if (boostEnabled) 3000L else 1800L
+        val possibleSilenceMillis = if (boostEnabled) 2500L else 1500L
+
+        usingAudioPipeForSession = false
+        hadSpeechActivityInSession = false
+        maxRmsObserved = 0f
+        sessionStartMs = SystemClock.elapsedRealtime()
+
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageTag)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, minSpeechMillis)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, completeSilenceMillis)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, possibleSilenceMillis)
+        }
+
+        // On Android 13+, attach our adaptive low-voice AudioRecord pre-amp pipe when soft boost is ON
+        if (boostEnabled && pipeSupportedOnDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val pipe = SoftVoiceAudioPipe(context)
+            val readFd = pipe.start(
+                sampleRateHz = 16000,
+                onVisualRms = { visualRms ->
+                    runOnMain {
+                        if (isActiveSession && usingAudioPipeForSession) {
+                            if (visualRms >= 0.16f) hadSpeechActivityInSession = true
+                            maxRmsObserved = maxOf(maxRmsObserved, visualRms)
+                            _voiceState.update { it.copy(rmsLevel = visualRms) }
+                        }
+                    }
+                },
+                onFailure = {
+                    // Fallback gracefully on next session if AudioRecord read fails
+                    runOnMain {
+                        pipeSupportedOnDevice = false
+                    }
+                },
+            )
+            if (readFd != null) {
+                softVoicePipe = pipe
+                usingAudioPipeForSession = true
+                intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, readFd)
+                intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)
+            } else {
+                pipe.closeAll()
+            }
+        }
+
+        isActiveSession = true
+        _voiceState.update {
+            it.copy(
+                status = VoiceTypingStatus.LISTENING,
+                languageTag = languageTag,
+                rmsLevel = 0.1f,
+                partialText = if (isInternalRetry) it.partialText else "",
+                errorMessage = null,
+            )
+        }
+
+        try {
+            recognizer.startListening(intent)
+        } catch (t: Throwable) {
+            isActiveSession = false
+            destroyRecognizerInternal()
+            if (usingAudioPipeForSession) {
+                pipeSupportedOnDevice = false
+                startListeningInternal(languageTag, isInternalRetry = true)
+                return
+            }
+            _voiceState.update {
+                it.copy(
+                    status = VoiceTypingStatus.ERROR,
+                    rmsLevel = 0f,
+                    errorMessage = "Failed to listen: ${t.localizedMessage ?: "mic unavailable"}",
+                )
             }
         }
     }
@@ -128,6 +211,7 @@ class VoiceRecognizerController(
     fun stopListening() {
         runOnMain {
             if (!isActiveSession) return@runOnMain
+            stopPipeWriteInternal()
             _voiceState.update {
                 it.copy(
                     status = VoiceTypingStatus.PROCESSING,
@@ -138,6 +222,7 @@ class VoiceRecognizerController(
                 speechRecognizer?.stopListening()
             } catch (_: Throwable) {
                 isActiveSession = false
+                destroyRecognizerInternal()
                 _voiceState.update { it.copy(status = VoiceTypingStatus.IDLE) }
             }
         }
@@ -194,6 +279,7 @@ class VoiceRecognizerController(
                 } catch (_: Throwable) {
                 }
                 isActiveSession = false
+                destroyRecognizerInternal()
             }
             _voiceState.update {
                 it.copy(
@@ -215,12 +301,23 @@ class VoiceRecognizerController(
         }
     }
 
+    private fun stopPipeWriteInternal() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            (softVoicePipe as? SoftVoiceAudioPipe)?.stopRecordingAndCloseWrite()
+        }
+    }
+
     private fun destroyRecognizerInternal() {
+        usingAudioPipeForSession = false
         try {
             speechRecognizer?.destroy()
         } catch (_: Throwable) {
         }
         speechRecognizer = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            (softVoicePipe as? SoftVoiceAudioPipe)?.closeAll()
+        }
+        softVoicePipe = null
     }
 
     private fun createListener() = object : RecognitionListener {
@@ -234,11 +331,21 @@ class VoiceRecognizerController(
             }
         }
 
-        override fun onBeginningOfSpeech() {}
+        override fun onBeginningOfSpeech() {
+            hadSpeechActivityInSession = true
+        }
 
         override fun onRmsChanged(rmsdB: Float) {
             if (!isActiveSession) return
-            val normalized = ((rmsdB + 2f) / 12f).coerceIn(0.05f, 1f)
+            // When softVoicePipe is streaming, our PCM processor provides direct calibrated RMS updates
+            if (usingAudioPipeForSession) return
+            val normalized = if (_voiceState.value.softVoiceBoost) {
+                ((rmsdB + 5f) / 11f).coerceIn(0.08f, 1f)
+            } else {
+                ((rmsdB + 2f) / 12f).coerceIn(0.05f, 1f)
+            }
+            if (normalized >= 0.16f) hadSpeechActivityInSession = true
+            maxRmsObserved = maxOf(maxRmsObserved, normalized)
             _voiceState.update { it.copy(rmsLevel = normalized) }
         }
 
@@ -246,6 +353,7 @@ class VoiceRecognizerController(
 
         override fun onEndOfSpeech() {
             if (!isActiveSession) return
+            stopPipeWriteInternal()
             _voiceState.update {
                 it.copy(
                     status = VoiceTypingStatus.PROCESSING,
@@ -256,11 +364,17 @@ class VoiceRecognizerController(
 
         override fun onError(error: Int) {
             if (!isActiveSession) return
+            val wasUsingPipe = usingAudioPipeForSession
+            val hadSpeech = hadSpeechActivityInSession
+            val peakRms = maxRmsObserved
+            val elapsedMs = SystemClock.elapsedRealtime() - sessionStartMs
             isActiveSession = false
+
             val partial = _voiceState.value.partialText.trim()
             if (partial.isNotEmpty() &&
                 (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
             ) {
+                destroyRecognizerInternal()
                 _voiceState.update {
                     it.copy(
                         status = VoiceTypingStatus.IDLE,
@@ -275,6 +389,7 @@ class VoiceRecognizerController(
             }
 
             if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                destroyRecognizerInternal()
                 _voiceState.update {
                     it.copy(
                         status = VoiceTypingStatus.NEEDS_PERMISSION,
@@ -286,9 +401,42 @@ class VoiceRecognizerController(
                 return
             }
 
+            // Seamless OEM fallback: if SpeechRecognizer on this ROM rejects EXTRA_AUDIO_SOURCE pipe
+            val isPipeUnsupportedError = error == SpeechRecognizer.ERROR_AUDIO ||
+                error == SpeechRecognizer.ERROR_CLIENT ||
+                error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ||
+                error == SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT
+            if (wasUsingPipe && !hadSpeech && isPipeUnsupportedError) {
+                pipeSupportedOnDevice = false
+                destroyRecognizerInternal()
+                startListeningInternal(_voiceState.value.languageTag, isInternalRetry = true)
+                return
+            }
+
+            // One-shot automatic retry when low voice triggered subtle activity or timed out too fast
+            val isTimeoutOrNoMatch = error == SpeechRecognizer.ERROR_NO_MATCH ||
+                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+            if (!autoRetryUsed &&
+                _voiceState.value.softVoiceBoost &&
+                isTimeoutOrNoMatch &&
+                (peakRms >= 0.14f || elapsedMs < 2200L)
+            ) {
+                autoRetryUsed = true
+                destroyRecognizerInternal()
+                startListeningInternal(_voiceState.value.languageTag, isInternalRetry = true)
+                return
+            }
+
+            destroyRecognizerInternal()
+
+            val isBangla = _voiceState.value.languageTag.startsWith("bn")
             val message = when (error) {
-                SpeechRecognizer.ERROR_NO_MATCH -> "কিছু বোঝা যায়নি — আবার বলুন"
-                SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "কোনো কথা শোনা যায়নি — মাইক ট্যাপ করে বলুন"
+                SpeechRecognizer.ERROR_NO_MATCH ->
+                    if (isBangla) "আওয়াজ খুব কম বা অস্পষ্ট — মাইকের কাছে একটু পরিষ্কার বলুন"
+                    else "Low or unclear voice — hold mic closer and speak clearly"
+                SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                    if (isBangla) "কোনো কথা ধরা পড়েনি — মাইক ট্যাপ করে বলুন"
+                    else "No speech detected — tap mic and speak"
                 SpeechRecognizer.ERROR_AUDIO -> "মাইক্রোফোন অডিও সমস্যা হয়েছে"
                 SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
                     "ভয়েস সার্ভিস সংযোগ পাচ্ছে না — অফলাইন স্পিচ প্যাক বা নেট চেক করুন"
@@ -315,6 +463,7 @@ class VoiceRecognizerController(
             val fallbackPartial = _voiceState.value.partialText.trim()
             val rawOutput = best.ifEmpty { fallbackPartial }
             val finalOutput = BanglaVoicePostProcessor.clean(rawOutput, _voiceState.value.languageTag)
+            destroyRecognizerInternal()
 
             _voiceState.update {
                 it.copy(
@@ -337,6 +486,7 @@ class VoiceRecognizerController(
             val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
             val partial = matches.firstOrNull()?.trim().orEmpty()
             if (partial.isNotEmpty()) {
+                hadSpeechActivityInSession = true
                 val cleaned = BanglaVoicePostProcessor.clean(partial, _voiceState.value.languageTag)
                 _voiceState.update { it.copy(partialText = cleaned) }
                 onPartialResult(cleaned)

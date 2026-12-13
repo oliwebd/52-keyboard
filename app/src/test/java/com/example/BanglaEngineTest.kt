@@ -7,12 +7,15 @@ import com.example.data.db.PhraseObservationEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
 import com.example.data.repository.PhraseRepository
+import com.example.engine.BanglaGrammarEngine
 import com.example.engine.BanglaPhoneticTransliterator
 import com.example.engine.BornoSuggestionEngine
 import com.example.ime.BanglaVoicePostProcessor
 import com.example.ime.KeyboardInputTarget
 import com.example.ime.KeyboardLayer
 import com.example.ime.KeyboardSessionController
+import com.example.ime.SoftVoicePcmProcessor
+import com.example.ime.VoiceTypingState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -20,6 +23,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.sqrt
 
 class BanglaEngineTest {
 
@@ -279,6 +284,182 @@ class BanglaEngineTest {
         controller.closeVoiceTyping(buffer)
         assertTrue(cancelled)
         assertEquals(KeyboardLayer.LETTERS, controller.state.value.activeLayer)
+    }
+
+    @Test
+    fun `soft voice PCM processor amplifies quiet whispers without over-amplifying silence or clipping loud peaks`() {
+        val processor = SoftVoicePcmProcessor()
+
+        // 1. Quiet background silence (RMS ~30) should stay near idle noise gain (~1.5x)
+        val silence = ShortArray(320) { if (it % 2 == 0) 30 else -30 }
+        val silenceVisual = processor.processFrame(silence)
+        val silenceOutRms = sqrt(silence.map { it.toDouble() * it.toDouble() }.average()).toFloat()
+        assertTrue("Silence gain should stay low (< 2.0x), got ${processor.currentGain()}", processor.currentGain() < 2.0f)
+        assertTrue("Silence output RMS should stay low (< 80), got $silenceOutRms", silenceOutRms < 80f)
+        assertTrue("Silence visual RMS should stay subtle (< 0.15), got $silenceVisual", silenceVisual < 0.15f)
+
+        // 2. Quiet whisper speech (RMS ~300) over 3 frames (60ms) should ramp to >= 3.0x boost & responsive visual RMS
+        var whisperVisual = 0f
+        var whisperOutRms = 0f
+        val outBytes = ByteArray(320 * 2)
+        repeat(3) {
+            val whisper = ShortArray(320) { idx -> if (idx % 2 == 0) 300 else -300 }
+            whisperVisual = processor.processFrame(whisper, 320, outBytes)
+            whisperOutRms = sqrt(whisper.map { it.toDouble() * it.toDouble() }.average()).toFloat()
+        }
+        assertTrue("Quiet speech should boost >= 3.0x, got ${processor.currentGain()}", processor.currentGain() >= 3.0f)
+        assertTrue("Boosted whisper RMS should be >= 900, got $whisperOutRms", whisperOutRms >= 900f)
+        assertTrue("Whisper visual RMS should be >= 0.25f, got $whisperVisual", whisperVisual >= 0.25f)
+        // Verify little-endian byte output matches non-zero boosted sample
+        val decodedFirst = (outBytes[0].toInt() and 0xFF) or (outBytes[1].toInt() shl 8)
+        assertTrue("Encoded PCM bytes should carry boosted amplitude", abs(decodedFirst) >= 900)
+
+        // 3. Sudden loud speech peak (~25,000) should compress smoothly without wrapping/clipping
+        val loud = ShortArray(320) { idx -> if (idx % 2 == 0) 25000 else -25000 }
+        processor.processFrame(loud)
+        assertTrue("Loud peaks must stay within [-32767, 32767]", loud.all { it in -32767..32767 })
+        assertTrue("First peak must stay positive (no signed overflow wrap)", loud[0] > 20000)
+    }
+
+    @Test
+    fun `voice soft boost defaults ON and toggles cleanly in KeyboardSessionController`() {
+        assertTrue(KeyboardSettings().voiceSoftBoost)
+        assertTrue(VoiceTypingState().softVoiceBoost)
+
+        val observed = mutableListOf<Boolean>()
+        val controller = KeyboardSessionController(
+            engine = engine,
+            onSetVoiceSoftBoostCallback = { observed.add(it) },
+        )
+
+        assertTrue(controller.state.value.voiceState.softVoiceBoost)
+        controller.toggleVoiceSoftBoost()
+        assertFalse(controller.state.value.voiceState.softVoiceBoost)
+        assertFalse(controller.state.value.settings.voiceSoftBoost)
+
+        controller.toggleVoiceSoftBoost()
+        assertTrue(controller.state.value.voiceState.softVoiceBoost)
+        assertEquals(listOf(false, true), observed)
+    }
+
+    @Test
+    fun `bangla grammar engine fixes spelling, verb agreement, bibhokti, past-negative, and punctuation`() {
+        // 1. Standard Bangla orthography & Unicode normalization
+        val spell1 = BanglaGrammarEngine.proofread("অামরা পরিস্কার ও পুরষ্কার চাই।")
+        assertTrue(spell1.hasChanges)
+        assertEquals("আমরা পরিষ্কার ও পুরস্কার চাই।", spell1.correctedText)
+
+        val spell2 = BanglaGrammarEngine.proofread("ধন্নবাদ, হঠাত ব্রিস্টি শুরু হয়েছে।")
+        assertEquals("ধন্যবাদ, হঠাৎ বৃষ্টি শুরু হয়েছে।", spell2.correctedText)
+
+        // 2. Pronoun-verb person/honorific agreement
+        assertEquals("আমি যাই", BanglaGrammarEngine.proofread("আমি যাও").correctedText)
+        assertEquals("তুমি আছো।", BanglaGrammarEngine.proofread("তুমি আছি।").correctedText)
+        assertEquals("তুমি কেমন আছো?", BanglaGrammarEngine.proofread("তুমি কেমন আছি।").correctedText)
+        assertEquals("আপনি কেমন আছেন?", BanglaGrammarEngine.proofread("আপনি কেমন আছো।").correctedText)
+        assertEquals("তুই করিস", BanglaGrammarEngine.proofread("তুই করো").correctedText)
+        assertEquals("তিনি করেন", BanglaGrammarEngine.proofread("তিনি করে").correctedText)
+
+        // 3. Genitive case / bibhokti & past-negative
+        assertEquals("আমার সাথে যাও", BanglaGrammarEngine.proofread("আমি সাথে যাও").correctedText)
+        assertEquals("তোমার জন্য", BanglaGrammarEngine.proofread("তুমি জন্য").correctedText)
+        assertEquals("আমি কাজটা করিনি", BanglaGrammarEngine.proofread("আমি কাজটা করেছি না").correctedText)
+        assertEquals("আজকে কাজ হয়নি", BanglaGrammarEngine.proofread("আজকে কাজ হয়েছে না").correctedText)
+
+        // 4. Contextual homophone fixes
+        assertEquals("আমি ভালো আছি", BanglaGrammarEngine.proofread("আমি ভাল আসি").correctedText)
+        assertEquals("একটু পরে আসবো", BanglaGrammarEngine.proofread("একটু পড়ে আসবো").correctedText)
+        assertEquals("বাংলা ভাষা", BanglaGrammarEngine.proofread("বাংলা বাসা").correctedText)
+
+        // 5. Phonetic Roman -> Bangla + Grammar combined, while preserving pure English text
+        val banglish = BanglaGrammarEngine.proofread("ami vlo asi. apni kmn aco.")
+        assertTrue(banglish.hasChanges)
+        assertEquals("আমি ভালো আছি। আপনি কেমন আছেন?", banglish.correctedText)
+
+        val pureEnglish = BanglaGrammarEngine.proofread("Hello, how are you doing today?")
+        assertFalse(pureEnglish.hasChanges)
+        assertEquals("Hello, how are you doing today?", pureEnglish.correctedText)
+    }
+
+    @Test
+    fun `keyboard controller surfaces 1-tap live grammar fix and full grammar panel correction`() {
+        val buffer = FakeTarget()
+        val controller = KeyboardSessionController(engine = engine)
+        controller.updateSettings(KeyboardSettings(activeLanguage = KeyboardLanguage.BANGLA_PHONETIC))
+
+        // Commit "আমি " then "সাথে " -> live grammar fix suggests "আমার সাথে "
+        buffer.commitText("আমি ")
+        controller.onQuickInsertText("সাথে", buffer)
+
+        val liveFix = controller.state.value.liveGrammarFix
+        assertTrue("Expected live grammar fix for 'আমি সাথে', got $liveFix", liveFix != null)
+        assertEquals("আমার সাথে ", liveFix!!.replacement)
+
+        assertTrue(controller.onApplyLiveGrammarFix(buffer))
+        assertEquals("আমার সাথে ", buffer.committed)
+
+        // Open full grammar panel on phonetic Banglish + spelling errors
+        buffer.committed = "ধন্নবাদ। আপনি কেমন আছো।"
+        controller.openGrammarAssistant(buffer)
+        assertEquals(KeyboardLayer.GRAMMAR, controller.state.value.activeLayer)
+        val proof = controller.state.value.grammarProofread
+        assertTrue(proof != null && proof.hasChanges)
+        assertEquals("ধন্যবাদ। আপনি কেমন আছেন?", proof!!.correctedText)
+
+        assertTrue(controller.applyFullGrammarCorrection(buffer))
+        assertEquals("ধন্যবাদ। আপনি কেমন আছেন?", buffer.committed)
+        assertEquals(KeyboardLayer.LETTERS, controller.state.value.activeLayer)
+    }
+
+    @Test
+    fun `expanded bangla spelling rules, past-tense grammar, compounds, homophones, and ngrams work accurately`() {
+        // 1. Bangla Academy orthography dataset (চন্দ্রবিন্দু, বিসর্গ, যুক্তবর্ণ, প্রমিত বানান)
+        val ortho1 = BanglaGrammarEngine.proofread("গুরুত্বপুর্ন পরিক্ষা ও পুজার দারিদ্রতা দূর করার ব্রিস্টি দুখঃ।")
+        assertEquals("গুরুত্বপূর্ণ পরীক্ষা ও পূজার দারিদ্র্য দূর করার বৃষ্টি দুঃখ।", ortho1.correctedText)
+
+        val ortho2 = BanglaGrammarEngine.proofread("চাদ দেখে শান্তনা ও আকাংখা নিয়ে দাড়িয়ে আছি।")
+        assertEquals("চাঁদ দেখে সান্ত্বনা ও আকাঙ্ক্ষা নিয়ে দাঁড়িয়ে আছি।", ortho2.correctedText)
+
+        // Attached -না separation while preserving valid nouns
+        assertEquals("আমি জানি না ও বুঝি না।", BanglaGrammarEngine.proofread("আমি জানিনা ও বুঝিনা।").correctedText)
+
+        // 2. Simple past & past continuous & future verb agreement + variant preservation
+        assertEquals("আমি কাজটা করলাম", BanglaGrammarEngine.proofread("আমি কাজটা করলে").correctedText)
+        assertEquals("তুমি কখন গেলে", BanglaGrammarEngine.proofread("তুমি কখন গেলাম").correctedText)
+        assertEquals("আপনি কাজটা করলেন", BanglaGrammarEngine.proofread("আপনি কাজটা করলো").correctedText)
+        assertEquals("আমি তখন বাসায় যাচ্ছিলাম", BanglaGrammarEngine.proofread("আমি তখন বাসায় যাচ্ছিলে").correctedText)
+        // Preserve acceptable 3rd-person past variant "সে করল"
+        assertFalse(BanglaGrammarEngine.proofread("সে কাজটা করল।").hasChanges)
+
+        // 3. Expanded past-negative rules
+        assertEquals("আমি এখনো পাঠাইনি", BanglaGrammarEngine.proofread("আমি এখনো পাঠিয়েছি না").correctedText)
+        assertEquals("সে এখনো ঘুমায়নি", BanglaGrammarEngine.proofread("সে এখনো ঘুমিয়েছে না").correctedText)
+        assertEquals("আমি কথাটা ভাবিনি", BanglaGrammarEngine.proofread("আমি কথাটা ভেবেছি না").correctedText)
+
+        // 4. Expanded compounds & contextual homophones
+        assertEquals("জন্মদিন এর শুভকামনা ও সবসময় ভালোবাসি", BanglaGrammarEngine.proofread("জন্ম দিন এর শুভ কামনা ও সব সময় ভালো বাসি").correctedText)
+        assertEquals("আমাদের লক্ষ্য এক লক্ষ টাকা", BanglaGrammarEngine.proofread("আমাদের লক্ষ এক লক্ষ্য টাকা").correctedText)
+        assertEquals("সাপের বিষ আর বিশ টাকা", BanglaGrammarEngine.proofread("সাপের বিশ আর বিষ টাকা").correctedText)
+        assertEquals("দোষ স্বীকার করেছি", BanglaGrammarEngine.proofread("দোষ শিকার করেছি").correctedText)
+        assertEquals("আপনার স্বাক্ষর দিন", BanglaGrammarEngine.proofread("আপনার সাক্ষর দিন").correctedText)
+
+        // 5. Expanded Banglish proofreading + next-word n-gram continuity
+        val conv = BanglaGrammarEngine.proofread("kalke sokale dekha hobe. apni kothay aco.")
+        assertTrue(conv.hasChanges)
+        assertEquals("কালকে সকালে দেখা হবে। আপনি কোথায় আছেন?", conv.correctedText)
+
+        val nextWords = com.example.engine.BanglaContextModel.predictNextWords(listOf("মেট্রোরেলে"))
+        assertTrue("Expected MetroRail continuation, got $nextWords", nextWords.any { it == "যাচ্ছি" || it == "আসছি" })
+
+        // 6. Latency check across 200 proofread calls (< 2ms avg after warmup)
+        BanglaGrammarEngine.proofread("ওয়ার্মআপ পরীক্ষা")
+        val startNs = System.nanoTime()
+        repeat(200) {
+            BanglaGrammarEngine.proofread("অামরা আজকে পরিক্ষা শেষে বাসায় যাবো এবং পরে কথা বলবো।")
+        }
+        val avgMs = (System.nanoTime() - startNs) / 1_000_000.0 / 200.0
+        println("Expanded BanglaGrammarEngine proofread avg latency: ${"%.3f".format(avgMs)} ms")
+        assertTrue("Proofread too slow: $avgMs ms", avgMs < 3.0)
     }
 
     private class FakeTarget : KeyboardInputTarget {

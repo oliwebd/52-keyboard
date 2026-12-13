@@ -4,6 +4,7 @@ import com.example.data.clipboard.ClipboardEntry
 import com.example.data.db.CustomPhraseEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
+import com.example.engine.BanglaGrammarEngine
 import com.example.engine.BornoSuggestionEngine
 import com.example.engine.EngineOutput
 import com.example.engine.PersonalWordEntry
@@ -47,6 +48,7 @@ class KeyboardSessionController(
     private val onStopVoiceCallback: () -> Unit = {},
     private val onCancelVoiceCallback: () -> Unit = {},
     private val onSetVoiceLanguageCallback: (String) -> Unit = {},
+    private val onSetVoiceSoftBoostCallback: (Boolean) -> Unit = {},
     private val onRequestMicPermissionCallback: () -> Unit = {},
 ) {
     private val _state = MutableStateFlow(KeyboardUiState())
@@ -59,7 +61,12 @@ class KeyboardSessionController(
     private var personalBigrams: Map<String, List<Pair<String, Int>>> = emptyMap()
 
     fun updateSettings(settings: KeyboardSettings) {
-        _state.update { it.copy(settings = settings) }
+        _state.update {
+            it.copy(
+                settings = settings,
+                voiceState = it.voiceState.copy(softVoiceBoost = settings.voiceSoftBoost),
+            )
+        }
         recomputeSuggestions()
     }
 
@@ -122,6 +129,17 @@ class KeyboardSessionController(
         onSetVoiceLanguageCallback(nextTag)
     }
 
+    fun toggleVoiceSoftBoost() {
+        val next = !_state.value.voiceState.softVoiceBoost
+        _state.update {
+            it.copy(
+                settings = it.settings.copy(voiceSoftBoost = next),
+                voiceState = it.voiceState.copy(softVoiceBoost = next),
+            )
+        }
+        onSetVoiceSoftBoostCallback(next)
+    }
+
     fun requestMicPermission() {
         onRequestMicPermissionCallback()
     }
@@ -140,6 +158,7 @@ class KeyboardSessionController(
             recordCommitted(word = w, raw = w)
         }
         recomputeSuggestions()
+        refreshLiveGrammarFix(target)
     }
 
     fun onVoiceClearPartial(target: KeyboardInputTarget) {
@@ -147,6 +166,76 @@ class KeyboardSessionController(
             target.setComposingText("")
             target.finishComposingText()
         }
+    }
+
+    fun openGrammarAssistant(target: KeyboardInputTarget) {
+        commitCurrentComposingIfAny(target)
+        val before = target.getTextBeforeCursor(500)
+        val proof = BanglaGrammarEngine.proofread(before, convertPhoneticRoman = true)
+        _state.update {
+            it.copy(
+                activeLayer = KeyboardLayer.GRAMMAR,
+                grammarProofread = proof,
+            )
+        }
+    }
+
+    fun refreshGrammarAssistant(target: KeyboardInputTarget) {
+        val before = target.getTextBeforeCursor(500)
+        val proof = BanglaGrammarEngine.proofread(before, convertPhoneticRoman = true)
+        _state.update { it.copy(grammarProofread = proof) }
+    }
+
+    fun applyFullGrammarCorrection(target: KeyboardInputTarget): Boolean {
+        val proof = _state.value.grammarProofread ?: return false
+        if (!proof.hasChanges || proof.originalText.isEmpty()) return false
+        val before = target.getTextBeforeCursor(proof.originalText.length + 10)
+        if (!before.endsWith(proof.originalText)) {
+            // Re-proofread fresh text to avoid index drift
+            val fresh = BanglaGrammarEngine.proofread(before, convertPhoneticRoman = true)
+            if (!fresh.hasChanges) return false
+            target.deleteSurroundingText(before.length, 0)
+            target.commitText(fresh.correctedText)
+        } else {
+            target.deleteSurroundingText(proof.originalText.length, 0)
+            target.commitText(proof.correctedText)
+        }
+        val words = proof.correctedText.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.takeLast(6)
+        _state.update {
+            it.copy(
+                recentCommittedWords = words,
+                liveGrammarFix = null,
+                grammarProofread = null,
+                activeLayer = KeyboardLayer.LETTERS,
+            )
+        }
+        recomputeSuggestions()
+        return true
+    }
+
+    fun onApplyLiveGrammarFix(target: KeyboardInputTarget): Boolean {
+        val fix = _state.value.liveGrammarFix ?: return false
+        commitCurrentComposingIfAny(target)
+        val before = target.getTextBeforeCursor(fix.replaceCharCount + 4)
+        if (before.length < fix.replaceCharCount) {
+            _state.update { it.copy(liveGrammarFix = null) }
+            return false
+        }
+        target.deleteSurroundingText(fix.replaceCharCount, 0)
+        target.commitText(fix.replacement)
+        val updatedWords = target.getTextBeforeCursor(160)
+            .trim()
+            .split(Regex("\\s+"))
+            .filter { it.isNotEmpty() }
+            .takeLast(6)
+        _state.update {
+            it.copy(
+                recentCommittedWords = updatedWords,
+                liveGrammarFix = null,
+            )
+        }
+        recomputeSuggestions()
+        return true
     }
 
     fun resetComposing() {
@@ -185,6 +274,7 @@ class KeyboardSessionController(
             }
             target.commitText(charToCommit)
             recomputeSuggestions()
+            refreshLiveGrammarFix(target)
             return
         }
 
@@ -207,6 +297,7 @@ class KeyboardSessionController(
                 }
             }
             recomputeSuggestions()
+            refreshLiveGrammarFix(target)
             return
         }
 
@@ -241,6 +332,7 @@ class KeyboardSessionController(
                 composingPreview = displayComposing,
                 suggestions = output.candidates,
                 shiftState = nextShift,
+                liveGrammarFix = null,
             )
         }
     }
@@ -276,6 +368,7 @@ class KeyboardSessionController(
             recordCommitted(word = commitWord, raw = current.composingToken)
             lastSpaceMs = now
             recomputeSuggestions()
+            refreshLiveGrammarFix(target)
             return
         }
 
@@ -288,6 +381,7 @@ class KeyboardSessionController(
                     target.deleteSurroundingText(1, 0)
                     target.commitText("$punct ")
                     lastSpaceMs = 0L
+                    refreshLiveGrammarFix(target)
                     return
                 }
             }
@@ -296,6 +390,7 @@ class KeyboardSessionController(
         target.commitText(" ")
         lastSpaceMs = now
         recomputeSuggestions()
+        refreshLiveGrammarFix(target)
     }
 
     fun onSuggestionSelected(candidate: SuggestionCandidate, target: KeyboardInputTarget) {
@@ -326,6 +421,7 @@ class KeyboardSessionController(
         val raw = current.composingToken.ifEmpty { candidate.text }
         recordCommitted(word = candidate.text, raw = raw)
         recomputeSuggestions()
+        refreshLiveGrammarFix(target)
     }
 
     fun onQuickInsertText(text: String, target: KeyboardInputTarget, phraseId: Int? = null) {
@@ -334,6 +430,7 @@ class KeyboardSessionController(
         phraseId?.let(onIncrementPhraseUsage)
         recordCommitted(word = text, raw = text)
         recomputeSuggestions()
+        refreshLiveGrammarFix(target)
     }
 
     fun onPasteClipboardText(text: String, target: KeyboardInputTarget) {
@@ -348,6 +445,7 @@ class KeyboardSessionController(
             )
         }
         recomputeSuggestions()
+        refreshLiveGrammarFix(target)
     }
 
     fun onPasteLatestClipboard(target: KeyboardInputTarget): Boolean {
@@ -424,6 +522,7 @@ class KeyboardSessionController(
             }
         } else {
             target.deleteSurroundingText(1, 0)
+            refreshLiveGrammarFix(target)
         }
     }
 
@@ -549,6 +648,22 @@ class KeyboardSessionController(
         personalWords = personalWords,
         personalBigrams = personalBigrams,
     )
+
+    private fun refreshLiveGrammarFix(target: KeyboardInputTarget) {
+        val current = _state.value
+        if (!current.settings.banglaSpellingGrammarCheck ||
+            current.settings.activeLanguage != KeyboardLanguage.BANGLA_PHONETIC ||
+            current.composingToken.isNotEmpty()
+        ) {
+            if (current.liveGrammarFix != null) {
+                _state.update { it.copy(liveGrammarFix = null) }
+            }
+            return
+        }
+        val before = target.getTextBeforeCursor(160)
+        val fix = BanglaGrammarEngine.detectLatestFix(before)
+        _state.update { it.copy(liveGrammarFix = fix) }
+    }
 
     private fun countCharsForLastWords(beforeCursor: String, wordCount: Int): Int {
         if (beforeCursor.isEmpty() || wordCount <= 0) return 0
