@@ -16,9 +16,9 @@ import com.example.engine.BanglaGrammarEngine
 import com.example.engine.BanglaProofreadResult
 import com.example.ime.BornoInputMethodService
 import com.example.ime.KeyboardInputTarget
-import com.example.ime.KeyboardLayer
 import com.example.ime.KeyboardSessionController
 import com.example.ime.VoiceRecognizerController
+import com.example.ime.VoiceTypingStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -253,8 +253,9 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onMicPermissionResult(granted: Boolean) {
+        val wasNeedsPermission = playgroundController.state.value.voiceState.status == VoiceTypingStatus.NEEDS_PERMISSION
         voiceController.refreshPermissionState()
-        if (granted && playgroundController.state.value.activeLayer == KeyboardLayer.VOICE) {
+        if (granted && wasNeedsPermission) {
             playgroundController.startOrRetryVoiceTyping()
         }
     }

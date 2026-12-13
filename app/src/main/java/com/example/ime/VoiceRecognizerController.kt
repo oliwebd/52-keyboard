@@ -20,9 +20,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Free, zero-API-key Bangla & English voice typing engine powered by Android's built-in
+ * Free, zero-API-key continuous Bangla & English voice typing engine powered by Android's built-in
  * system SpeechRecognizer, enhanced with adaptive Soft-Voice Mic Boost (API 33+ AudioRecord PCM
- * pre-amp + AGC pipe with automatic OEM fallback) and generous silence/VAD tuning for quiet voices.
+ * pre-amp + AGC pipe with automatic OEM fallback) and continuous auto-restart until stopped.
  */
 class VoiceRecognizerController(
     private val context: Context,
@@ -37,12 +37,15 @@ class VoiceRecognizerController(
     private var speechRecognizer: SpeechRecognizer? = null
     private var softVoicePipe: Any? = null // SoftVoiceAudioPipe on API 33+
     private var isActiveSession = false
+    private var keepListening = false
+    private var stopRequestedForCurrentUtterance = false
     private var usingAudioPipeForSession = false
     private var pipeSupportedOnDevice = true
     private var hadSpeechActivityInSession = false
     private var maxRmsObserved = 0f
     private var sessionStartMs = 0L
-    private var autoRetryUsed = false
+    private var busyRetryCount = 0
+    private var pendingRestartRunnable: Runnable? = null
 
     fun hasMicPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
@@ -55,8 +58,9 @@ class VoiceRecognizerController(
         runOnMain {
             val changed = _voiceState.value.softVoiceBoost != enabled
             _voiceState.update { it.copy(softVoiceBoost = enabled) }
-            if (changed && restartIfListening && isActiveSession) {
+            if (changed && restartIfListening && (isActiveSession || keepListening)) {
                 val tag = _voiceState.value.languageTag
+                cancelPendingRestart()
                 try {
                     speechRecognizer?.cancel()
                 } catch (_: Throwable) {
@@ -70,13 +74,19 @@ class VoiceRecognizerController(
 
     fun startListening(languageTag: String) {
         runOnMain {
-            autoRetryUsed = false
+            cancelPendingRestart()
+            keepListening = true
+            stopRequestedForCurrentUtterance = false
+            busyRetryCount = 0
             startListeningInternal(languageTag, isInternalRetry = false)
         }
     }
 
     private fun startListeningInternal(languageTag: String, isInternalRetry: Boolean) {
+        cancelPendingRestart()
         if (!hasMicPermission()) {
+            keepListening = false
+            stopRequestedForCurrentUtterance = false
             _voiceState.update {
                 it.copy(
                     status = VoiceTypingStatus.NEEDS_PERMISSION,
@@ -90,6 +100,8 @@ class VoiceRecognizerController(
         }
 
         if (!isSpeechAvailable()) {
+            keepListening = false
+            stopRequestedForCurrentUtterance = false
             _voiceState.update {
                 it.copy(
                     status = VoiceTypingStatus.UNAVAILABLE,
@@ -110,6 +122,8 @@ class VoiceRecognizerController(
                 it.setRecognitionListener(createListener())
             }
         } catch (t: Throwable) {
+            keepListening = false
+            stopRequestedForCurrentUtterance = false
             _voiceState.update {
                 it.copy(
                     status = VoiceTypingStatus.ERROR,
@@ -139,6 +153,7 @@ class VoiceRecognizerController(
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+            putExtra("android.speech.extra.DICTATION_MODE", true)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, minSpeechMillis)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, completeSilenceMillis)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, possibleSilenceMillis)
@@ -159,7 +174,6 @@ class VoiceRecognizerController(
                     }
                 },
                 onFailure = {
-                    // Fallback gracefully on next session if AudioRecord read fails
                     runOnMain {
                         pipeSupportedOnDevice = false
                     }
@@ -198,6 +212,8 @@ class VoiceRecognizerController(
                 startListeningInternal(languageTag, isInternalRetry = true)
                 return
             }
+            keepListening = false
+            stopRequestedForCurrentUtterance = false
             _voiceState.update {
                 it.copy(
                     status = VoiceTypingStatus.ERROR,
@@ -210,7 +226,22 @@ class VoiceRecognizerController(
 
     fun stopListening() {
         runOnMain {
-            if (!isActiveSession) return@runOnMain
+            cancelPendingRestart()
+            keepListening = false
+            if (!isActiveSession) {
+                stopRequestedForCurrentUtterance = false
+                destroyRecognizerInternal()
+                _voiceState.update {
+                    it.copy(
+                        status = VoiceTypingStatus.IDLE,
+                        rmsLevel = 0f,
+                        partialText = "",
+                        errorMessage = null,
+                    )
+                }
+                return@runOnMain
+            }
+            stopRequestedForCurrentUtterance = true
             stopPipeWriteInternal()
             _voiceState.update {
                 it.copy(
@@ -222,6 +253,7 @@ class VoiceRecognizerController(
                 speechRecognizer?.stopListening()
             } catch (_: Throwable) {
                 isActiveSession = false
+                stopRequestedForCurrentUtterance = false
                 destroyRecognizerInternal()
                 _voiceState.update { it.copy(status = VoiceTypingStatus.IDLE) }
             }
@@ -230,6 +262,9 @@ class VoiceRecognizerController(
 
     fun cancelListening() {
         runOnMain {
+            cancelPendingRestart()
+            keepListening = false
+            stopRequestedForCurrentUtterance = false
             isActiveSession = false
             try {
                 speechRecognizer?.cancel()
@@ -252,6 +287,9 @@ class VoiceRecognizerController(
         runOnMain {
             val tag = languageTag ?: _voiceState.value.languageTag
             if (!hasMicPermission()) {
+                keepListening = false
+                stopRequestedForCurrentUtterance = false
+                cancelPendingRestart()
                 _voiceState.update {
                     it.copy(
                         status = VoiceTypingStatus.NEEDS_PERMISSION,
@@ -272,8 +310,9 @@ class VoiceRecognizerController(
 
     fun setLanguageTag(languageTag: String) {
         runOnMain {
-            val wasListening = isActiveSession
-            if (wasListening) {
+            val shouldStayActive = isActiveSession || keepListening
+            cancelPendingRestart()
+            if (isActiveSession) {
                 try {
                     speechRecognizer?.cancel()
                 } catch (_: Throwable) {
@@ -288,7 +327,7 @@ class VoiceRecognizerController(
                     errorMessage = null,
                 )
             }
-            if (wasListening) {
+            if (shouldStayActive) {
                 startListening(languageTag)
             }
         }
@@ -296,9 +335,29 @@ class VoiceRecognizerController(
 
     fun destroy() {
         runOnMain {
+            cancelPendingRestart()
+            keepListening = false
+            stopRequestedForCurrentUtterance = false
             isActiveSession = false
             destroyRecognizerInternal()
         }
+    }
+
+    private fun scheduleContinuousRestart(delayMs: Long) {
+        cancelPendingRestart()
+        val runnable = Runnable {
+            pendingRestartRunnable = null
+            if (keepListening && !stopRequestedForCurrentUtterance) {
+                startListeningInternal(_voiceState.value.languageTag, isInternalRetry = false)
+            }
+        }
+        pendingRestartRunnable = runnable
+        mainHandler.postDelayed(runnable, delayMs)
+    }
+
+    private fun cancelPendingRestart() {
+        pendingRestartRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingRestartRunnable = null
     }
 
     private fun stopPipeWriteInternal() {
@@ -323,6 +382,7 @@ class VoiceRecognizerController(
     private fun createListener() = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {
             if (!isActiveSession) return
+            busyRetryCount = 0
             _voiceState.update {
                 it.copy(
                     status = VoiceTypingStatus.LISTENING,
@@ -337,7 +397,6 @@ class VoiceRecognizerController(
 
         override fun onRmsChanged(rmsdB: Float) {
             if (!isActiveSession) return
-            // When softVoicePipe is streaming, our PCM processor provides direct calibrated RMS updates
             if (usingAudioPipeForSession) return
             val normalized = if (_voiceState.value.softVoiceBoost) {
                 ((rmsdB + 5f) / 11f).coerceIn(0.08f, 1f)
@@ -356,8 +415,12 @@ class VoiceRecognizerController(
             stopPipeWriteInternal()
             _voiceState.update {
                 it.copy(
-                    status = VoiceTypingStatus.PROCESSING,
-                    rmsLevel = 0f,
+                    status = if (keepListening && !stopRequestedForCurrentUtterance) {
+                        VoiceTypingStatus.LISTENING
+                    } else {
+                        VoiceTypingStatus.PROCESSING
+                    },
+                    rmsLevel = if (keepListening && !stopRequestedForCurrentUtterance) 0.08f else 0f,
                 )
             }
         }
@@ -366,8 +429,6 @@ class VoiceRecognizerController(
             if (!isActiveSession) return
             val wasUsingPipe = usingAudioPipeForSession
             val hadSpeech = hadSpeechActivityInSession
-            val peakRms = maxRmsObserved
-            val elapsedMs = SystemClock.elapsedRealtime() - sessionStartMs
             isActiveSession = false
 
             val partial = _voiceState.value.partialText.trim()
@@ -375,20 +436,37 @@ class VoiceRecognizerController(
                 (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
             ) {
                 destroyRecognizerInternal()
-                _voiceState.update {
-                    it.copy(
-                        status = VoiceTypingStatus.IDLE,
-                        rmsLevel = 0f,
-                        partialText = "",
-                        lastCommittedText = partial,
-                        errorMessage = null,
-                    )
-                }
                 onFinalResult(partial)
+                busyRetryCount = 0
+                if (keepListening && !stopRequestedForCurrentUtterance) {
+                    _voiceState.update {
+                        it.copy(
+                            status = VoiceTypingStatus.LISTENING,
+                            rmsLevel = 0.08f,
+                            partialText = "",
+                            lastCommittedText = partial,
+                            errorMessage = null,
+                        )
+                    }
+                    scheduleContinuousRestart(140L)
+                } else {
+                    stopRequestedForCurrentUtterance = false
+                    _voiceState.update {
+                        it.copy(
+                            status = VoiceTypingStatus.IDLE,
+                            rmsLevel = 0f,
+                            partialText = "",
+                            lastCommittedText = partial,
+                            errorMessage = null,
+                        )
+                    }
+                }
                 return
             }
 
             if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                keepListening = false
+                stopRequestedForCurrentUtterance = false
                 destroyRecognizerInternal()
                 _voiceState.update {
                     it.copy(
@@ -413,20 +491,61 @@ class VoiceRecognizerController(
                 return
             }
 
-            // One-shot automatic retry when low voice triggered subtle activity or timed out too fast
-            val isTimeoutOrNoMatch = error == SpeechRecognizer.ERROR_NO_MATCH ||
+            // Continuous mode: keep listening across quiet pauses / timeouts until user explicitly stops!
+            val isPauseOrNoMatch = error == SpeechRecognizer.ERROR_NO_MATCH ||
                 error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
-            if (!autoRetryUsed &&
-                _voiceState.value.softVoiceBoost &&
-                isTimeoutOrNoMatch &&
-                (peakRms >= 0.14f || elapsedMs < 2200L)
-            ) {
-                autoRetryUsed = true
+            if (isPauseOrNoMatch && keepListening && !stopRequestedForCurrentUtterance) {
                 destroyRecognizerInternal()
-                startListeningInternal(_voiceState.value.languageTag, isInternalRetry = true)
+                _voiceState.update {
+                    it.copy(
+                        status = VoiceTypingStatus.LISTENING,
+                        rmsLevel = 0.08f,
+                        partialText = "",
+                        errorMessage = null,
+                    )
+                }
+                scheduleContinuousRestart(220L)
                 return
             }
 
+            if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY &&
+                keepListening &&
+                !stopRequestedForCurrentUtterance &&
+                busyRetryCount < 6
+            ) {
+                busyRetryCount++
+                destroyRecognizerInternal()
+                _voiceState.update {
+                    it.copy(
+                        status = VoiceTypingStatus.LISTENING,
+                        rmsLevel = 0.08f,
+                        partialText = "",
+                        errorMessage = null,
+                    )
+                }
+                scheduleContinuousRestart(380L)
+                return
+            }
+
+            // User explicitly tapped Stop right before timeout/no-match -> exit cleanly to IDLE
+            if (stopRequestedForCurrentUtterance && isPauseOrNoMatch) {
+                keepListening = false
+                stopRequestedForCurrentUtterance = false
+                destroyRecognizerInternal()
+                _voiceState.update {
+                    it.copy(
+                        status = VoiceTypingStatus.IDLE,
+                        rmsLevel = 0f,
+                        partialText = "",
+                        errorMessage = null,
+                    )
+                }
+                onCancelled()
+                return
+            }
+
+            keepListening = false
+            stopRequestedForCurrentUtterance = false
             destroyRecognizerInternal()
 
             val isBangla = _voiceState.value.languageTag.startsWith("bn")
@@ -465,19 +584,36 @@ class VoiceRecognizerController(
             val finalOutput = BanglaVoicePostProcessor.clean(rawOutput, _voiceState.value.languageTag)
             destroyRecognizerInternal()
 
-            _voiceState.update {
-                it.copy(
-                    status = VoiceTypingStatus.IDLE,
-                    rmsLevel = 0f,
-                    partialText = "",
-                    lastCommittedText = if (finalOutput.isNotEmpty()) finalOutput else it.lastCommittedText,
-                    errorMessage = if (finalOutput.isEmpty()) "কিছু বোঝা যায়নি — আবার বলুন" else null,
-                )
-            }
             if (finalOutput.isNotEmpty()) {
+                busyRetryCount = 0
                 onFinalResult(finalOutput)
+            }
+
+            if (keepListening && !stopRequestedForCurrentUtterance) {
+                _voiceState.update {
+                    it.copy(
+                        status = VoiceTypingStatus.LISTENING,
+                        rmsLevel = 0.08f,
+                        partialText = "",
+                        lastCommittedText = if (finalOutput.isNotEmpty()) finalOutput else it.lastCommittedText,
+                        errorMessage = null,
+                    )
+                }
+                scheduleContinuousRestart(120L)
             } else {
-                onCancelled()
+                stopRequestedForCurrentUtterance = false
+                _voiceState.update {
+                    it.copy(
+                        status = VoiceTypingStatus.IDLE,
+                        rmsLevel = 0f,
+                        partialText = "",
+                        lastCommittedText = if (finalOutput.isNotEmpty()) finalOutput else it.lastCommittedText,
+                        errorMessage = null,
+                    )
+                }
+                if (finalOutput.isEmpty()) {
+                    onCancelled()
+                }
             }
         }
 

@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -51,6 +52,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEmotions
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.KeyboardCapslock
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
@@ -59,6 +61,7 @@ import androidx.compose.material.icons.filled.North
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Spellcheck
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
@@ -147,8 +150,8 @@ fun GboardKeyboardView(
             },
             onOpenClipboard = {
                 triggerTouchDownHaptic()
-                if (state.activeLayer == KeyboardLayer.VOICE) {
-                    controller.closeVoiceTyping(target)
+                if (state.voiceState.status != VoiceTypingStatus.IDLE) {
+                    controller.cancelOrDismissVoice(target)
                 }
                 val next = if (state.activeLayer == KeyboardLayer.CLIPBOARD) {
                     KeyboardLayer.LETTERS
@@ -164,16 +167,16 @@ fun GboardKeyboardView(
             },
             onOpenPhrases = {
                 triggerTouchDownHaptic()
-                if (state.activeLayer == KeyboardLayer.VOICE) {
-                    controller.closeVoiceTyping(target)
+                if (state.voiceState.status != VoiceTypingStatus.IDLE) {
+                    controller.cancelOrDismissVoice(target)
                 }
                 val next = if (state.activeLayer == KeyboardLayer.PHRASES) KeyboardLayer.LETTERS else KeyboardLayer.PHRASES
                 controller.setLayer(next)
             },
             onOpenEmoji = {
                 triggerTouchDownHaptic()
-                if (state.activeLayer == KeyboardLayer.VOICE) {
-                    controller.closeVoiceTyping(target)
+                if (state.voiceState.status != VoiceTypingStatus.IDLE) {
+                    controller.cancelOrDismissVoice(target)
                 }
                 val next = if (state.activeLayer == KeyboardLayer.EMOJI) KeyboardLayer.LETTERS else KeyboardLayer.EMOJI
                 controller.setLayer(next)
@@ -184,23 +187,31 @@ fun GboardKeyboardView(
             },
             onOpenSettings = {
                 triggerTouchDownHaptic()
-                if (state.activeLayer == KeyboardLayer.VOICE) {
-                    controller.closeVoiceTyping(target)
+                if (state.voiceState.status != VoiceTypingStatus.IDLE) {
+                    controller.cancelOrDismissVoice(target)
                 }
                 onOpenSettings()
             },
             onOpenVoice = {
                 triggerTouchDownHaptic()
-                if (state.activeLayer == KeyboardLayer.VOICE) {
-                    controller.closeVoiceTyping(target)
-                } else {
-                    controller.openVoiceTyping(target)
+                when (state.voiceState.status) {
+                    VoiceTypingStatus.LISTENING -> controller.stopVoiceTyping()
+                    VoiceTypingStatus.NEEDS_PERMISSION -> controller.requestMicPermission()
+                    else -> controller.openVoiceTyping(target)
                 }
+            },
+            onDismissVoice = {
+                triggerTouchDownHaptic()
+                controller.cancelOrDismissVoice(target)
+            },
+            onGrantMicPermission = {
+                triggerTouchDownHaptic()
+                controller.requestMicPermission()
             },
             onOpenGrammar = {
                 triggerTouchDownHaptic()
-                if (state.activeLayer == KeyboardLayer.VOICE) {
-                    controller.closeVoiceTyping(target)
+                if (state.voiceState.status != VoiceTypingStatus.IDLE) {
+                    controller.cancelOrDismissVoice(target)
                 }
                 if (state.activeLayer == KeyboardLayer.GRAMMAR) {
                     controller.setLayer(KeyboardLayer.LETTERS)
@@ -311,25 +322,6 @@ fun GboardKeyboardView(
                 )
             }
 
-            KeyboardLayer.VOICE -> {
-                VoiceTypingPanel(
-                    voiceState = state.voiceState,
-                    palette = palette,
-                    onPressHaptic = triggerTouchDownHaptic,
-                    onStartOrRetry = { controller.startOrRetryVoiceTyping() },
-                    onStopListening = { controller.stopVoiceTyping() },
-                    onToggleLanguage = { controller.toggleVoiceLanguage() },
-                    onToggleSoftVoiceBoost = { controller.toggleVoiceSoftBoost() },
-                    onGrantPermission = { controller.requestMicPermission() },
-                    onSwitchSystemKeyboard = { target.switchSystemKeyboard() },
-                    onInsertPunctuation = { p -> controller.onKeyPress(p, target) },
-                    onSpace = { controller.onSpace(target) },
-                    onBackspace = { controller.onBackspace(target) },
-                    onEnter = { controller.onEnter(target) },
-                    onBackToLetters = { controller.closeVoiceTyping(target) },
-                )
-            }
-
             KeyboardLayer.GRAMMAR -> {
                 GrammarAssistantPanel(
                     proofread = state.grammarProofread,
@@ -375,11 +367,20 @@ private fun KeyboardTopStrip(
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenVoice: () -> Unit,
+    onDismissVoice: () -> Unit,
+    onGrantMicPermission: () -> Unit,
     onOpenGrammar: () -> Unit,
     onApplyLiveGrammarFix: () -> Unit,
 ) {
     val isComposing = state.composingToken.isNotEmpty()
+    val isVoiceStripActive = state.voiceState.status != VoiceTypingStatus.IDLE ||
+        !state.voiceState.errorMessage.isNullOrBlank()
     val latestClip = state.clipboardEntries.firstOrNull()
+    val stripMode = when {
+        isComposing -> 1
+        isVoiceStripActive -> 2
+        else -> 0
+    }
 
     Box(
         modifier = Modifier
@@ -390,46 +391,59 @@ private fun KeyboardTopStrip(
         contentAlignment = Alignment.CenterStart,
     ) {
         AnimatedContent(
-            targetState = isComposing,
+            targetState = stripMode,
             transitionSpec = {
                 (fadeIn(tween(140)) + slideInVertically(tween(140)) { it / 4 }) togetherWith
                     (fadeOut(tween(100)) + slideOutVertically(tween(100)) { -it / 4 })
             },
             label = "top_strip_mode",
-        ) { typingMode ->
-            if (typingMode) {
-                // Full-width animated Top 3 Predictive / Auto-Correct Suggestions
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    val visibleCandidates = state.suggestions.take(3)
-                    visibleCandidates.forEachIndexed { index, candidate ->
-                        if (index > 0) {
-                            Box(
+        ) { mode ->
+            when (mode) {
+                1 -> {
+                    // Full-width animated Top 3 Predictive / Auto-Correct Suggestions
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        val visibleCandidates = state.suggestions.take(3)
+                        visibleCandidates.forEachIndexed { index, candidate ->
+                            if (index > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(1.dp)
+                                        .height(20.dp)
+                                        .background(palette.divider),
+                                )
+                            }
+                            SuggestionChipItem(
+                                candidate = candidate,
+                                palette = palette,
                                 modifier = Modifier
-                                    .width(1.dp)
-                                    .height(20.dp)
-                                    .background(palette.divider),
+                                    .weight(1f)
+                                    .testTag("suggestion_chip_$index"),
+                                onClick = { onSuggestionClick(candidate) },
                             )
                         }
-                        SuggestionChipItem(
-                            candidate = candidate,
-                            palette = palette,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("suggestion_chip_$index"),
-                            onClick = { onSuggestionClick(candidate) },
-                        )
-                    }
-                    if (visibleCandidates.isEmpty()) {
-                        Spacer(modifier = Modifier.weight(1f))
+                        if (visibleCandidates.isEmpty()) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
-            } else {
+
+                2 -> {
+                    InlineVoiceTopBar(
+                        voiceState = state.voiceState,
+                        palette = palette,
+                        onMicOrRetryClick = onOpenVoice,
+                        onGrantMicPermission = onGrantMicPermission,
+                        onDismissVoice = onDismissVoice,
+                    )
+                }
+
+                else -> {
                 Row(
                     modifier = Modifier.fillMaxSize(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -638,7 +652,7 @@ private fun KeyboardTopStrip(
                         StripIconButton(
                             icon = Icons.Filled.Mic,
                             contentDesc = "Voice typing",
-                            active = state.activeLayer == KeyboardLayer.VOICE,
+                            active = state.voiceState.status == VoiceTypingStatus.LISTENING,
                             palette = palette,
                             testTag = "keyboard_voice_btn",
                             onClick = onOpenVoice,
@@ -646,6 +660,114 @@ private fun KeyboardTopStrip(
                     }
                 }
             }
+        }
+    }
+}
+}
+
+@Composable
+private fun InlineVoiceTopBar(
+    voiceState: VoiceTypingState,
+    palette: KeyboardPalette,
+    onMicOrRetryClick: () -> Unit,
+    onGrantMicPermission: () -> Unit,
+    onDismissVoice: () -> Unit,
+) {
+    val isListening = voiceState.status == VoiceTypingStatus.LISTENING
+    val isBangla = voiceState.languageTag.startsWith("bn")
+    val isNeedsPermission = voiceState.status == VoiceTypingStatus.NEEDS_PERMISSION
+    val animatedRms by animateFloatAsState(
+        targetValue = if (isListening) voiceState.rmsLevel else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "inline_voice_rms",
+    )
+
+    val statusText = when {
+        voiceState.partialText.isNotBlank() -> voiceState.partialText
+        isNeedsPermission -> if (isBangla) "মাইক অনুমতি দিন (Tap)" else "Allow Microphone (Tap)"
+        isListening && isBangla -> "বলুন… (থামাতে ■)"
+        isListening -> "Listening… tap ■ to stop"
+        voiceState.status == VoiceTypingStatus.PROCESSING -> if (isBangla) "প্রসেসিং হচ্ছে…" else "Processing…"
+        !voiceState.errorMessage.isNullOrBlank() -> voiceState.errorMessage
+        else -> if (isBangla) "আবার বলতে ট্যাপ করুন" else "Tap mic to speak"
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("voice_inline_bar"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Surface(
+            color = if (isListening) palette.pillActiveBackground else palette.pillBackground,
+            shape = RoundedCornerShape(17.dp),
+            modifier = Modifier
+                .weight(1f)
+                .height(34.dp)
+                .clip(RoundedCornerShape(17.dp))
+                .clickable {
+                    if (isNeedsPermission) onGrantMicPermission() else onMicOrRetryClick()
+                }
+                .testTag(if (isNeedsPermission) "voice_grant_mic_btn" else "voice_inline_status_pill"),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.GraphicEq,
+                    contentDescription = null,
+                    tint = if (isListening || isNeedsPermission) palette.accentKeySurface else palette.hintText,
+                    modifier = Modifier
+                        .size(18.dp)
+                        .graphicsLayer {
+                            val s = if (isListening) (1f + animatedRms * 0.35f).coerceAtMost(1.35f) else 1f
+                            scaleX = s
+                            scaleY = s
+                        },
+                )
+                Text(
+                    text = statusText,
+                    fontFamily = HindSiliguriFamily,
+                    fontWeight = if (voiceState.partialText.isNotBlank() || isNeedsPermission) {
+                        FontWeight.SemiBold
+                    } else {
+                        FontWeight.Medium
+                    },
+                    fontSize = 13.sp,
+                    color = if (isListening || isNeedsPermission) palette.pillActiveText else palette.keyText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        StripIconButton(
+            icon = Icons.Filled.Close,
+            contentDesc = "Cancel voice typing",
+            active = false,
+            palette = palette,
+            testTag = "voice_inline_cancel_btn",
+            onClick = onDismissVoice,
+        )
+
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(if (isListening) palette.accentKeySurface else palette.pillActiveBackground)
+                .clickable(onClick = if (isNeedsPermission) onGrantMicPermission else onMicOrRetryClick)
+                .testTag("keyboard_voice_btn"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (isListening) Icons.Filled.Stop else Icons.Filled.Mic,
+                contentDescription = if (isListening) "Stop voice typing" else "Start voice typing",
+                tint = if (isListening) palette.onAccentKey else palette.pillActiveText,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }

@@ -24,7 +24,6 @@ enum class KeyboardLayer {
     EMOJI,
     PHRASES,
     CLIPBOARD,
-    VOICE,
     GRAMMAR,
 }
 

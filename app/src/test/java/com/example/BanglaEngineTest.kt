@@ -16,6 +16,7 @@ import com.example.ime.KeyboardLayer
 import com.example.ime.KeyboardSessionController
 import com.example.ime.SoftVoicePcmProcessor
 import com.example.ime.VoiceTypingState
+import com.example.ime.VoiceTypingStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -263,8 +264,10 @@ class BanglaEngineTest {
             onCancelVoiceCallback = { cancelled = true },
         )
 
+        controller.setLayer(KeyboardLayer.EMOJI)
         controller.openVoiceTyping(buffer)
-        assertEquals(KeyboardLayer.VOICE, controller.state.value.activeLayer)
+        // Voice typing uses default LETTERS keyboard screen — no extra dedicated screen
+        assertEquals(KeyboardLayer.LETTERS, controller.state.value.activeLayer)
         assertEquals("bn-BD", startedTag)
 
         controller.onVoicePartialText("আমি এখন", buffer)
@@ -274,14 +277,18 @@ class BanglaEngineTest {
         assertEquals("আমি এখন বাসায় আছি ", buffer.committed)
         assertEquals("", buffer.composing)
 
-        // Tapping Bangla Dari in Voice mode trims trailing space and inserts clean punctuation
-        controller.onKeyPress("।", buffer)
-        assertEquals("আমি এখন বাসায় আছি। ", buffer.committed)
-
-        controller.toggleVoiceLanguage()
+        // Switching keyboard language on default screen syncs voice language too
+        controller.onLanguageToggle(buffer)
         assertEquals("en-US", toggledTag)
+        assertEquals("en-US", controller.state.value.voiceState.languageTag)
 
-        controller.closeVoiceTyping(buffer)
+        // Typing manually while listening cancels active voice capture cleanly
+        controller.updateVoiceState(VoiceTypingState(status = VoiceTypingStatus.LISTENING))
+        controller.onKeyPress("h", buffer)
+        assertTrue(cancelled)
+
+        cancelled = false
+        controller.cancelOrDismissVoice(buffer)
         assertTrue(cancelled)
         assertEquals(KeyboardLayer.LETTERS, controller.state.value.activeLayer)
     }

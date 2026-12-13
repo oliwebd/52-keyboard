@@ -101,7 +101,7 @@ class KeyboardSessionController(
         }
         _state.update {
             it.copy(
-                activeLayer = KeyboardLayer.VOICE,
+                activeLayer = KeyboardLayer.LETTERS,
                 voiceState = it.voiceState.copy(languageTag = defaultLangTag),
             )
         }
@@ -120,7 +120,12 @@ class KeyboardSessionController(
     fun closeVoiceTyping(target: KeyboardInputTarget) {
         onCancelVoiceCallback()
         onVoiceClearPartial(target)
-        _state.update { it.copy(activeLayer = KeyboardLayer.LETTERS) }
+        recomputeSuggestions()
+    }
+
+    fun cancelOrDismissVoice(target: KeyboardInputTarget) {
+        onCancelVoiceCallback()
+        onVoiceClearPartial(target)
         recomputeSuggestions()
     }
 
@@ -262,6 +267,10 @@ class KeyboardSessionController(
 
     fun onKeyPress(key: String, target: KeyboardInputTarget) {
         val current = _state.value
+        if (current.voiceState.status != VoiceTypingStatus.IDLE || current.voiceState.errorMessage != null) {
+            onCancelVoiceCallback()
+            onVoiceClearPartial(target)
+        }
         val activeLang = current.settings.activeLanguage
 
         // Symbol or digit when in symbol/number row
@@ -282,10 +291,7 @@ class KeyboardSessionController(
         if (key == "." || key == "।" || key == "," || key == "?" || key == "!") {
             commitCurrentComposingIfAny(target)
             val out = if (key == "." && activeLang == KeyboardLanguage.BANGLA_PHONETIC) "।" else key
-            if (current.activeLayer == KeyboardLayer.VOICE && target.getTextBeforeCursor(1) == " ") {
-                target.deleteSurroundingText(1, 0)
-            }
-            target.commitText(if (current.activeLayer == KeyboardLayer.VOICE) "$out " else out)
+            target.commitText(out)
             if (out == "." || out == "?" || out == "!" || out == "।") {
                 _state.update { state ->
                     val updated = if (state.recentCommittedWords.isNotEmpty()) {
@@ -489,6 +495,10 @@ class KeyboardSessionController(
 
     fun onBackspace(target: KeyboardInputTarget) {
         val current = _state.value
+        if (current.voiceState.status != VoiceTypingStatus.IDLE || current.voiceState.errorMessage != null) {
+            onCancelVoiceCallback()
+            onVoiceClearPartial(target)
+        }
         if (current.composingToken.isNotEmpty()) {
             val reduced = current.composingToken.dropLast(1)
             if (reduced.isEmpty()) {
@@ -577,12 +587,15 @@ class KeyboardSessionController(
         } else {
             KeyboardLanguage.BANGLA_PHONETIC
         }
+        val nextVoiceTag = if (nextLang == KeyboardLanguage.BANGLA_PHONETIC) "bn-BD" else "en-US"
         _state.update {
             it.copy(
                 settings = it.settings.copy(activeLanguage = nextLang),
                 shiftState = ShiftState.OFF,
+                voiceState = it.voiceState.copy(languageTag = nextVoiceTag),
             )
         }
+        onSetVoiceLanguageCallback(nextVoiceTag)
         onPersistLanguage(nextLang)
         recomputeSuggestions()
     }
