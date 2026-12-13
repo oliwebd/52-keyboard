@@ -20,7 +20,7 @@ enum class ThemeMode(val label: String) {
 }
 
 enum class KeyboardLanguage(val shortLabel: String, val fullLabel: String) {
-    BANGLA_PHONETIC("BN", "বাংলা (Phonetic)"),
+    BANGLA_PHONETIC("BN", "Bangla (Phonetic)"),
     ENGLISH("EN", "English (QWERTY)"),
 }
 

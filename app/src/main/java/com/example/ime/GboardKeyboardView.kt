@@ -87,8 +87,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1227,8 +1231,20 @@ private fun BottomSpaceRow(
                 .testTag("key_space"),
             contentAlignment = Alignment.Center,
         ) {
+            val spaceLabel = remember(isBangla) {
+                if (isBangla) {
+                    buildAnnotatedString {
+                        append("Bangla ")
+                        withStyle(SpanStyle(fontSize = 10.sp)) {
+                            append("(Phonetic)")
+                        }
+                    }
+                } else {
+                    AnnotatedString("English")
+                }
+            }
             Text(
-                text = if (isBangla) "বাংলা · Phonetic" else "English",
+                text = spaceLabel,
                 fontFamily = HindSiliguriFamily,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,

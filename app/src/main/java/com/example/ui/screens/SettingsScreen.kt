@@ -45,7 +45,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
@@ -154,7 +158,21 @@ fun SettingsScreen(
                                     count = KeyboardLanguage.entries.size,
                                 ),
                             ) {
-                                Text(lang.fullLabel)
+                                val label = lang.fullLabel
+                                val parenIdx = label.indexOf(" (")
+                                if (parenIdx > 0) {
+                                    Text(
+                                        text = buildAnnotatedString {
+                                            append(label.substring(0, parenIdx))
+                                            withStyle(SpanStyle(fontSize = 11.sp)) {
+                                                append(label.substring(parenIdx))
+                                            }
+                                        },
+                                        maxLines = 1,
+                                    )
+                                } else {
+                                    Text(label)
+                                }
                             }
                         }
                     }
