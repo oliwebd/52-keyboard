@@ -1,4 +1,5 @@
 *.iml
+*.patch
 .gradle
 .kotlin
 /local.properties
