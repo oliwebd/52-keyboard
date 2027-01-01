@@ -51,7 +51,7 @@ class BornoSuggestionEngine {
                 token = composingToken,
                 recentCommittedWords = recentCommittedWords,
                 autoCorrectEnabled = englishAutoCorrect,
-                personalWords = personalWords,
+                personalWords = personalWords.filterKeys { !it.startsWith("bn:") },
                 personalBigrams = personalBigrams,
             )
             val combined = buildList<SuggestionCandidate> {
@@ -181,7 +181,16 @@ class BornoSuggestionEngine {
                     )
                 }
             }
-        }.take(3)
+        }.take(3).let { top ->
+            // Keep the typed English one tap away when the lexicon doesn't know it
+            if (BanglaLexicon.aliasIndex[composingToken.lowercase()] != null ||
+                top.any { it.text == composingToken }
+            ) {
+                top
+            } else {
+                top.take(2) + SuggestionCandidate(text = composingToken)
+            }
+        }
 
         val singleCustom = customMatches.firstOrNull { it.exactMatch && it.replaceRecentCount == 0 }
         val autoSpace = if (banglaAutoCorrect) {

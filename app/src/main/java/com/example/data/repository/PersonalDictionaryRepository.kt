@@ -96,6 +96,17 @@ class PersonalDictionaryRepository(
         )
     }
 
+    suspend fun learnChoice(roman: String, choice: String) {
+        val key = "bn:$roman"
+        personalDao.upsertWord(
+            PersonalWordEntity(
+                normalizedWord = key,
+                displayWord = choice,
+                frequency = (personalDao.getWord(key)?.frequency ?: 0) + 1,
+            )
+        )
+    }
+
     suspend fun clearAllLearnedData() {
         personalDao.clearAllWords()
         personalDao.clearAllBigrams()

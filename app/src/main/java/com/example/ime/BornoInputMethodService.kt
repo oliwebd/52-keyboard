@@ -148,6 +148,11 @@ class BornoInputMethodService :
                     app.personalDictionaryRepository.observeCommittedWord(word, priorContext)
                 }
             },
+            onLearnChoice = { roman, choice ->
+                serviceScope.launch(Dispatchers.IO) {
+                    app.personalDictionaryRepository.learnChoice(roman, choice)
+                }
+            },
             onToggleClipboardPinCallback = { id ->
                 app.clipboardRepository.togglePin(id)
             },

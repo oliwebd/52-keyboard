@@ -131,6 +131,11 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
                 personalRepo.observeCommittedWord(word, priorContext)
             }
         },
+        onLearnChoice = { roman, choice ->
+            viewModelScope.launch(Dispatchers.IO) {
+                personalRepo.learnChoice(roman, choice)
+            }
+        },
         onToggleClipboardPinCallback = { id ->
             clipboardRepo.togglePin(id)
         },

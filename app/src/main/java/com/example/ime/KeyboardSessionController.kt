@@ -37,6 +37,7 @@ class KeyboardSessionController(
     private val onPersistLanguage: (KeyboardLanguage) -> Unit = {},
     private val onObserveCommittedPhrase: (rawShortcut: String, expansion: String, language: KeyboardLanguage) -> Unit = { _, _, _ -> },
     private val onObserveCommittedWord: (word: String, recentContextWords: List<String>, language: KeyboardLanguage) -> Unit = { _, _, _ -> },
+    private val onLearnChoice: (roman: String, choice: String) -> Unit = { _, _ -> },
     private val onToggleClipboardPinCallback: (Long) -> Unit = {},
     private val onDeleteClipboardEntryCallback: (Long) -> Unit = {},
     private val onBatchDeleteClipboardCallback: (Set<Long>) -> Unit = {},
@@ -423,6 +424,14 @@ class KeyboardSessionController(
 
         target.commitText(textToCommit)
         candidate.customPhraseId?.let(onIncrementPhraseUsage)
+
+        if (current.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC &&
+            current.composingToken.isNotEmpty() &&
+            !candidate.isCustomPhrase &&
+            candidate.replaceRecentWordCount == 0
+        ) {
+            onLearnChoice(current.composingToken, candidate.text)
+        }
 
         val raw = current.composingToken.ifEmpty { candidate.text }
         recordCommitted(word = candidate.text, raw = raw)

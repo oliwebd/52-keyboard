@@ -115,6 +115,9 @@ object BanglaPhoneticEngine {
             addCandidate(bn, 175.0 + base * 0.4, "particle")
         }
 
+        // The user's own pick for this exact spelling beats every other source
+        personalWords["bn:$token"]?.let { addCandidate(it.displayWord, 1000.0, "learned") }
+
         // 1. Exact Roman alias matches (highest signal)
         val aliasMatches = BanglaLexicon.aliasIndex[lower].orEmpty()
         for (entry in aliasMatches) {
@@ -219,6 +222,7 @@ object BanglaPhoneticEngine {
         // 7. Personal Bangla Dictionary boost (user's own frequently committed Bangla words)
         if (personalWords.isNotEmpty()) {
             for ((pLower, pEntry) in personalWords) {
+                if (pLower.startsWith("bn:")) continue
                 val display = pEntry.displayWord
                 if (!containsBanglaScript(display)) continue
                 val pBonus = (pEntry.frequency * 4.0).coerceAtMost(36.0)
@@ -263,7 +267,7 @@ object BanglaPhoneticEngine {
         // Direct phonetic matches (aliases, normalized phonetic keys, consonant shorthands)
         // ARE phonetic transliteration — use them for preview/space commit even when auto-complete is off.
         val isDirectPhoneticMatch = topSource in setOf(
-            "particle", "alias", "phonetic_key", "skeleton", "raw_skeleton", "avro_exact"
+            "learned", "particle", "alias", "phonetic_key", "skeleton", "raw_skeleton", "avro_exact"
         )
         val phoneticPreview = if (isDirectPhoneticMatch) {
             topOne.ifBlank { exactPhonetic }
