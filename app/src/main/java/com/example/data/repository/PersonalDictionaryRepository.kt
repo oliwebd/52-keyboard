@@ -24,6 +24,9 @@ class PersonalDictionaryRepository(
             map
         }
 
+    val learnedWords: Flow<List<PersonalWordEntity>> =
+        personalDao.observeWords()
+
     val personalWordCount: Flow<Int> =
         personalDao.observeWords().map { it.size }
 
@@ -105,6 +108,10 @@ class PersonalDictionaryRepository(
                 frequency = (personalDao.getWord(key)?.frequency ?: 0) + 1,
             )
         )
+    }
+
+    suspend fun deleteWord(normalizedWord: String) {
+        personalDao.deleteWord(normalizedWord)
     }
 
     suspend fun clearAllLearnedData() {

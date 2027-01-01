@@ -37,6 +37,7 @@
     <string name="dictionary_cancel">Cancel</string>
     <string name="dictionary_delete">Delete</string>
     <string name="dictionary_empty">No custom phrases yet. Tap + to create your first shortcut.</string>
+    <string name="dictionary_auto_learned_empty">No auto-learned words yet. Words and phrases you type will appear here automatically.</string>
 
     <string name="guide_title">Bangla Phonetic Guide</string>
     <string name="guide_subtitle">Type English letters naturally — get instant Bangla with smart shorthand</string>

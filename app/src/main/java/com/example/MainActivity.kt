@@ -167,6 +167,7 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val phrases by viewModel.customPhrases.collectAsStateWithLifecycle()
+    val learnedWords by viewModel.learnedWords.collectAsStateWithLifecycle()
     val learnedItemCount by viewModel.learnedItemCount.collectAsStateWithLifecycle()
     val imeStatus by viewModel.imeStatus.collectAsStateWithLifecycle()
     val editorState by viewModel.playgroundEditor.collectAsStateWithLifecycle()
@@ -261,9 +262,11 @@ private fun BornoKeyAppShell(viewModel: BornoViewModel) {
                         composable(AppRoutes.ROUTE_DICTIONARY) {
                             DictionaryScreen(
                                 phrases = phrases,
+                                learnedWords = learnedWords,
                                 onAddPhrase = viewModel::addPhrase,
                                 onUpdatePhrase = viewModel::updatePhrase,
                                 onDeletePhrase = viewModel::deletePhrase,
+                                onDeleteLearnedWord = viewModel::deleteLearnedWord,
                             )
                         }
                         composable(AppRoutes.ROUTE_GUIDE) {

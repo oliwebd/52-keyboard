@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.BornoKeyApplication
 import com.example.data.db.CustomPhraseEntity
+import com.example.data.db.PersonalWordEntity
 import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
 import com.example.data.prefs.ThemeMode
@@ -57,6 +58,9 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), KeyboardSettings())
 
     val customPhrases: StateFlow<List<CustomPhraseEntity>> = phraseRepo.allPhrases
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val learnedWords: StateFlow<List<PersonalWordEntity>> = personalRepo.learnedWords
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val learnedItemCount: StateFlow<Int> = combine(
@@ -457,6 +461,12 @@ class BornoViewModel(application: Application) : AndroidViewModel(application) {
     fun deletePhrase(id: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             phraseRepo.deletePhrase(id)
+        }
+    }
+
+    fun deleteLearnedWord(normalizedWord: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            personalRepo.deleteWord(normalizedWord)
         }
     }
 

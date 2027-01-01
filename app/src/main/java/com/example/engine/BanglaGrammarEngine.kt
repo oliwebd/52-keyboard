@@ -680,6 +680,27 @@ object BanglaGrammarEngine {
         "ashirbad", "shikkha", "bidyaloy", "biswobidyaloy", "bangla", "bangali", "bangladesh",
         "tahar", "tahara", "tahake", "tader", "koritese", "koritechi", "koritesilam", "jaitesilam",
         "amaderke", "tomaderke", "boigulo", "boichitro", "soujonyo", "durghotona", "durobostha",
+        // Academic, research, BCS & chatting Banglish cues
+        "gobeshona", "bisleshon", "bishleshon", "mulyayon", "mulyaon", "porjalochona", "uposthapona",
+        "porisongkhyan", "somikkha", "byakhya", "bakkha", "odhyoyon", "odhoyon", "bastobayon",
+        "sohojogita", "protijogita", "upojogita", "oitihasik", "bhougolik", "rajnoitik", "orthonoitik",
+        "samajik", "boigyanik", "antorjatik", "sangbidhanik", "pratisthanik", "byabosthapona",
+        "proshasonik", "unnoyon", "ogrogoti", "prostabona", "uposonghar", "bhumika", "vumika",
+        "tothosutro", "gronthoponji", "porishisto", "onucched", "probondho", "boishishto", "karjokrom",
+        "karjokor", "poddhoti", "prokriya", "tatporjo", "guruttopurno", "sorbojonin", "tulanamulok",
+        "dharabahikota", "songshlishto", "drishtanto", "drishtibhongi", "drishtikon", "srijonshil",
+        "tekshoi", "shikkhabid", "shikkhakrom", "pathyokrom", "byaboharik", "niropekkhota",
+        "jobabdihita", "jotharthota", "prasongik", "onibarjo", "protibondhokota", "simaboddhota",
+        "proggapon", "bigyopti", "somaborton", "mandondo", "potobhumi", "poriprekkhit", "prekkhapot",
+        "ullekhjoggo", "uporjukto", "nimnolikhito", "jothakrome", "otoeb", "sutrang", "shutorang",
+        "sorbopori", "porisheshe", "santona", "shantona", "somichin", "mumurshu", "shashwoto",
+        "nyunotom", "nunnotom", "ucchwas", "monishi", "protidondita", "buddhijibi", "karjaboli",
+        "niyomaboli", "shortaboli", "bibhishika", "akankha", "duruho", "bipojjonok", "byakoron",
+        "ongikar", "obhinondon", "ovinondon", "shuvechha", "shubhechha", "onekkhon", "jonmodin",
+        "khaisi", "khaiso", "khaise", "ghumaise", "ghumaisi", "ghumaitesi", "jaitesi", "jastesi",
+        "astesi", "hoitese", "kortesi", "kortese", "boltesi", "boltese", "dekhtesi", "dekhtese",
+        "shuntesi", "shuntese", "portesi", "portese", "likhtesi", "likhtese", "bujhtesi", "bujtesi",
+        "pathaisi", "pathaise", "banaisi", "banaise", "rakhsi", "rakhse", "jansi", "janse",
     )
 
     private val englishFunctionCues = setOf(

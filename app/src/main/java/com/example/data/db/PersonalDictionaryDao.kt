@@ -17,6 +17,9 @@ interface PersonalDictionaryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertWord(entity: PersonalWordEntity)
 
+    @Query("DELETE FROM personal_words WHERE normalizedWord = :normalized")
+    suspend fun deleteWord(normalized: String)
+
     @Query("DELETE FROM personal_words")
     suspend fun clearAllWords()
 

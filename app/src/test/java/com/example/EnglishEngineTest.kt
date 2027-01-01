@@ -656,6 +656,55 @@ class EnglishEngineTest {
         assertTrue("Average query latency too high: $avgMs ms", avgMs < 5.0)
     }
 
+    @Test
+    fun `chatting typos and academic writing misspellings auto-fix cleanly`() {
+        val cases = mapOf(
+            // Chatting typos & vowel-dropped shorthand
+            "abt" to "about",
+            "bcoz" to "because",
+            "becuase" to "because",
+            "sry" to "sorry",
+            "thnks" to "thanks",
+            "wlcm" to "welcome",
+            "tmw" to "tomorrow",
+            "tonite" to "tonight",
+            "b4" to "before",
+            "l8r" to "later",
+            "gdmrng" to "good morning",
+            "gdnyt" to "good night",
+            "freind" to "friend",
+            "pepole" to "people",
+            // Academic & Wikipedia top misspellings
+            "analyis" to "analysis",
+            "hypotheis" to "hypothesis",
+            "methodolgy" to "methodology",
+            "refernce" to "reference",
+            "conculsion" to "conclusion",
+            "introductoin" to "introduction",
+            "litrature" to "literature",
+            "questionaire" to "questionnaire",
+            "bibliografy" to "bibliography",
+            "theoritical" to "theoretical",
+            "quantitive" to "quantitative",
+            "qualitive" to "qualitative",
+            "correspondance" to "correspondence",
+            "pronounciation" to "pronunciation",
+            "priviledge" to "privilege",
+            "concensus" to "consensus",
+            "heirarchy" to "hierarchy",
+            "independant" to "independent",
+            "occurence" to "occurrence",
+            "seperate" to "separate",
+            "recieve" to "receive",
+            "untill" to "until",
+        )
+        for ((typo, expected) in cases) {
+            val res = EnglishSuggestionEngine.suggest(typo, emptyList(), autoCorrectEnabled = true)
+            assertEquals("Expected autoCorrect for '$typo'", expected, res.autoCorrect)
+            assertEquals("Expected top candidate for '$typo'", expected, res.candidates.first())
+        }
+    }
+
     private class FakeTarget : KeyboardInputTarget {
         var committed = ""
         var composing = ""

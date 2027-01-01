@@ -46,10 +46,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.db.CustomPhraseEntity
+import com.example.data.db.PersonalWordEntity
 import com.example.ui.theme.HindSiliguriFamily
 
 private val phraseCategories = listOf("All", "Auto-learned", "Bangla", "Greeting", "English", "Work")
@@ -61,11 +63,17 @@ fun DictionaryScreen(
     onUpdatePhrase: (CustomPhraseEntity) -> Unit,
     onDeletePhrase: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    learnedWords: List<PersonalWordEntity> = emptyList(),
+    onDeleteLearnedWord: (String) -> Unit = {},
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
     var editingPhrase by remember { mutableStateOf<CustomPhraseEntity?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
+
+    val autoLearnedTotal = remember(phrases, learnedWords) {
+        phrases.count { it.isAutoLearned } + learnedWords.size
+    }
 
     val filtered = remember(phrases, searchQuery, selectedCategory) {
         phrases.filter { item ->
@@ -79,6 +87,19 @@ fun DictionaryScreen(
                 item.shortcut.lowercase().contains(q) ||
                 item.expansion.lowercase().contains(q)
             matchesCategory && matchesQuery
+        }
+    }
+
+    val filteredLearnedWords = remember(learnedWords, searchQuery, selectedCategory) {
+        if (selectedCategory != "Auto-learned") {
+            emptyList()
+        } else {
+            val q = searchQuery.trim().lowercase()
+            learnedWords.filter { word ->
+                q.isEmpty() ||
+                    word.displayWord.lowercase().contains(q) ||
+                    word.normalizedWord.removePrefix("bn:").lowercase().contains(q)
+            }
         }
     }
 
@@ -144,17 +165,25 @@ fun DictionaryScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(phraseCategories) { cat ->
+                        val chipLabel = if (cat == "Auto-learned" && autoLearnedTotal > 0) {
+                            "$cat ($autoLearnedTotal)"
+                        } else {
+                            cat
+                        }
                         FilterChip(
                             selected = selectedCategory == cat,
                             onClick = { selectedCategory = cat },
-                            label = { Text(cat) },
+                            label = { Text(chipLabel) },
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                if (filtered.isEmpty()) {
+                val isAutoLearnedTab = selectedCategory == "Auto-learned"
+                val isEmpty = filtered.isEmpty() && (!isAutoLearnedTab || filteredLearnedWords.isEmpty())
+
+                if (isEmpty) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -164,6 +193,7 @@ fun DictionaryScreen(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(horizontal = 24.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Bolt,
@@ -172,9 +202,16 @@ fun DictionaryScreen(
                                 modifier = Modifier.size(44.dp),
                             )
                             Text(
-                                text = stringResource(R.string.dictionary_empty),
+                                text = stringResource(
+                                    if (isAutoLearnedTab) {
+                                        R.string.dictionary_auto_learned_empty
+                                    } else {
+                                        R.string.dictionary_empty
+                                    }
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
                             )
                         }
                     }
@@ -184,12 +221,23 @@ fun DictionaryScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(bottom = 84.dp),
                     ) {
-                        items(filtered, key = { it.id }) { phrase ->
+                        items(filtered, key = { "phrase_${it.id}" }) { phrase ->
                             PhraseCard(
                                 phrase = phrase,
                                 onEdit = { editingPhrase = phrase },
                                 onDelete = { onDeletePhrase(phrase.id) },
                             )
+                        }
+                        if (isAutoLearnedTab) {
+                            items(
+                                filteredLearnedWords,
+                                key = { "word_${it.normalizedWord}" },
+                            ) { word ->
+                                LearnedWordCard(
+                                    word = word,
+                                    onDelete = { onDeleteLearnedWord(word.normalizedWord) },
+                                )
+                            }
                         }
                     }
                 }
@@ -319,6 +367,118 @@ private fun PhraseCard(
             IconButton(
                 onClick = onDelete,
                 modifier = Modifier.testTag("delete_phrase_${phrase.id}"),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.DeleteOutline,
+                    contentDescription = stringResource(R.string.cd_delete_phrase),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LearnedWordCard(
+    word: PersonalWordEntity,
+    onDelete: () -> Unit,
+) {
+    val isPhoneticChoice = word.normalizedWord.startsWith("bn:")
+    val romanShortcut = if (isPhoneticChoice) {
+        word.normalizedWord.removePrefix("bn:")
+    } else {
+        null
+    }
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("learned_word_card_${word.normalizedWord}"),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = word.displayWord,
+                    fontFamily = HindSiliguriFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (romanShortcut != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(
+                                text = romanShortcut,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(
+                                text = "Phonetic",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                    } else {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(
+                                text = "Word",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(
+                                text = "Auto",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                    if (word.frequency > 0) {
+                        Text(
+                            text = "${word.frequency}×",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.testTag("delete_learned_word_${word.normalizedWord}"),
             ) {
                 Icon(
                     imageVector = Icons.Filled.DeleteOutline,

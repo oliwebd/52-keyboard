@@ -565,6 +565,40 @@ class BanglaEngineTest {
         assertEquals("shohid" to "শহিদ", learnedPair)
     }
 
+    @Test
+    fun `chatting, academic writing, and online BCS spelling rules auto-fix accurately`() {
+        // Chatting & messaging auto-fixes
+        assertEquals("খেয়েছি", BanglaGrammarEngine.proofread("খাইসি").correctedText)
+        assertEquals("পাচ্ছি না", BanglaGrammarEngine.proofread("পাচ্ছিনা").correctedText)
+        assertEquals("অনেকক্ষণ", BanglaGrammarEngine.proofread("অনেক্ষন").correctedText)
+        assertEquals("হ্যালো", BanglaGrammarEngine.proofread("হ্যালোও").correctedText)
+        assertEquals("অবশ্যই", BanglaGrammarEngine.proofread("অবশই").correctedText)
+
+        // Academic & research writing auto-fixes
+        assertEquals("ব্যাখ্যা", BanglaGrammarEngine.proofread("ব্যখ্যা").correctedText)
+        assertEquals("গবেষণা", BanglaGrammarEngine.proofread("গবেষনা").correctedText)
+        assertEquals("বিশ্লেষণ", BanglaGrammarEngine.proofread("বিশ্লেশন").correctedText)
+        assertEquals("মূল্যায়ন", BanglaGrammarEngine.proofread("মুল্যায়ন").correctedText)
+        assertEquals("মুহূর্ত", BanglaGrammarEngine.proofread("মুহুর্ত").correctedText)
+        assertEquals("উৎকর্ষ", BanglaGrammarEngine.proofread("উৎকর্ষতা").correctedText)
+        assertEquals("সৌহার্দ্য", BanglaGrammarEngine.proofread("সৌহার্দ্যতা").correctedText)
+        assertEquals("উপর্যুক্ত", BanglaGrammarEngine.proofread("উপরোক্ত").correctedText)
+
+        // Online-verified BCS & foreign স্ট/ষ্ট Bangla Academy rules
+        assertEquals("সান্ত্বনা", BanglaGrammarEngine.proofread("সান্তনা").correctedText)
+        assertEquals("সমীচীন", BanglaGrammarEngine.proofread("সমীচিন").correctedText)
+        assertEquals("ন্যূনতম", BanglaGrammarEngine.proofread("নূন্যতম").correctedText)
+        assertEquals("আকাঙ্ক্ষা", BanglaGrammarEngine.proofread("আকাঙ্খা").correctedText)
+        assertEquals("বুদ্ধিজীবী", BanglaGrammarEngine.proofread("বুদ্ধিজীবি").correctedText)
+        assertEquals("স্টেশন", BanglaGrammarEngine.proofread("ষ্টেশন").correctedText)
+        assertEquals("রেজিস্ট্রেশন", BanglaGrammarEngine.proofread("রেজিষ্ট্রেশন").correctedText)
+
+        // Phonetic Banglish academic & chatting lookup
+        assertEquals("গবেষণা", BanglaPhoneticEngine.suggest("gobeshona").candidates.first())
+        assertEquals("বিশ্লেষণ", BanglaPhoneticEngine.suggest("bishleshon").candidates.first())
+        assertEquals("সান্ত্বনা", BanglaPhoneticEngine.suggest("santona").candidates.first())
+    }
+
     private class FakeTarget : KeyboardInputTarget {
         var committed = ""
         var composing = ""

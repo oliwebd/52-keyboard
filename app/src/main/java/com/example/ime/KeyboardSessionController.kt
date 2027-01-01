@@ -304,6 +304,16 @@ class KeyboardSessionController(
             val out = if (key == "." && activeLang == KeyboardLanguage.BANGLA_PHONETIC) "।" else key
             target.commitText(out)
             if (out == "." || out == "?" || out == "!" || out == "।") {
+                val curState = _state.value
+                if (curState.recentCommittedWords.size >= 2) {
+                    val phraseWords = curState.recentCommittedWords.takeLast(3)
+                    val rawTokens = recentRawTokens.takeLast(phraseWords.size)
+                    onObserveCommittedPhrase(
+                        rawTokens.joinToString(" "),
+                        phraseWords.joinToString(" "),
+                        curState.settings.activeLanguage,
+                    )
+                }
                 _state.update { state ->
                     val updated = if (state.recentCommittedWords.isNotEmpty()) {
                         state.recentCommittedWords.dropLast(1) + (state.recentCommittedWords.last() + out)
