@@ -61,6 +61,7 @@ data class KeyboardUiState(
     val voiceState: VoiceTypingState = VoiceTypingState(),
     val liveGrammarFix: BanglaLiveFix? = null,
     val grammarProofread: BanglaProofreadResult? = null,
+    val hasGrammarIssues: Boolean = false,
 )
 
 @Immutable

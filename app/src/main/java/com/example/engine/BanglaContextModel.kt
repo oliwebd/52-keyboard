@@ -278,9 +278,21 @@ object BanglaContextModel {
     }
 
     /**
-     * Detects 2-word corrective merges where the previous committed word + current Roman token
-     * was meant as a phrase with a better spelling, bibhokti, verb agreement, or first word.
+     * Detects clause-aware corrective phrases while typing (spelling, bibhokti, double-plural,
+     * Sadhu-Cholito consistency, and subject-verb agreement).
      */
+    fun detectPhraseCorrection(
+        clauseWords: List<String>,
+        prevRawToken: String?,
+        currentCandidates: List<String>,
+    ): String? {
+        return BanglaGrammarEngine.detectInteractivePhraseCorrection(
+            clauseWords = clauseWords,
+            prevRawToken = prevRawToken,
+            currentCandidates = currentCandidates,
+        )
+    }
+
     fun detectPhraseCorrection(
         prevCommittedWord: String?,
         prevRawToken: String?,

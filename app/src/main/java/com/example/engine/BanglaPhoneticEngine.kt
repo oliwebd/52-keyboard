@@ -206,17 +206,32 @@ object BanglaPhoneticEngine {
             }
         }
 
-        // 6. Algorithmic Avro/Ridmik transliteration + multi-variant expansion (for OOV / novel Bangla words)
+        // 6. Algorithmic Avro/Ridmik transliteration + Bangla Academy canonicalization (for OOV / novel words)
         val algoVariants = BanglaPhoneticNormalizer.generateAlgorithmicVariants(token)
         val exactPhonetic = algoVariants.firstOrNull().orEmpty()
+        val hasPrimaryVocabHit = aliasMatches.isNotEmpty() || keyHits.isNotEmpty()
         algoVariants.forEachIndexed { idx, variant ->
+            val canonical = if (variant != "কিভাবে") {
+                BanglaGrammarEngine.canonicalizeWordIfMisspelled(variant)
+            } else {
+                null
+            }
             // Prefer curated lexicon variants over raw greedy transliteration when strong lexicon hits exist
             val base = when {
                 aliasMatches.isEmpty() && candidateScores.isEmpty() -> 92.0 - idx * 8.0
                 aliasMatches.isEmpty() -> 78.0 - idx * 8.0
                 else -> 64.0 - idx * 6.0
             }
-            addCandidate(variant, base, if (idx == 0) "avro_exact" else "avro_variant")
+            if (canonical != null && canonical != variant) {
+                addCandidate(canonical, base + 14.0, "avro_academy")
+                addCandidate(
+                    variant,
+                    if (!hasPrimaryVocabHit) base - 12.0 else base,
+                    if (idx == 0) "avro_exact" else "avro_variant",
+                )
+            } else {
+                addCandidate(variant, base, if (idx == 0) "avro_exact" else "avro_variant")
+            }
         }
 
         // 7. Personal Bangla Dictionary boost (user's own frequently committed Bangla words)
@@ -264,10 +279,10 @@ object BanglaPhoneticEngine {
         val topOne = topCandidates.firstOrNull() ?: exactPhonetic
         val topSource = finalScored.firstOrNull()?.source
 
-        // Direct phonetic matches (aliases, normalized phonetic keys, consonant shorthands)
+        // Direct phonetic matches (aliases, normalized phonetic keys, consonant shorthands, canonical academy forms)
         // ARE phonetic transliteration — use them for preview/space commit even when auto-complete is off.
         val isDirectPhoneticMatch = topSource in setOf(
-            "learned", "particle", "alias", "phonetic_key", "skeleton", "raw_skeleton", "avro_exact"
+            "learned", "particle", "alias", "phonetic_key", "skeleton", "raw_skeleton", "avro_exact", "avro_academy"
         )
         val phoneticPreview = if (isDirectPhoneticMatch) {
             topOne.ifBlank { exactPhonetic }
@@ -282,7 +297,7 @@ object BanglaPhoneticEngine {
         }
 
         val correctivePhrase = BanglaContextModel.detectPhraseCorrection(
-            prevCommittedWord = recentCommittedWords.lastOrNull(),
+            clauseWords = clause,
             prevRawToken = recentRawTokens.lastOrNull(),
             currentCandidates = topCandidates,
         )

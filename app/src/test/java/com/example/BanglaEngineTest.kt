@@ -8,6 +8,7 @@ import com.example.data.prefs.KeyboardLanguage
 import com.example.data.prefs.KeyboardSettings
 import com.example.data.repository.PhraseRepository
 import com.example.engine.BanglaGrammarEngine
+import com.example.engine.BanglaPhoneticEngine
 import com.example.engine.BanglaPhoneticTransliterator
 import com.example.engine.BornoSuggestionEngine
 import com.example.ime.BanglaVoicePostProcessor
@@ -467,6 +468,101 @@ class BanglaEngineTest {
         val avgMs = (System.nanoTime() - startNs) / 1_000_000.0 / 200.0
         println("Expanded BanglaGrammarEngine proofread avg latency: ${"%.3f".format(avgMs)} ms")
         assertTrue("Proofread too slow: $avgMs ms", avgMs < 3.0)
+    }
+
+    @Test
+    fun `bangla academy orthography, reph doubling, bahulya, sadhu-cholito, case, ki-kee, and phonetic fixes work end-to-end`() {
+        // 1. Bangla Academy orthography (ই/ঈ, উ/ঊ, ণত্ব-ষত্ব, রেফ পরবর্তী দ্বিত্ব বর্জন, বিসর্গ, ৎ)
+        val rephAndAcademy = BanglaGrammarEngine.proofread(
+            "সূর্য্য পূর্ব দিকে ওঠে। ধর্ম্ম ও কার্য্য শেষে তৎক্ষনাত মনোকষ্ট ভুলে যাও।"
+        )
+        assertTrue(rephAndAcademy.hasChanges)
+        assertEquals(
+            "সূর্য পূর্ব দিকে ওঠে। ধর্ম ও কার্য শেষে তৎক্ষণাৎ মনঃকষ্ট ভুলে যাও।",
+            rephAndAcademy.correctedText
+        )
+
+        val academyWords = BanglaGrammarEngine.proofread(
+            "সরকারী ও জরুরী কাজে শহীদ মিনারে পুরুষ্কার, বুদ্ধিজীবি, জীবীকা, শিরচ্ছেদ, দুরাবস্থা, এবং দুর্ণীতি নিয়ে কথা হলো।"
+        )
+        assertEquals(
+            "সরকারি ও জরুরি কাজে শহিদ মিনারে পুরস্কার, বুদ্ধিজীবী, জীবিকা, শিরশ্ছেদ, দুরবস্থা, এবং দুর্নীতি নিয়ে কথা হলো।",
+            academyWords.correctedText
+        )
+
+        // 2. বাহুল্যদোষ বর্জন (Double plurals & tautologies)
+        assertEquals("সকল ছাত্র উপস্থিত", BanglaGrammarEngine.proofread("সকল ছাত্রগণ উপস্থিত").correctedText)
+        assertEquals("সব মানুষ সমান", BanglaGrammarEngine.proofread("সব মানুষেরা সমান").correctedText)
+        assertEquals("অনেক বই আছে", BanglaGrammarEngine.proofread("অনেক বইগুলো আছে").correctedText)
+        assertEquals("শুধুমাত্র একটি", BanglaGrammarEngine.proofread("শুধু মাত্র একটি").correctedText)
+        assertEquals("কেবল এই কাজ", BanglaGrammarEngine.proofread("কেবল মাত্র এই কাজ").correctedText)
+        assertEquals("বাংলাদেশের শ্রেষ্ঠ দল", BanglaGrammarEngine.proofread("বাংলাদেশের সবচেয়ে শ্রেষ্ঠ দল").correctedText)
+
+        // 3. গুরুচণ্ডালী দোষ (সাধু -> চলিত সর্বনাম ও ক্রিয়া)
+        assertEquals("তারা কাজটি করছে", BanglaGrammarEngine.proofread("তাহারা কাজটি করিতেছে").correctedText)
+        assertEquals("আমি বই পড়ছিলাম", BanglaGrammarEngine.proofread("আমি বই পড়িতেছিলাম").correctedText)
+        assertEquals("তিনি বলেছেন", BanglaGrammarEngine.proofread("তিনি বলিয়াছেন").correctedText)
+        assertEquals("এটা হতে পারে", BanglaGrammarEngine.proofread("ইহা হইতে পারে").correctedText)
+
+        // 4. পুরুষ-ক্রিয়া, যৌগিক কর্তা, কর্ম বিভক্তি ও 'কি'/'কী'
+        assertEquals("আমি ও তুমি যাচ্ছি", BanglaGrammarEngine.proofread("আমি ও তুমি যাচ্ছো").correctedText)
+        assertEquals("আমাকে দাও", BanglaGrammarEngine.proofread("আমি দাও").correctedText)
+        assertEquals("তোমার নাম কী?", BanglaGrammarEngine.proofread("তোমার নাম কি।").correctedText)
+        assertEquals("তুমি কি যাচ্ছো?", BanglaGrammarEngine.proofread("তুমি কি যাচ্ছো।").correctedText)
+
+        // 5. Long clause live detection (> 4 words) in Phonetic KeyboardController
+        val controller = KeyboardSessionController(engine = engine)
+        val buffer = FakeTarget()
+        controller.updateSettings(KeyboardSettings(activeLanguage = KeyboardLanguage.BANGLA_PHONETIC))
+        listOf("আমি", "আজকে", "সকালে", "অফিসে", "যাও").forEach { word ->
+            controller.onQuickInsertText(word, buffer)
+        }
+        assertTrue("Expected hasGrammarIssues to be true", controller.state.value.hasGrammarIssues)
+        val liveFix = controller.state.value.liveGrammarFix
+        assertTrue("Expected live fix for 5-word clause, got $liveFix", liveFix != null)
+        assertEquals("যাই ", liveFix!!.replacement)
+        assertTrue(controller.onApplyLiveGrammarFix(buffer))
+        assertEquals("আমি আজকে সকালে অফিসে যাই ", buffer.committed)
+        assertFalse(controller.state.value.hasGrammarIssues)
+
+        // 6. Phonetic transliteration & Banglish -> Bangla Academy proofreading
+        assertEquals("শহিদ", BanglaPhoneticEngine.suggest("shohid").candidates.first())
+        assertEquals("সরকারি", BanglaPhoneticEngine.suggest("sorkari").candidates.first())
+        assertEquals("পুরস্কার", BanglaPhoneticEngine.suggest("puroshkar").candidates.first())
+        assertEquals("হঠাৎ", BanglaPhoneticEngine.suggest("hothat").candidates.first())
+
+        val banglishAcademy = BanglaGrammarEngine.proofread("tahara kajti koritese. sokol chhatra eseche.")
+        assertTrue(banglishAcademy.hasChanges)
+        assertEquals("তারা কাজটি করছে। সকল ছাত্র এসেছে।", banglishAcademy.correctedText)
+
+        // 7. User-learned choice overrides defaults while unknown words keep raw English one tap away
+        val learnedMap = mapOf(
+            "bn:shohid" to com.example.engine.PersonalWordEntry(displayWord = "শহীদ", frequency = 1)
+        )
+        assertEquals("শহীদ", BanglaPhoneticEngine.suggest("shohid", personalWords = learnedMap).candidates.first())
+
+        val rawFallbackOut = engine.computeSuggestions(
+            composingToken = "oliwebd",
+            recentCommittedWords = emptyList(),
+            recentRawTokens = emptyList(),
+            language = KeyboardLanguage.BANGLA_PHONETIC,
+            customPhrases = emptyList(),
+            banglaAutoCorrect = false,
+            englishAutoCorrect = false,
+        )
+        assertTrue(rawFallbackOut.candidates.any { it.text == "oliwebd" })
+
+        var learnedPair: Pair<String, String>? = null
+        val learnController = KeyboardSessionController(
+            engine = engine,
+            onLearnChoice = { roman, choice -> learnedPair = roman to choice },
+        )
+        val learnBuf = FakeTarget()
+        learnController.updateSettings(KeyboardSettings(activeLanguage = KeyboardLanguage.BANGLA_PHONETIC))
+        "shohid".forEach { learnController.onKeyPress(it.toString(), learnBuf) }
+        val picked = learnController.state.value.suggestions.first()
+        learnController.onSuggestionSelected(picked, learnBuf)
+        assertEquals("shohid" to "শহিদ", learnedPair)
     }
 
     private class FakeTarget : KeyboardInputTarget {

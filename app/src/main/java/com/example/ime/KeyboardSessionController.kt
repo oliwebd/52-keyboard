@@ -176,20 +176,26 @@ class KeyboardSessionController(
 
     fun openGrammarAssistant(target: KeyboardInputTarget) {
         commitCurrentComposingIfAny(target)
-        val before = target.getTextBeforeCursor(500)
+        val before = target.getTextBeforeCursor(800)
         val proof = BanglaGrammarEngine.proofread(before, convertPhoneticRoman = true)
         _state.update {
             it.copy(
                 activeLayer = KeyboardLayer.GRAMMAR,
                 grammarProofread = proof,
+                hasGrammarIssues = proof.hasChanges,
             )
         }
     }
 
     fun refreshGrammarAssistant(target: KeyboardInputTarget) {
-        val before = target.getTextBeforeCursor(500)
+        val before = target.getTextBeforeCursor(800)
         val proof = BanglaGrammarEngine.proofread(before, convertPhoneticRoman = true)
-        _state.update { it.copy(grammarProofread = proof) }
+        _state.update {
+            it.copy(
+                grammarProofread = proof,
+                hasGrammarIssues = proof.hasChanges,
+            )
+        }
     }
 
     fun applyFullGrammarCorrection(target: KeyboardInputTarget): Boolean {
@@ -212,6 +218,7 @@ class KeyboardSessionController(
                 recentCommittedWords = words,
                 liveGrammarFix = null,
                 grammarProofread = null,
+                hasGrammarIssues = false,
                 activeLayer = KeyboardLayer.LETTERS,
             )
         }
@@ -224,7 +231,7 @@ class KeyboardSessionController(
         commitCurrentComposingIfAny(target)
         val before = target.getTextBeforeCursor(fix.replaceCharCount + 4)
         if (before.length < fix.replaceCharCount) {
-            _state.update { it.copy(liveGrammarFix = null) }
+            _state.update { it.copy(liveGrammarFix = null, hasGrammarIssues = false) }
             return false
         }
         target.deleteSurroundingText(fix.replaceCharCount, 0)
@@ -241,6 +248,7 @@ class KeyboardSessionController(
             )
         }
         recomputeSuggestions()
+        refreshLiveGrammarFix(target)
         return true
     }
 
@@ -261,6 +269,8 @@ class KeyboardSessionController(
                 composingToken = "",
                 composingPreview = "",
                 recentCommittedWords = emptyList(),
+                liveGrammarFix = null,
+                hasGrammarIssues = false,
             )
         }
         recomputeSuggestions()
@@ -517,6 +527,7 @@ class KeyboardSessionController(
                     it.copy(composingToken = "", composingPreview = "")
                 }
                 recomputeSuggestions()
+                refreshLiveGrammarFix(target)
             } else {
                 val output = evaluateEngine(
                     token = reduced,
@@ -574,6 +585,7 @@ class KeyboardSessionController(
         }
         target.sendEnter()
         recomputeSuggestions()
+        refreshLiveGrammarFix(target)
     }
 
     fun onShiftToggle() {
@@ -607,6 +619,11 @@ class KeyboardSessionController(
         onSetVoiceLanguageCallback(nextVoiceTag)
         onPersistLanguage(nextLang)
         recomputeSuggestions()
+        if (target != null) {
+            refreshLiveGrammarFix(target)
+        } else if (nextLang != KeyboardLanguage.BANGLA_PHONETIC) {
+            _state.update { it.copy(liveGrammarFix = null, hasGrammarIssues = false) }
+        }
     }
 
     fun setLayer(layer: KeyboardLayer) {
@@ -677,14 +694,31 @@ class KeyboardSessionController(
             current.settings.activeLanguage != KeyboardLanguage.BANGLA_PHONETIC ||
             current.composingToken.isNotEmpty()
         ) {
-            if (current.liveGrammarFix != null) {
-                _state.update { it.copy(liveGrammarFix = null) }
+            if (current.liveGrammarFix != null || (current.hasGrammarIssues && !current.settings.banglaSpellingGrammarCheck)) {
+                _state.update {
+                    it.copy(
+                        liveGrammarFix = null,
+                        hasGrammarIssues = if (current.settings.banglaSpellingGrammarCheck &&
+                            current.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC
+                        ) {
+                            it.hasGrammarIssues
+                        } else {
+                            false
+                        },
+                    )
+                }
             }
             return
         }
-        val before = target.getTextBeforeCursor(160)
+        val before = target.getTextBeforeCursor(280)
         val fix = BanglaGrammarEngine.detectLatestFix(before)
-        _state.update { it.copy(liveGrammarFix = fix) }
+        val hasIssues = fix != null || BanglaGrammarEngine.hasGrammarIssues(before)
+        _state.update {
+            it.copy(
+                liveGrammarFix = fix,
+                hasGrammarIssues = hasIssues,
+            )
+        }
     }
 
     private fun countCharsForLastWords(beforeCursor: String, wordCount: Int): Int {

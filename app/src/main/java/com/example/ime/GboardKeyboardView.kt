@@ -485,6 +485,13 @@ private fun KeyboardTopStrip(
                             exit = fadeOut(tween(100)),
                         ) {
                             if (liveFix != null) {
+                                val origTrim = liveFix.originalSnippet.trim()
+                                val replTrim = liveFix.replacement.trim()
+                                val chipLabel = if (origTrim.isNotEmpty() && origTrim != replTrim && origTrim.length + replTrim.length <= 16) {
+                                    "$origTrim → $replTrim"
+                                } else {
+                                    replTrim
+                                }
                                 Surface(
                                     color = palette.pillActiveBackground,
                                     shape = RoundedCornerShape(16.dp),
@@ -492,6 +499,7 @@ private fun KeyboardTopStrip(
                                         .height(30.dp)
                                         .clip(RoundedCornerShape(16.dp))
                                         .clickable(onClick = onApplyLiveGrammarFix)
+                                        .semantics { contentDescription = liveFix.reason }
                                         .testTag("keyboard_live_grammar_fix_chip"),
                                 ) {
                                     Row(
@@ -506,7 +514,7 @@ private fun KeyboardTopStrip(
                                             modifier = Modifier.size(13.dp),
                                         )
                                         Text(
-                                            text = liveFix.replacement.trim(),
+                                            text = chipLabel,
                                             fontFamily = HindSiliguriFamily,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
@@ -617,6 +625,9 @@ private fun KeyboardTopStrip(
                             active = state.activeLayer == KeyboardLayer.GRAMMAR,
                             palette = palette,
                             testTag = "keyboard_grammar_btn",
+                            showBadgeDot = state.hasGrammarIssues &&
+                                state.settings.banglaSpellingGrammarCheck &&
+                                state.settings.activeLanguage == KeyboardLanguage.BANGLA_PHONETIC,
                             onClick = onOpenGrammar,
                         )
                         StripIconButton(
@@ -853,6 +864,7 @@ private fun StripIconButton(
     active: Boolean,
     palette: KeyboardPalette,
     testTag: String,
+    showBadgeDot: Boolean = false,
     onClick: () -> Unit,
 ) {
     Box(
@@ -871,6 +883,16 @@ private fun StripIconButton(
             tint = if (active) palette.pillActiveText else palette.hintText,
             modifier = Modifier.size(18.dp),
         )
+        if (showBadgeDot && !active) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 5.dp, end = 4.dp)
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(palette.accentKeySurface),
+            )
+        }
     }
 }
 

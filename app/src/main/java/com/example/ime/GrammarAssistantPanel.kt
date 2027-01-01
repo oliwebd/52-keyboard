@@ -218,7 +218,7 @@ fun GrammarAssistantPanel(
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
                                     Text(
-                                        text = "সংশোধিত পাঠ্য (${proofread.corrections.size}):",
+                                        text = "বাংলা একাডেমি সংশোধন (${proofread.corrections.size}):",
                                         fontFamily = HindSiliguriFamily,
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 11.sp,
@@ -238,56 +238,71 @@ fun GrammarAssistantPanel(
                         }
 
                         items(proofread.corrections) { corr ->
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(palette.pillBackground)
                                     .padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Row(
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
-                                    Text(
-                                        text = corr.original,
-                                        fontFamily = HindSiliguriFamily,
-                                        fontSize = 12.sp,
-                                        color = palette.hintText,
-                                        textDecoration = TextDecoration.LineThrough,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = "→",
-                                        fontSize = 12.sp,
-                                        color = palette.hintText,
-                                    )
-                                    Text(
-                                        text = corr.replacement,
-                                        fontFamily = HindSiliguriFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        color = palette.pillActiveText,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                                    Row(
+                                        modifier = Modifier.weight(1f),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Text(
+                                            text = corr.original,
+                                            fontFamily = HindSiliguriFamily,
+                                            fontSize = 12.sp,
+                                            color = palette.hintText,
+                                            textDecoration = TextDecoration.LineThrough,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = "→",
+                                            fontSize = 12.sp,
+                                            color = palette.hintText,
+                                        )
+                                        Text(
+                                            text = corr.replacement,
+                                            fontFamily = HindSiliguriFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp,
+                                            color = palette.pillActiveText,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Surface(
+                                        color = palette.pillActiveBackground,
+                                        shape = RoundedCornerShape(8.dp),
+                                    ) {
+                                        Text(
+                                            text = corr.kind.badgeBn,
+                                            fontFamily = HindSiliguriFamily,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 10.sp,
+                                            color = palette.pillActiveText,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        )
+                                    }
                                 }
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Surface(
-                                    color = palette.pillActiveBackground,
-                                    shape = RoundedCornerShape(8.dp),
-                                ) {
+                                if (corr.reason.isNotBlank()) {
                                     Text(
-                                        text = corr.kind.badgeBn,
+                                        text = corr.reason,
                                         fontFamily = HindSiliguriFamily,
-                                        fontWeight = FontWeight.SemiBold,
                                         fontSize = 10.sp,
-                                        color = palette.pillActiveText,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        color = palette.hintText,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }
